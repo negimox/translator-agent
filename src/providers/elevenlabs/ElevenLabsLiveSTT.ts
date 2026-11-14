@@ -63,12 +63,22 @@ export interface ElevenLabsLiveSTTOptions {
   /** Only used when commitStrategy is "vad". */
   vadThreshold?: number;
   /**
-   * Safety net: if no audio arrives for this long, send a manual commit.
-   * 0 disables it. Disabled by default because whether a client `commit` is
-   * accepted together with turn_prediction is unverified (Task 0A).
+   * Safety net: if no audio arrives for this long while a partial transcript
+   * is still open, send a manual commit. 0 disables it. The probe
+   * (docs/probe/elevenlabs-2026-11-14.md) showed `commit:true` is accepted
+   * alongside turn_prediction.
    * @default 0
    */
   maxCommitIntervalMs?: number;
+  /**
+   * While connected and idle, send one 100 ms block of silence when no audio
+   * was sent for this long. The server closes a socket after about 15 s
+   * without audio (probe: docs/probe/elevenlabs-2026-11-14.md); the gated
+   * capture sends nothing during pauses, so without this every long pause
+   * costs a reconnect and drops the first ~1.4 s of the next utterance.
+   * 0 disables it. @default 0
+   */
+  keepAliveMs?: number;
   /** Maximum reconnect attempts before emitting "close". @default 10 */
   maxReconnectAttempts?: number;
   /** Base delay for exponential backoff reconnects. @default 1000 */
@@ -99,6 +109,7 @@ const DEFAULTS = {
   multilangMode: true,
   noVerbatim: true,
   maxCommitIntervalMs: 0,
+  keepAliveMs: 0,
   maxReconnectAttempts: 10,
   reconnectDelayMs: 1000,
   maxReconnectDelayMs: 30_000,
@@ -107,6 +118,10 @@ const DEFAULTS = {
 };
 
 const SAMPLE_RATE = 16000;
+/** One 100 ms block of digital silence (16 kHz Int16), base64, for the keep-alive. */
+const SILENT_BLOCK_BASE64 = Buffer.alloc(3200).toString("base64");
+/** A commit this soon after a forced commit is taken as the answer to it. */
+const FORCED_COMMIT_REPLY_MS = 3000;
 /** Beyond this many terms / characters, keyterms go in the first chunk instead of the URL. */
 const MAX_URL_KEYTERMS = 50;
 const MAX_URL_KEYTERM_CHARS = 1500;
@@ -181,8 +196,17 @@ export class ElevenLabsLiveSTT extends EventEmitter implements IRealtimeSTTProvi
   private connectedAt = 0;
 
   private commitTimer: NodeJS.Timeout | null = null;
+  private keepAliveTimer: NodeJS.Timeout | null = null;
+  private lastKeepAliveAt = 0;
   private audioChunksSent = 0;
   private lastAudioSentAt = 0;
+  /** True from a partial transcript until the next commit (or close). */
+  private hasOpenPartial = false;
+  private commitCount = 0;
+  /** Forced commits that the server answered with a committed transcript. */
+  private forcedCommitCount = 0;
+  /** When the last forced commit was sent; cleared by the next commit. */
+  private forcedCommitSentAt = 0;
 
   /** Sent as previous_text (<= 50 chars) on the first chunk after (re)connect. */
   private lastCommittedText = "";
@@ -292,6 +316,7 @@ export class ElevenLabsLiveSTT extends EventEmitter implements IRealtimeSTTProvi
     // resets it only after a session proved stable.
     this.connectedAt = Date.now();
     this.isFirstChunkAfterConnect = true;
+    this.startKeepAlive();
     this.log.info("Connected to ElevenLabs live STT");
   }
 
@@ -334,9 +359,26 @@ export class ElevenLabsLiveSTT extends EventEmitter implements IRealtimeSTTProvi
     }
   }
 
+  private emitCommitted(payload: CommittedPayload): void {
+    this.commitCount++;
+    // Only a commit that follows a forced one counts as "forced": the server
+    // ignores a forced commit on trailing noise (e.g. a hallucinated "No.").
+    if (this.forcedCommitSentAt && Date.now() - this.forcedCommitSentAt < FORCED_COMMIT_REPLY_MS) {
+      this.forcedCommitCount++;
+    }
+    this.forcedCommitSentAt = 0;
+    this.emit("committed", payload);
+  }
+
+  /** Commits seen from the server and how many of them we forced. */
+  getCommitStats(): { commits: number; forcedCommits: number } {
+    return { commits: this.commitCount, forcedCommits: this.forcedCommitCount };
+  }
+
   disconnect(): void {
     this.intentionalClose = true;
     this.clearCommitTimer();
+    this.stopKeepAlive();
     this.clearReconnectTimer();
     this.clearPendingCommits();
     // An explicit stop/start cycle gets a fresh reconnect budget.
@@ -471,6 +513,8 @@ export class ElevenLabsLiveSTT extends EventEmitter implements IRealtimeSTTProvi
 
       this.ws = null;
       this.clearCommitTimer();
+      this.stopKeepAlive();
+      this.hasOpenPartial = false;
 
       if (this.intentionalClose || this.fatal) {
         this.emit("close");
@@ -502,6 +546,7 @@ export class ElevenLabsLiveSTT extends EventEmitter implements IRealtimeSTTProvi
 
       case "partial_transcript":
         if (data.text) {
+          this.hasOpenPartial = true;
           this.emit("partial", {
             text: data.text,
             language: data.language_code || this.opts.languageCode || "",
@@ -510,7 +555,9 @@ export class ElevenLabsLiveSTT extends EventEmitter implements IRealtimeSTTProvi
         return;
 
       case "committed_transcript": {
+        this.hasOpenPartial = false;
         if (!data.text) return;
+
         this.log.info("Committed transcript received", { chars: data.text.length });
         this.lastCommittedText = data.text;
         if (this.takeRecentEmit("direct", normalizeText(data.text))) {
@@ -524,6 +571,7 @@ export class ElevenLabsLiveSTT extends EventEmitter implements IRealtimeSTTProvi
       }
 
       case "committed_transcript_with_timestamps":
+        this.hasOpenPartial = false;
         this.handleTimestamped(data);
         return;
 
@@ -604,7 +652,7 @@ export class ElevenLabsLiveSTT extends EventEmitter implements IRealtimeSTTProvi
     if (pendingIdx !== -1) {
       clearTimeout(this.pendingCommits[pendingIdx].timer);
       this.pendingCommits.splice(pendingIdx, 1);
-      this.emit("committed", payload);
+      this.emitCommitted(payload);
       return;
     }
 
@@ -617,20 +665,27 @@ export class ElevenLabsLiveSTT extends EventEmitter implements IRealtimeSTTProvi
     // Timestamped event arrived before its plain twin: emit now and drop the twin.
     this.rememberEmit("direct", key);
     this.lastCommittedText = data.text;
-    this.emit("committed", payload);
+    this.emitCommitted(payload);
   }
 
   // ─────────────────────────────────────────────────────────────────
-  // Safety commit timer (disabled unless maxCommitIntervalMs > 0)
+  // Forced-commit backstop (disabled unless maxCommitIntervalMs > 0)
   // ─────────────────────────────────────────────────────────────────
 
   private resetCommitTimer(): void {
     if (this.opts.maxCommitIntervalMs <= 0) return;
     this.clearCommitTimer();
     this.commitTimer = setTimeout(() => {
+      this.commitTimer = null;
       const ws = this.ws;
       if (!ws || ws.readyState !== WebSocket.OPEN) return;
-      this.log.debug("Safety commit timer fired - sending manual commit");
+      // Turn prediction already committed: a manual commit would only draw
+      // commit_throttled / insufficient_audio_activity.
+      if (!this.hasOpenPartial) return;
+      this.forcedCommitSentAt = Date.now();
+      this.log.info("Forced STT commit: no turn-prediction commit after audio stopped", {
+        msSinceLastAudio: Date.now() - this.lastAudioSentAt,
+      });
       try {
         ws.send(
           JSON.stringify({
@@ -644,6 +699,49 @@ export class ElevenLabsLiveSTT extends EventEmitter implements IRealtimeSTTProvi
         this.log.debug("Manual commit error", { error: String(err) });
       }
     }, this.opts.maxCommitIntervalMs);
+  }
+
+  // ─────────────────────────────────────────────────────────────────
+  // Keep-alive (disabled unless keepAliveMs > 0)
+  // ─────────────────────────────────────────────────────────────────
+
+  private startKeepAlive(): void {
+    this.stopKeepAlive();
+    const every = this.opts.keepAliveMs;
+    if (every <= 0) return;
+    this.keepAliveTimer = setInterval(() => this.sendKeepAlive(), Math.max(50, Math.floor(every / 4)));
+    this.keepAliveTimer.unref?.();
+  }
+
+  private stopKeepAlive(): void {
+    if (this.keepAliveTimer) {
+      clearInterval(this.keepAliveTimer);
+      this.keepAliveTimer = null;
+    }
+  }
+
+  /**
+   * Deliberately bypasses sendAudio(): it must not restart the commit timer,
+   * count as speech, or consume the first-chunk extras (previous_text, keyterms).
+   */
+  private sendKeepAlive(): void {
+    const ws = this.ws;
+    if (!ws || ws.readyState !== WebSocket.OPEN || this.isFirstChunkAfterConnect) return;
+    const now = Date.now();
+    if (now - Math.max(this.lastAudioSentAt, this.lastKeepAliveAt) < this.opts.keepAliveMs) return;
+    this.lastKeepAliveAt = now;
+    try {
+      ws.send(
+        JSON.stringify({
+          message_type: "input_audio_chunk",
+          audio_base_64: SILENT_BLOCK_BASE64,
+          commit: false,
+          sample_rate: SAMPLE_RATE,
+        }),
+      );
+    } catch (err) {
+      this.log.debug("Keep-alive send error", { error: String(err) });
+    }
   }
 
   private clearCommitTimer(): void {
@@ -668,7 +766,7 @@ export class ElevenLabsLiveSTT extends EventEmitter implements IRealtimeSTTProvi
           waitMs: this.opts.timestampedWaitMs,
         });
         this.rememberEmit("fallback", normalizeText(text));
-        this.emit("committed", { text, language: this.opts.languageCode || "" });
+        this.emitCommitted({ text, language: this.opts.languageCode || "" });
       }, this.opts.timestampedWaitMs),
     };
     this.pendingCommits.push(entry);

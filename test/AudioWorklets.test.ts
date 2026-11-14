@@ -111,7 +111,7 @@ test("per-speaker: silence sends nothing", () => {
 
 test("per-speaker: speech then 600 ms hangover (6 blocks) then nothing", () => {
   const { env, create } = load(AUDIO_WORKLET_CODE, "translator-audio-processor", 16000);
-  const proc = create({ speakerId: "a", rmsThreshold: 0.01 });
+  const proc = create({ speakerId: "a", rmsThreshold: 0.01, hangoverMs: 600 });
   feed(proc, env, 1600, 0.3); // 1 voiced
   feed(proc, env, 1600 * 10, 0); // 10 silent
   assert.equal(pcmPosts(proc).length, 1 + 6);
@@ -119,9 +119,19 @@ test("per-speaker: speech then 600 ms hangover (6 blocks) then nothing", () => {
   assert.equal(pcmPosts(proc).length, 1 + 6);
 });
 
-test("per-speaker: renewed speech resets the hangover", () => {
+test("per-speaker: default hangover is 2500 ms (25 blocks)", () => {
   const { env, create } = load(AUDIO_WORKLET_CODE, "translator-audio-processor", 16000);
   const proc = create({ speakerId: "a", rmsThreshold: 0.01 });
+  feed(proc, env, 1600, 0.3); // 1 voiced
+  feed(proc, env, 1600 * 40, 0); // 40 silent
+  assert.equal(pcmPosts(proc).length, 1 + 25);
+  feed(proc, env, 1600 * 5, 0);
+  assert.equal(pcmPosts(proc).length, 1 + 25);
+});
+
+test("per-speaker: renewed speech resets the hangover", () => {
+  const { env, create } = load(AUDIO_WORKLET_CODE, "translator-audio-processor", 16000);
+  const proc = create({ speakerId: "a", rmsThreshold: 0.01, hangoverMs: 600 });
   feed(proc, env, 1600, 0.3);
   feed(proc, env, 1600 * 4, 0); // 4 of 6 hangover blocks
   feed(proc, env, 1600, 0.3); // voiced again

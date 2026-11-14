@@ -212,3 +212,30 @@ Sockets are opened one by one with only the voice-init message and no text, so n
 | `scribe_v3_live` + `turn_prediction` usable | PASS |
 | Credits per character (TTS) / per minute (STT) | TTS 85 credits / 776 chars = 0.110 per char; STT 4 credits / 0.31 min = 13.1 per min |
 | Voices chosen per language | hi: candidate found (see voices step); ar: candidate found (see voices step); ur: none |
+
+## Task 5 probe: STT socket without audio (2026-11-14, `scripts/probe-stt-keepalive.ts`)
+
+Two live `scribe_v3_live` sessions side by side, each sent the same 5 s English sentence and then watched for 40 s.
+
+| Session | Result |
+|---|---|
+| A: no further audio | Server closed the socket **15.4 s** after the last audio (replays: 15.5–16.0 s) |
+| B: one 100 ms block of zeros every 5 s | **Stayed open for the whole 40 s**; no error, no close |
+
+Side effects worth knowing:
+
+- Turn prediction committed the sentence 1.9 s after speech end in both sessions.
+- About 0.3 s after the commit the server emitted a hallucinated partial `"No."` from the trailing room noise. Session B received the same partial again at 15.8 s, from a silent keep-alive block. A forced `commit:true` on such a partial gets no reply (no commit, no error), so it is harmless. The engine therefore counts a commit as "forced" only when the server answers it with a committed transcript.
+- Reconnecting after the 15 s close takes about 1.35 s (1 s backoff plus 0.35 s handshake). Audio sent in that window is dropped, so a speaker who resumes 15.4–16.8 s after the last audio loses the start of the utterance. That is what `STT_KEEPALIVE_MS=5000` removes.
+
+## Task 7 local replay (2026-11-14, `scripts/make-gate-fixture.ts` + `scripts/replay-audio.ts`)
+
+Fixture: three sentences, a 6 s and a 22 s pause of -60 dBFS room noise, 48.6 s total. The replay emulates the capture gate (`--gate=false` feeds everything).
+
+| Run | Settings | Result |
+|---|---|---|
+| Before | `CAPTURE_HANGOVER_MS=600`, `STT_MAX_COMMIT_INTERVAL_MS=0` | 0 commits. Sentence 1 played at 12.9 s, only when sentence 2 started (speech ended 3.2 s). Sentences 2 (second half) and 3 never played. Two 15.5 s socket closes. |
+| After | defaults (`2500`, `500`, keep-alive off) | 3 commits, all 4 segments played. Commit 1.7–2.2 s after speech end, first audio about 2.7–3 s after. Two socket closes at about 16 s, reconnect lost nothing here. |
+| After + Task 5 | defaults, `STT_KEEPALIVE_MS=5000` | Same segments and timing, **no socket close or reconnect** across the 22 s pause. `commits: 3, forcedCommits: 0`. |
+
+The spurious `"No."` partial triggered three no-op forced commits per run; they produced no transcript.

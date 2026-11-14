@@ -81,6 +81,17 @@ This agent joins Jitsi meetings as a special participant (`translator-<lang>`) a
 | `VAD_SMOOTHING_FRAMES`    | `3`     | Frames for VAD smoothing                  |
 | `VAD_SILENCE_COALESCE_MS` | `250`   | Max silence to coalesce (ms)              |
 
+### Optional - Cascade engine commit timing (`ENGINE=cascade`)
+
+| Variable                     | Default | Description                                                                                          |
+| ---------------------------- | ------- | ---------------------------------------------------------------------------------------------------- |
+| `CAPTURE_HANGOVER_MS`        | `2500`  | How long the per-speaker capture gate keeps sending after the last loud block (must exceed the STT end-of-turn time) |
+| `STT_MAX_COMMIT_INTERVAL_MS` | `500`   | Send `commit:true` this long after the last chunk if a partial is still open; `0` disables           |
+| `STT_KEEPALIVE_MS`           | `5000`  | Send a 100 ms silent block when no audio was sent for this long, so the STT socket survives pauses (server closes idle sockets after ~15 s); `0` disables |
+| `SPEAKER_IDLE_GRACE_MS`      | `10000` | Longest the idle close waits for an engine with text still being translated or spoken               |
+
+Rollback without a code change: `CAPTURE_HANGOVER_MS=600` and `STT_MAX_COMMIT_INTERVAL_MS=0`.
+
 ### Optional - Chunk Aggregation (Phase 3)
 
 | Variable                   | Default | Description                 |

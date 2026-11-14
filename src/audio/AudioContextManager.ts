@@ -49,7 +49,7 @@ const logger = createLogger("AudioManager");
  *    100 ms at 16 kHz) of mono input into an Int16 block, computes its RMS and
  *    posts `{type:"pcm", buffer}` (transferable ArrayBuffer of Int16 LE) only
  *    while the block is at/above `rmsThreshold` and for `hangoverMs` (default
- *    600) afterwards. One block of pre-roll is sent when speech starts so word
+ *    2500, must exceed the STT end-of-turn time) afterwards. One block of pre-roll is sent when speech starts so word
  *    onsets are not clipped. Heartbeats are still posted.
  *
  * Exported so tests can evaluate the exact shipped source.
@@ -79,7 +79,7 @@ class TranslatorAudioProcessor extends AudioWorkletProcessor {
         this.batchMode = this.speakerId !== null;
         this.batchSize = processorOptions.batchSamples || 1600;
         const hangoverMs =
-            processorOptions.hangoverMs !== undefined ? processorOptions.hangoverMs : 600;
+            processorOptions.hangoverMs !== undefined ? processorOptions.hangoverMs : 2500;
         this.hangoverBlocks = Math.max(
             0,
             Math.ceil(((hangoverMs / 1000) * sampleRate) / this.batchSize)
@@ -452,6 +452,7 @@ export class AudioManager {
     const vadConfig = {
       rmsThreshold: this.config.vadRmsThreshold || 0.01,
       vadSmoothingFrames: this.config.vadSmoothingFrames || 3,
+      hangoverMs: this.config.captureHangoverMs ?? 2500,
     };
 
     const result = await this.page.evaluate(
@@ -459,7 +460,11 @@ export class AudioManager {
         workletCode: string,
         playbackWorkletCode: string,
         heartbeatIntervalMs: number,
-        vadOptions: { rmsThreshold: number; vadSmoothingFrames: number },
+        vadOptions: {
+          rmsThreshold: number;
+          vadSmoothingFrames: number;
+          hangoverMs: number;
+        },
         opts: {
           perSpeakerCapture: boolean;
           mediaPort: number;
@@ -482,6 +487,7 @@ export class AudioManager {
           // Phase 7.2
           perSpeakerCapture: opts.perSpeakerCapture,
           vadRmsThreshold: vadOptions.rmsThreshold,
+          captureHangoverMs: vadOptions.hangoverMs,
           outputContext: null,
           playbackWorklet: null,
           silentSink: null,

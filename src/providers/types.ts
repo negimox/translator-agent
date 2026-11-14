@@ -128,6 +128,8 @@ export interface IRealtimeSTTProvider {
   /** Accepts base64 (legacy) or raw 16 kHz mono Int16 PCM. */
   sendAudio(audio: string | Buffer): void;
   disconnect(): void;
+  /** Optional: commit counters, logged by the engine when it stops. */
+  getCommitStats?(): { commits: number; forcedCommits: number };
   
   on(event: 'partial', listener: (data: { text: string; language: string }) => void): this;
   on(event: 'committed', listener: (data: { text: string; language: string; startMs?: number; endMs?: number }) => void): this;

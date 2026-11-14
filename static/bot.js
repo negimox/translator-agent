@@ -837,6 +837,7 @@ function connectSpeakerNode(audio, source, participantId) {
       processorOptions: {
         speakerId: participantId,
         rmsThreshold: audio.vadRmsThreshold,
+        hangoverMs: audio.captureHangoverMs,
       },
     },
   );

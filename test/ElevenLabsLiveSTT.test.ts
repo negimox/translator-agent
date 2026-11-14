@@ -311,6 +311,151 @@ test("insufficient_audio_activity is not an error", async () => {
   assert.deepEqual(errors, []);
 });
 
+// ─── Forced-commit backstop ───
+
+const commitFrames = (server: TestServer) => server.received.filter((m) => m.commit === true);
+const pcm = Buffer.alloc(3200, 1);
+
+test("forced commit: an open partial and no audio for maxCommitIntervalMs sends one commit:true", async () => {
+  const server = await startServer({
+    onConnection: (ws) => send(ws, { message_type: "partial_transcript", text: "hello" }),
+  });
+  const stt = makeSTT(server, { maxCommitIntervalMs: 40 });
+  await stt.connect();
+  await sleep(30); // partial arrives
+  stt.sendAudio(pcm);
+  await waitFor(() => commitFrames(server).length === 1, 1000, "forced commit");
+  await sleep(100);
+  assert.equal(commitFrames(server).length, 1);
+  // The server never answered: nothing is counted as a forced commit.
+  assert.deepEqual(stt.getCommitStats(), { commits: 0, forcedCommits: 0 });
+});
+
+test("forced commit: the commit that answers it is counted as forced", async () => {
+  const server = await startServer({
+    onConnection: (ws) => {
+      send(ws, { message_type: "partial_transcript", text: "hello" });
+      ws.on("message", (raw) => {
+        if (JSON.parse(raw.toString()).commit === true) {
+          send(ws, { message_type: "committed_transcript", text: "hello there" });
+          send(ws, { message_type: "committed_transcript_with_timestamps", text: "hello there", language_code: "eng" });
+        }
+      });
+    },
+  });
+  const stt = makeSTT(server, { maxCommitIntervalMs: 40, timestampedWaitMs: 20 });
+  await stt.connect();
+  await sleep(30);
+  stt.sendAudio(pcm);
+  await waitFor(() => stt.getCommitStats().commits === 1, 1000, "answered commit");
+  assert.deepEqual(stt.getCommitStats(), { commits: 1, forcedCommits: 1 });
+});
+
+test("forced commit: no open partial means no commit frame", async () => {
+  const server = await startServer();
+  const stt = makeSTT(server, { maxCommitIntervalMs: 30 });
+  await stt.connect();
+  stt.sendAudio(pcm);
+  await sleep(120);
+  assert.equal(commitFrames(server).length, 0);
+});
+
+test("forced commit: a committed transcript closes the partial, so nothing is forced", async () => {
+  const server = await startServer({
+    onConnection: (ws) => {
+      send(ws, { message_type: "partial_transcript", text: "hello" });
+      send(ws, { message_type: "committed_transcript", text: "hello" });
+    },
+  });
+  const stt = makeSTT(server, { maxCommitIntervalMs: 30, timestampedWaitMs: 10 });
+  await stt.connect();
+  await sleep(40);
+  stt.sendAudio(pcm);
+  await sleep(120);
+  assert.equal(commitFrames(server).length, 0);
+});
+
+test("forced commit: a chunk before the timer expires restarts it", async () => {
+  const server = await startServer({
+    onConnection: (ws) => send(ws, { message_type: "partial_transcript", text: "hello" }),
+  });
+  const stt = makeSTT(server, { maxCommitIntervalMs: 80 });
+  await stt.connect();
+  await sleep(30);
+  for (let i = 0; i < 4; i++) {
+    stt.sendAudio(pcm);
+    await sleep(40); // always inside the 80 ms window
+  }
+  assert.equal(commitFrames(server).length, 0);
+  await waitFor(() => commitFrames(server).length === 1, 1000, "forced commit after last chunk");
+});
+
+test("forced commit: maxCommitIntervalMs 0 never sends", async () => {
+  const server = await startServer({
+    onConnection: (ws) => send(ws, { message_type: "partial_transcript", text: "hello" }),
+  });
+  const stt = makeSTT(server, { maxCommitIntervalMs: 0 });
+  await stt.connect();
+  await sleep(30);
+  stt.sendAudio(pcm);
+  await sleep(150);
+  assert.equal(commitFrames(server).length, 0);
+});
+
+// ─── Keep-alive ───
+
+const SILENT_B64 = Buffer.alloc(3200).toString("base64");
+const silentFrames = (server: TestServer) => server.received.filter((m) => m.audio_base_64 === SILENT_B64);
+
+test("keep-alive: an idle connection gets a silent 100 ms block, not committing", async () => {
+  const server = await startServer();
+  const stt = makeSTT(server, { keepAliveMs: 80 });
+  await stt.connect();
+  stt.sendAudio(pcm);
+  await waitFor(() => silentFrames(server).length >= 2, 1500, "two keep-alive blocks");
+  const f = silentFrames(server)[0];
+  assert.equal(f.message_type, "input_audio_chunk");
+  assert.equal(f.commit, false);
+  assert.equal(f.sample_rate, 16000);
+});
+
+test("keep-alive: not sent while real audio keeps flowing", async () => {
+  const server = await startServer();
+  const stt = makeSTT(server, { keepAliveMs: 100 });
+  await stt.connect();
+  for (let i = 0; i < 12; i++) {
+    stt.sendAudio(pcm);
+    await sleep(30);
+  }
+  assert.equal(silentFrames(server).length, 0);
+});
+
+test("keep-alive: nothing before the first real chunk (it must carry the first-chunk extras)", async () => {
+  const server = await startServer();
+  const stt = makeSTT(server, { keepAliveMs: 60 });
+  await stt.connect();
+  await sleep(250);
+  assert.equal(silentFrames(server).length, 0);
+});
+
+test("keep-alive: keepAliveMs 0 never sends, and disconnect stops it", async () => {
+  const server = await startServer();
+  const off = makeSTT(server, { keepAliveMs: 0 });
+  await off.connect();
+  off.sendAudio(pcm);
+  await sleep(200);
+  assert.equal(silentFrames(server).length, 0);
+
+  const on = makeSTT(server, { keepAliveMs: 60 });
+  await on.connect();
+  on.sendAudio(pcm);
+  await waitFor(() => silentFrames(server).length >= 1, 1000, "keep-alive");
+  on.disconnect();
+  const n = silentFrames(server).length;
+  await sleep(250);
+  assert.equal(silentFrames(server).length, n);
+});
+
 // ─── Errors ───
 
 test("rate_limited emits a retryable ProviderError and the session stays up", async () => {

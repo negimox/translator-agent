@@ -219,3 +219,98 @@ test("backpressure merges pending segments into one request", async () => {
   assert.ok(requests.length < 5, `expected merged requests, got ${requests.length}`);
   await engine.stop();
 });
+
+/**
+ * Fake that honours the ITTSStream invariant: every flush() yields exactly one
+ * "drained", in call order. Flushes with text produce audio after `delayMs`;
+ * empty flushes drain right after the earlier ones.
+ */
+class OrderedTTSStream extends EventEmitter {
+  writes: string[] = [];
+  flushes: Array<{ endOfTurn?: boolean }> = [];
+  private hasText = false;
+  private chain: Promise<void> = Promise.resolve();
+  constructor(private readonly delayMs = 15) {
+    super();
+  }
+  write(t: string) {
+    this.writes.push(t);
+    if (t) this.hasText = true;
+  }
+  flush(o: { endOfTurn?: boolean } = {}) {
+    this.flushes.push(o);
+    const withText = this.hasText;
+    this.hasText = false;
+    this.chain = this.chain.then(async () => {
+      if (withText) {
+        await new Promise((r) => setTimeout(r, this.delayMs));
+        this.emit("audio", Buffer.alloc(4800), 24000);
+      }
+      this.emit("drained");
+    });
+  }
+  close() {}
+}
+
+test("overlapping flushes: each segment's audio and segment-end carry its own id", async () => {
+  const tts = new OrderedTTSStream(25);
+  const { engine, stt } = setup({ openTTS: async () => tts as any });
+  const audio: string[] = [];
+  const ended: string[] = [];
+  engine.on("audio", (a) => audio.push(a.segmentId));
+  engine.on("segment-end", (s) => ended.push(s.segmentId));
+  await engine.start();
+
+  stt.emit("committed", { text: "First sentence is right here.", language: "en" });
+  stt.emit("committed", { text: "Second sentence follows right after.", language: "en" });
+  await new Promise((r) => setTimeout(r, 150));
+
+  assert.equal(tts.flushes.length, 2);
+  assert.equal(ended.length, 2);
+  assert.notEqual(ended[0], ended[1]);
+  assert.deepEqual(audio, ended, "audio is attributed to the segment that produced it");
+  assert.equal(engine.hasPendingWork(), false);
+  await engine.stop();
+});
+
+test("an empty end-of-turn flush does not shift the next segment's bookkeeping", async () => {
+  const tts = new OrderedTTSStream(10);
+  // The remainder translates to nothing, which closes the turn with an empty flush.
+  const { engine, stt } = setup({ openTTS: async () => tts as any }, (r) =>
+    r.text.includes("headache") || r.text.includes("Another") ? `T(${r.text})` : "",
+  );
+  const audio: string[] = [];
+  const ended: string[] = [];
+  engine.on("audio", (a) => audio.push(a.segmentId));
+  engine.on("segment-end", (s) => ended.push(s.segmentId));
+  await engine.start();
+
+  const first = "I have had a bad headache for three days,";
+  for (let i = 0; i < 4; i++) stt.emit("partial", { text: first + " and it", language: "en" });
+  await tick();
+  stt.emit("committed", { text: first + " and it gets worse.", language: "en" });
+  await new Promise((r) => setTimeout(r, 80));
+  stt.emit("committed", { text: "Another sentence comes later.", language: "en" });
+  await new Promise((r) => setTimeout(r, 120));
+
+  // flush 1 (early clause), flush 2 (empty end-of-turn), flush 3 (next utterance)
+  assert.equal(tts.flushes.length, 3);
+  assert.equal(ended.length, 2, "the empty flush has no segment-end of its own");
+  assert.deepEqual(audio, ended);
+  assert.equal(engine.hasPendingWork(), false);
+  await engine.stop();
+});
+
+test("hasPendingWork is true while a committed segment is queued or being spoken", async () => {
+  const tts = new OrderedTTSStream(40);
+  const { engine, stt } = setup({ openTTS: async () => tts as any });
+  await engine.start();
+  assert.equal(engine.hasPendingWork(), false);
+  stt.emit("committed", { text: "First sentence is right here.", language: "en" });
+  assert.equal(engine.hasPendingWork(), true); // queued / translating
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(engine.hasPendingWork(), true); // flushed, audio still pending
+  await new Promise((r) => setTimeout(r, 100));
+  assert.equal(engine.hasPendingWork(), false);
+  await engine.stop();
+});

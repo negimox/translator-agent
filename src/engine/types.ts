@@ -38,6 +38,8 @@ export interface SpeechTranslationEngine {
   on(e: "transcript", l: (t: EngineTranscript) => void): this;
   on(e: "failed", l: (err: Error) => void): this;
   isHealthy(): boolean;
+  /** True while committed text is still being translated or spoken. */
+  hasPendingWork?(): boolean;
 }
 
 export type EngineFactory = (ctx: EngineContext) => SpeechTranslationEngine;

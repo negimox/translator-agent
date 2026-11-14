@@ -10,6 +10,7 @@ class FakeEngine extends EventEmitter {
   started = false;
   stopped = false;
   frames: Buffer[] = [];
+  pending = false;
   failStart: Error | null = null;
   constructor(readonly ctx: EngineContext) {
     super();
@@ -26,6 +27,9 @@ class FakeEngine extends EventEmitter {
   }
   isHealthy() {
     return true;
+  }
+  hasPendingWork() {
+    return this.pending;
   }
 }
 
@@ -181,6 +185,36 @@ test("idle close after idleCloseMs; a new frame restarts", async () => {
   assert.equal(mgr.getMetrics().idleClosedTotal, 1);
   mgr.pushAudio("a", frame());
   assert.equal(engines.length, 2);
+});
+
+test("idle close waits while the engine has pending work, then stops once it clears", async () => {
+  const { mgr, engines, clock } = setup({ idleGraceMs: 10000 });
+  mgr.openSpeaker("a", "hi");
+  mgr.pushAudio("a", frame());
+  await flush();
+  engines[0].pending = true;
+  clock.advance(30001); // idle deadline passes, engine still busy
+  assert.equal(engines[0].stopped, false);
+  clock.advance(5000);
+  assert.equal(engines[0].stopped, false);
+  engines[0].pending = false;
+  clock.advance(1000); // next recheck tick
+  assert.equal(engines[0].stopped, true);
+  assert.equal(mgr.getMetrics().idleClosedTotal, 1);
+});
+
+test("idle close stops anyway once the grace period is exhausted", async () => {
+  const { mgr, engines, clock } = setup({ idleGraceMs: 10000 });
+  mgr.openSpeaker("a", "hi");
+  mgr.pushAudio("a", frame());
+  await flush();
+  engines[0].pending = true; // never clears
+  clock.advance(30001);
+  assert.equal(engines[0].stopped, false);
+  clock.advance(9000);
+  assert.equal(engines[0].stopped, false);
+  clock.advance(2000);
+  assert.equal(engines[0].stopped, true);
 });
 
 test("cap evicts the least recently active engine", async () => {

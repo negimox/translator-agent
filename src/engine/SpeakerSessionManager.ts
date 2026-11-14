@@ -47,12 +47,20 @@ const systemClock: SessionClock = {
   clearTimeout: (h) => clearTimeout(h as NodeJS.Timeout),
 };
 
+/** How often the idle close re-checks an engine that still has pending work. */
+const IDLE_BUSY_RECHECK_MS = 1000;
+
 export interface SpeakerSessionManagerOptions {
   factory: EngineFactory;
   targetLanguage: string;
   conversation: ConversationLog;
   maxSessions: number;
   idleCloseMs: number;
+  /**
+   * Longest the idle close waits for an engine that still has pending work
+   * (text being translated or spoken). @default 10000
+   */
+  idleGraceMs?: number;
   failWindowMs: number;
   /** Shared rate limiter; only used to forward updateRateLimit(). */
   tokenBucket?: TokenBucket;
@@ -110,6 +118,8 @@ interface Session {
   blockedUntil: number;
   /** First failure of the current streak; cleared when an engine starts OK. */
   failingSince: number | null;
+  /** When the idle close first found the engine still busy; null otherwise. */
+  idleBusySince: number | null;
 }
 
 export class SpeakerSessionManager extends EventEmitter {
@@ -251,6 +261,7 @@ export class SpeakerSessionManager extends EventEmitter {
       consecutiveFailures: 0,
       blockedUntil: 0,
       failingSince: null,
+      idleBusySince: null,
     };
   }
 
@@ -432,6 +443,21 @@ export class SpeakerSessionManager extends EventEmitter {
       s.idleTimer = null;
       const idleFor = this.clock.now() - s.lastAudioAt;
       if (idleFor >= this.opts.idleCloseMs) {
+        if (s.engine?.hasPendingWork?.()) {
+          const now = this.clock.now();
+          s.idleBusySince ??= now;
+          const graceMs = this.opts.idleGraceMs ?? 10_000;
+          if (now - s.idleBusySince < graceMs) {
+            // Let the last sentence finish before tearing the engine down.
+            this.armIdleTimer(s, IDLE_BUSY_RECHECK_MS);
+            return;
+          }
+          logger.warn("Idle grace expired, dropping pending work", {
+            speakerId: s.speakerId,
+            waitedMs: now - s.idleBusySince,
+          });
+        }
+        s.idleBusySince = null;
         if (s.engine) {
           logger.info("Closing idle speaker engine", {
             speakerId: s.speakerId,
@@ -441,6 +467,7 @@ export class SpeakerSessionManager extends EventEmitter {
         }
         this.resetFailures(s);
       } else {
+        s.idleBusySince = null;
         this.armIdleTimer(s, this.opts.idleCloseMs - idleFor);
       }
     }, delayMs);

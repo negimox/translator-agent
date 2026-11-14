@@ -212,7 +212,7 @@ export interface MediaSocket {
 **`src/audio/AudioContextManager.ts`**
 
 - Extend `TranslatorAudioProcessor` with `processorOptions.speakerId` and move batching into the worklet: accumulate 1,600 samples (100 ms at 16 kHz), convert to Int16 there, and `postMessage` the `ArrayBuffer` as a transferable. No more `Array.from`.
-- Add an energy gate in the worklet: compute RMS per 100 ms block; send while above `vadRmsThreshold` and for a 600 ms hangover afterwards, otherwise send nothing. STT VAD still decides commits; this only stops paying for dead air.
+- Add an energy gate in the worklet: compute RMS per 100 ms block; send while above `vadRmsThreshold` and for a hangover afterwards, otherwise send nothing. The STT still decides commits, but it only advances when it receives audio, so the hangover must exceed the STT's end-of-turn time (measured 1.43 s; see `docs/probe/elevenlabs-2026-11-14.md`). The default is `CAPTURE_HANGOVER_MS=2500`; the original 600 ms left every utterance uncommitted until the speaker talked again (fix: `docs/2026-11-14-capture-gate-commit-fix-plan.md`).
 - Keep one input-less instance as the **heartbeat worklet** so `HeartbeatMonitor` is unchanged.
 - In `initialize()`, open `new WebSocket("ws://127.0.0.1:<port>/media")` with `binaryType = "arraybuffer"` and store it on `window.__translatorAudio.media`.
 - Remove `registerAudioFrameCallback()` and the `audioFrameCallback` branch once Task 4 lands.
@@ -637,6 +637,10 @@ Same interface, one Gemini Live session per speaker: `pushAudio` → `realtimeIn
 | `STT_MODEL` | `scribe_v3_live` | Realtime STT model |
 | `STT_COMMIT_STRATEGY` | `turn_prediction` | `turn_prediction` or `vad` |
 | `STT_KEYTERMS` | empty | Comma-separated bias terms |
+| `CAPTURE_HANGOVER_MS` | `2500` | How long the capture gate keeps sending after the last loud block. Must exceed the STT end-of-turn time |
+| `STT_MAX_COMMIT_INTERVAL_MS` | `500` | Send `commit:true` this long after the last chunk if a partial is still open; `0` disables |
+| `STT_KEEPALIVE_MS` | `5000` | Silent 100 ms block sent when no audio was sent for this long, keeping the STT socket open across pauses; `0` disables |
+| `SPEAKER_IDLE_GRACE_MS` | `10000` | Longest the idle close waits for an engine with pending translation or speech |
 | `TRANSLATION_PROVIDER` | set after Task 0B | Adds `mizan-with-deepl-fallback`; existing `deepl`, `mizan`, `deepl-with-mizan-fallback` remain |
 | `MIZAN_MODEL` | `Qwen/Qwen2.5-7B-Instruct` | Model name sent on the passthrough |
 | `MIZAN_FALLBACK_MODEL` | empty | Retried once on 404 |
@@ -704,4 +708,5 @@ _ElevenLabs probe run 2026-11-14 (full report: `docs/probe/elevenlabs-2026-11-14
 | LLM adds, answers, or leaks the history instead of translating | Delimited reference block, output filter, leak count in Task 0B, replay fixtures in Task 10 |
 | Early clause emission translates text STT later revises | Stability requirement (3 identical partials) plus the revision rule in the Segmenter |
 | More moving parts per agent | Per-speaker failure isolation; `ENGINE=legacy` remains one env var away until Task 10 |
+| Capture gate starves turn prediction (hangover shorter than the STT end-of-turn time, so commits wait for the next utterance) | `CAPTURE_HANGOVER_MS=2500` plus the forced-commit backstop (`STT_MAX_COMMIT_INTERVAL_MS`); a forced-commit share above about a quarter means the hangover is too short for that speaker or language |
 | Transcript logging of medical conversations | `LOG_TRANSCRIPTS` switch; off in production |

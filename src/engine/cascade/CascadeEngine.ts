@@ -154,6 +154,8 @@ export class CascadeEngine
           commitStrategy: config.sttCommitStrategy,
           languageCode: this.ctx.sourceLanguage,
           keyterms: config.sttKeyterms,
+          maxCommitIntervalMs: config.sttMaxCommitIntervalMs,
+          keepAliveMs: config.sttKeepAliveMs,
         });
     this.stt = stt;
     stt.on("partial", (d) => this.onPartial(d.text));
@@ -198,6 +200,13 @@ export class CascadeEngine
     this.running = false;
     this.queue = [];
     this.segmenter?.dispose();
+    const commitStats = this.stt?.getCommitStats?.();
+    if (commitStats) {
+      logger.info("STT commit stats", {
+        speakerId: this.ctx.speakerId,
+        ...commitStats,
+      });
+    }
     this.stt?.disconnect();
     this.stt = null;
     this.closeTTS();
@@ -206,6 +215,15 @@ export class CascadeEngine
 
   isHealthy(): boolean {
     return this.running && !this.failed && !this.sttGaveUp;
+  }
+
+  /** True while committed text is still waiting for translation or audio. */
+  hasPendingWork(): boolean {
+    return (
+      this.queue.length > 0 ||
+      this.processing ||
+      this.flushQueue.some((id) => id !== null)
+    );
   }
 
   // -------------------------------------------------------------------------

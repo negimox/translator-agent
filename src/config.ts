@@ -34,6 +34,8 @@ export interface AgentConfig {
 
   // VAD settings (Phase 3)
   vadRmsThreshold: number; // RMS threshold for voice activity (0.01 = -40dB)
+  /** Per-speaker capture gate: how long it keeps sending after the last loud block. */
+  captureHangoverMs: number;
   vadSmoothingFrames: number; // Number of frames for VAD smoothing
   vadSilenceCoalesceMs: number; // Max silence to coalesce between utterances
 
@@ -107,6 +109,12 @@ export interface AgentConfig {
   sttModel: string;
   sttCommitStrategy: "turn_prediction" | "vad";
   sttKeyterms: string[];
+  /** Force an STT commit this long after the last chunk if a partial is open. 0 disables. */
+  sttMaxCommitIntervalMs: number;
+  /** Send one 100 ms silent block when no audio was sent for this long (keeps the STT socket open). 0 disables. */
+  sttKeepAliveMs: number;
+  /** Longest the idle close waits for an engine that still has pending work. */
+  speakerIdleGraceMs: number;
   mizanModelName: string;
   mizanFallbackModelName: string;
   mizanPromptVariant: "think" | "direct";
@@ -185,6 +193,9 @@ export function loadConfig(): AgentConfig {
 
     // VAD settings (Phase 3)
     vadRmsThreshold: parseFloatEnv(process.env.VAD_RMS_THRESHOLD, 0.015), // ~-36dB
+    // Must exceed the STT end-of-turn time (measured 1.43 s), see
+    // docs/2026-11-14-capture-gate-commit-fix-plan.md
+    captureHangoverMs: parseIntEnv(process.env.CAPTURE_HANGOVER_MS, 2500),
     vadSmoothingFrames: parseIntEnv(process.env.VAD_SMOOTHING_FRAMES, 3),
     vadSilenceCoalesceMs: parseIntEnv(process.env.VAD_SILENCE_COALESCE_MS, 600),
 
@@ -252,6 +263,12 @@ export function loadConfig(): AgentConfig {
     sttModel: process.env.STT_MODEL || "scribe_v3_live",
     sttCommitStrategy:
       process.env.STT_COMMIT_STRATEGY === "vad" ? "vad" : "turn_prediction",
+    sttMaxCommitIntervalMs: parseIntEnv(
+      process.env.STT_MAX_COMMIT_INTERVAL_MS,
+      500,
+    ),
+    sttKeepAliveMs: parseIntEnv(process.env.STT_KEEPALIVE_MS, 5000),
+    speakerIdleGraceMs: parseIntEnv(process.env.SPEAKER_IDLE_GRACE_MS, 10000),
     sttKeyterms: (process.env.STT_KEYTERMS || "")
       .split(",")
       .map((t) => t.trim())

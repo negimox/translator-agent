@@ -10,6 +10,7 @@ const config: any = {
   workletHeartbeatIntervalMs: 300,
   vadRmsThreshold: 0.02,
   vadSmoothingFrames: 3,
+  captureHangoverMs: 1800,
   botPagePort: 4321,
   audioContextResumeRetries: 1,
   audioContextResumeBackoffMs: 1,
@@ -55,7 +56,11 @@ test("initialize passes both worklet sources, port from config.botPagePort and t
   assert.ok(init, "initialize evaluate was called");
   assert.equal(init.args[1], PLAYBACK_WORKLET_CODE);
   assert.equal(init.args[2], 300);
-  assert.deepEqual(init.args[3], { rmsThreshold: 0.02, vadSmoothingFrames: 3 });
+  assert.deepEqual(init.args[3], {
+    rmsThreshold: 0.02,
+    vadSmoothingFrames: 3,
+    hangoverMs: 1800,
+  });
   const opts = init.args[4] as any;
   assert.equal(opts.perSpeakerCapture, true);
   assert.equal(opts.mediaPort, 4321);

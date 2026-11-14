@@ -263,6 +263,7 @@ export class TranslatorAgent {
       conversation,
       maxSessions: this.config.maxSpeakerSessions,
       idleCloseMs: this.config.speakerIdleCloseMs,
+      idleGraceMs: this.config.speakerIdleGraceMs,
       failWindowMs: this.config.engineFailWindowMs,
       tokenBucket: result.tokenBucket,
       tokenWaitQueue: result.tokenWaitQueue,

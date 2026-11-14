@@ -138,8 +138,15 @@ export class ElevenLabsDialogueTTS extends EventEmitter implements ITTSStream {
   /** The next forwarded input starts a new turn (set by flush({endOfTurn})). */
   private nextNewTurn = false;
 
-  /** Flushes sent to the server whose end-of-flush has not been seen yet. */
-  private flushesOutstanding = 0;
+  /**
+   * One entry per flush() call, in call order, until its "drained" is emitted.
+   * `true`: the flush sent text and waits for audio plus an end marker.
+   * `false`: an empty flush that only needs to be reported, in order.
+   * Invariant: every flush() yields exactly one "drained", in call order.
+   */
+  private pendingFlushes: boolean[] = [];
+  /** Audio bytes received since the last completed flush (logging only). */
+  private flushAudioBytes = 0;
   private drainTimer: NodeJS.Timeout | null = null;
   /** Odd trailing byte of the previous audio frame (PCM16 needs 2-byte alignment). */
   private carry: Buffer | null = null;
@@ -206,20 +213,31 @@ export class ElevenLabsDialogueTTS extends EventEmitter implements ITTSStream {
     if (opts?.endOfTurn) this.nextNewTurn = true;
 
     if (!this.unflushedText) {
-      // Nothing was sent since the last flush: no audio will come, so do not wait.
-      if (this.flushesOutstanding === 0) {
-        queueMicrotask(() => {
-          if (!this.closed && this.flushesOutstanding === 0) this.emit("drained");
-        });
-      }
+      // Nothing was sent since the last flush: no audio will come. Report it
+      // in order, i.e. after any earlier flush that is still generating.
+      this.pendingFlushes.push(false);
+      queueMicrotask(() => this.settleEmptyFlushes());
       return;
     }
     this.unflushedText = false;
     this.segmentText = "";
     this.segmentNewTurn = false;
-    this.flushesOutstanding++;
+    this.pendingFlushes.push(true);
+    this.log.debug("Dialogue flush sent", { outstanding: this.outstandingFlushes() });
     this.sendJson({ flush: true });
     this.armDrainTimer(this.o.firstAudioTimeoutMs);
+  }
+
+  private outstandingFlushes(): number {
+    return this.pendingFlushes.filter(Boolean).length;
+  }
+
+  /** Emits "drained" for empty flushes at the head of the list. */
+  private settleEmptyFlushes(): void {
+    while (!this.closed && this.pendingFlushes[0] === false) {
+      this.pendingFlushes.shift();
+      this.emit("drained");
+    }
   }
 
   close(): void {
@@ -282,18 +300,33 @@ export class ElevenLabsDialogueTTS extends EventEmitter implements ITTSStream {
     }, ms);
   }
 
-  /** Marks flush(es) complete; emits "drained" once. */
+  /**
+   * Completes flushes and emits one "drained" per flush, in order. A marker
+   * completes the oldest audio flush; idle and reconnect complete all of them
+   * (no frame arrived for a while, or the audio died with the socket).
+   */
   private completeFlushes(reason: "marker" | "idle" | "reconnect"): void {
-    if (this.flushesOutstanding === 0) return;
-    if (reason === "marker") this.flushesOutstanding--;
-    else this.flushesOutstanding = 0;
-    if (this.flushesOutstanding > 0) return;
-    if (this.drainTimer) {
+    if (!this.pendingFlushes.includes(true)) return;
+    const count = reason === "marker" ? 1 : this.outstandingFlushes();
+    for (let i = 0; i < count; i++) {
+      this.settleEmptyFlushes();
+      if (this.pendingFlushes[0] !== true) break;
+      this.pendingFlushes.shift();
+      this.log.debug("Dialogue flush drained", {
+        reason,
+        audioBytes: this.flushAudioBytes,
+        stillOutstanding: this.outstandingFlushes(),
+      });
+      this.flushAudioBytes = 0;
+      if (!this.closed) this.emit("drained");
+    }
+    this.settleEmptyFlushes();
+    if (this.pendingFlushes.includes(true)) {
+      this.armDrainTimer(this.o.firstAudioTimeoutMs);
+    } else if (this.drainTimer) {
       clearTimeout(this.drainTimer);
       this.drainTimer = null;
     }
-    this.log.debug("Dialogue flush drained", { reason });
-    if (!this.closed) this.emit("drained");
   }
 
   // ─────────────────────────────────────────────────────────────────
@@ -536,7 +569,14 @@ export class ElevenLabsDialogueTTS extends EventEmitter implements ITTSStream {
 
     if (typeof msg.audio === "string" && msg.audio.length > 0) {
       this.emitAudio(Buffer.from(msg.audio, "base64"));
-      if (this.flushesOutstanding > 0) this.armDrainTimer(this.o.drainIdleMs);
+      if (this.pendingFlushes.includes(true)) this.armDrainTimer(this.o.drainIdleMs);
+    } else {
+      // Settles whether the server sends one end marker per overlapping flush.
+      this.log.debug("Dialogue control frame", {
+        keys: Object.keys(msg),
+        marker: this.isEndOfFlushMarker(msg),
+        outstanding: this.outstandingFlushes(),
+      });
     }
 
     if (this.isEndOfFlushMarker(msg)) this.completeFlushes("marker");
@@ -551,6 +591,7 @@ export class ElevenLabsDialogueTTS extends EventEmitter implements ITTSStream {
       buf = buf.subarray(0, buf.length - 1);
     }
     if (buf.length === 0) return;
+    this.flushAudioBytes += buf.length;
     this.emit("audio", buf, this.sampleRate);
   }
 }

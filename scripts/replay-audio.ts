@@ -6,7 +6,7 @@
  * translated audio plus a transcript/timeline log. Use it to tune
  * STABLE_PARTIALS, MIN_CLAUSE_WORDS, voices and prompts without a meeting.
  *
- *   npx ts-node scripts/replay-audio.ts <in.wav> --source en --target hi [--out out.wav] [--realtime=false]
+ *   npx ts-node scripts/replay-audio.ts <in.wav> --source en --target hi [--out out.wav] [--realtime=false] [--gate=false]
  */
 import * as fs from "fs";
 import * as path from "path";
@@ -134,10 +134,53 @@ async function main(): Promise<void> {
   await engine.start();
   const pcm = readWavPcm16(input);
   const frame = 3200; // 100 ms
+  // Emulates the per-speaker capture worklet (AudioContextManager.ts): audio is
+  // only forwarded while a block is loud and for `captureHangoverMs` afterwards,
+  // with one block of pre-roll. `--gate=false` feeds everything (old behaviour).
+  const gate = arg("gate", "true") !== "false";
+  const hangoverBlocks = Math.ceil(config.captureHangoverMs / 100);
+  let hangover = 0;
+  let prev: Buffer | null = null;
+  let sentBlocks = 0;
+  let lastLoudAt = 0;
+  let wasLoud = false;
+  if (gate) console.log(`capture gate on: threshold ${config.vadRmsThreshold}, hangover ${config.captureHangoverMs} ms`);
   for (let o = 0; o < pcm.length; o += frame) {
-    engine.pushAudio(pcm.subarray(o, o + frame));
+    const block = pcm.subarray(o, o + frame);
+    if (!gate) {
+      engine.pushAudio(block);
+      sentBlocks++;
+    } else {
+      let sum = 0;
+      for (let i = 0; i + 1 < block.length; i += 2) {
+        const v = block.readInt16LE(i) / 32768;
+        sum += v * v;
+      }
+      const rms = Math.sqrt(sum / Math.max(1, block.length / 2));
+      if (rms >= config.vadRmsThreshold) {
+        if (hangover === 0 && prev) {
+          engine.pushAudio(prev);
+          sentBlocks++;
+        }
+        hangover = hangoverBlocks;
+        engine.pushAudio(block);
+        sentBlocks++;
+        lastLoudAt = Date.now();
+        wasLoud = true;
+        prev = null;
+      } else if (hangover > 0) {
+        if (wasLoud) console.log(`[${stamp()}] -- speech ended --`);
+        wasLoud = false;
+        hangover--;
+        engine.pushAudio(block);
+        sentBlocks++;
+      } else {
+        prev = Buffer.from(block);
+      }
+    }
     if (realtime) await new Promise((r) => setTimeout(r, 100));
   }
+  console.log(`[${stamp()}] fed ${(pcm.length / 2 / 16000).toFixed(1)} s, sent ${(sentBlocks / 10).toFixed(1)} s to STT; last loud block at ${((lastLoudAt - t0) / 1000).toFixed(2)}s`);
   // Let the final turn commit, translate and finish speaking.
   await new Promise((r) => setTimeout(r, 8000));
   await engine.stop();

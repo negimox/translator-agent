@@ -342,6 +342,92 @@ test("no audio after a flush still drains (firstAudioTimeoutMs)", async () => {
   await waitFor(() => drained === 1, 1000);
 });
 
+// ─── One "drained" per flush(), in call order ───
+
+test("two overlapping flushes with two markers give two drained, each after its own audio", async () => {
+  const flushes: WebSocket[] = [];
+  const server = await startServer((ws, msg) => {
+    if (msg.flush) flushes.push(ws);
+  });
+  const tts = await open(server, { drainIdleMs: 10_000, firstAudioTimeoutMs: 10_000 });
+  const events: string[] = [];
+  tts.on("audio", () => events.push("audio"));
+  tts.on("drained", () => events.push("drained"));
+  tts.write("first one. ");
+  tts.flush();
+  tts.write("second one. ");
+  tts.flush();
+  await waitFor(() => flushes.length === 2);
+  const ws = server.sockets[0];
+  send(ws, { audio: b64([1, 0]) });
+  send(ws, { is_final_audio_for_turn: true });
+  send(ws, { audio: b64([2, 0]) });
+  send(ws, { is_final_audio_for_turn: true });
+  await waitFor(() => events.filter((e) => e === "drained").length === 2);
+  assert.deepEqual(events, ["audio", "drained", "audio", "drained"]);
+});
+
+test("two overlapping flushes drain twice on the idle timeout", async () => {
+  const server = await startServer((ws, msg) => {
+    if (msg.flush) send(ws, { audio: b64([1, 0]) });
+  });
+  const tts = await open(server, { drainIdleMs: 60, firstAudioTimeoutMs: 60 });
+  let drained = 0;
+  tts.on("drained", () => drained++);
+  tts.write("first one. ");
+  tts.flush();
+  tts.write("second one. ");
+  tts.flush();
+  await waitFor(() => drained === 2, 1000, "two drained");
+  await sleep(150);
+  assert.equal(drained, 2);
+});
+
+test("an empty end-of-turn flush behind a busy flush drains right after the first marker", async () => {
+  const server = await startServer();
+  const tts = await open(server, { drainIdleMs: 10_000, firstAudioTimeoutMs: 10_000 });
+  const events: string[] = [];
+  tts.on("drained", () => events.push("drained"));
+  tts.write("hello there. ");
+  tts.flush();
+  tts.flush({ endOfTurn: true }); // nothing new written: empty flush
+  await sleep(30);
+  assert.deepEqual(events, [], "empty flush must wait for the earlier flush");
+  send(server.sockets[0], { audio: b64([1, 0]) });
+  send(server.sockets[0], { is_final_audio_for_turn: true });
+  await waitFor(() => events.length === 2);
+  assert.deepEqual(events, ["drained", "drained"]);
+});
+
+test("an empty flush with nothing outstanding drains once on the next microtask", async () => {
+  const server = await startServer();
+  const tts = await open(server);
+  let drained = 0;
+  tts.on("drained", () => drained++);
+  tts.flush();
+  assert.equal(drained, 0);
+  await Promise.resolve();
+  assert.equal(drained, 1);
+  await sleep(30);
+  assert.equal(drained, 1);
+});
+
+test("a reconnect with two flushes outstanding drains both", async () => {
+  const server = await startServer();
+  const tts = await open(server, { reconnectDelayMs: 20, firstAudioTimeoutMs: 10_000 });
+  let drained = 0;
+  tts.on("drained", () => drained++);
+  tts.write("first one. ");
+  tts.flush();
+  tts.write("second one. ");
+  tts.flush();
+  await waitFor(() => server.received.length === 5); // init, text, flush, text, flush
+  server.sockets[0].close();
+  await waitFor(() => drained === 2);
+  await sleep(50);
+  assert.equal(drained, 2);
+});
+
 test("a server error frame emits error and drains waiters, without reconnecting", async () => {
   const server = await startServer((ws, msg) => {
     if (msg.flush) send(ws, { error: "invalid voice" });

@@ -639,6 +639,7 @@ Same interface, one Gemini Live session per speaker: `pushAudio` → `realtimeIn
 | `STT_KEYTERMS` | empty | Comma-separated bias terms |
 | `CAPTURE_HANGOVER_MS` | `2500` | How long the capture gate keeps sending after the last loud block. Must exceed the STT end-of-turn time |
 | `STT_MAX_COMMIT_INTERVAL_MS` | `500` | Send `commit:true` this long after the last chunk if a partial is still open; `0` disables |
+| `STT_MIN_SHORT_LOGPROB` | `-1.8` | Short (1-2 word) commits need this mean word log-probability, else dropped as noise; `0` disables |
 | `STT_MIN_SPEECH_MS` | `150` | Speech-level audio required between commits; commits without it are dropped as hallucinations, `0` disables |
 | `STT_KEEPALIVE_MS` | `10000` | Silent 100 ms block sent when no audio was sent for this long, keeping the STT socket open across pauses; `0` disables |
 | `SPEAKER_IDLE_GRACE_MS` | `10000` | Longest the idle close waits for an engine with pending translation or speech |

@@ -87,6 +87,7 @@ This agent joins Jitsi meetings as a special participant (`translator-<lang>`) a
 | ---------------------------- | ------- | ---------------------------------------------------------------------------------------------------- |
 | `CAPTURE_HANGOVER_MS`        | `2500`  | How long the per-speaker capture gate keeps sending after the last loud block (must exceed the STT end-of-turn time) |
 | `STT_MAX_COMMIT_INTERVAL_MS` | `500`   | Send `commit:true` this long after the last chunk if a partial is still open; `0` disables           |
+| `STT_MIN_SHORT_LOGPROB`      | `-1.8`  | Short (1–2 word) commits need at least this mean word log-probability, else they are dropped as noise/hallucination (real speech measured -0.5…-1.4); `0` disables |
 | `STT_MIN_SPEECH_MS`          | `150`   | A commit needs this much speech-level audio since the previous commit, else it is dropped as a hallucination ("Hello." from silence); `0` disables |
 | `STT_KEEPALIVE_MS`           | `10000` | Send a 100 ms silent block when no audio was sent for this long, so the STT socket survives pauses (server closes idle sockets after ~15 s); `0` disables |
 | `SPEAKER_IDLE_GRACE_MS`      | `10000` | Longest the idle close waits for an engine with text still being translated or spoken               |

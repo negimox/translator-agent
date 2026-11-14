@@ -113,6 +113,8 @@ export interface AgentConfig {
   sttMaxCommitIntervalMs: number;
   /** Loud audio (at `vadRmsThreshold`) required between commits; commits without it are dropped as hallucinations. 0 disables. */
   sttMinSpeechMs: number;
+  /** Short (<= 2 words) commits need a mean word logprob at or above this (negative); 0 disables. */
+  sttMinShortLogprob: number;
   /** Send one 100 ms silent block when no audio was sent for this long (keeps the STT socket open). 0 disables. */
   sttKeepAliveMs: number;
   /** Longest the idle close waits for an engine that still has pending work. */
@@ -270,6 +272,7 @@ export function loadConfig(): AgentConfig {
       500,
     ),
     sttMinSpeechMs: parseIntEnv(process.env.STT_MIN_SPEECH_MS, 150),
+    sttMinShortLogprob: parseFloatEnv(process.env.STT_MIN_SHORT_LOGPROB, -1.8),
     sttKeepAliveMs: parseIntEnv(process.env.STT_KEEPALIVE_MS, 10000),
     speakerIdleGraceMs: parseIntEnv(process.env.SPEAKER_IDLE_GRACE_MS, 10000),
     sttKeyterms: (process.env.STT_KEYTERMS || "")

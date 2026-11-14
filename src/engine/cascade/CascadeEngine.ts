@@ -158,6 +158,7 @@ export class CascadeEngine
           keepAliveMs: config.sttKeepAliveMs,
           speechRmsThreshold: config.sttMinSpeechMs > 0 ? config.vadRmsThreshold : 0,
           minSpeechMs: config.sttMinSpeechMs,
+          minShortLogprob: config.sttMinShortLogprob,
         });
     this.stt = stt;
     stt.on("partial", (d) => this.onPartial(d.text));

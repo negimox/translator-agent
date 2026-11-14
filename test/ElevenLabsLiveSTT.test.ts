@@ -328,7 +328,7 @@ test("forced commit: an open partial and no audio for maxCommitIntervalMs sends 
   await sleep(100);
   assert.equal(commitFrames(server).length, 1);
   // The server never answered: nothing is counted as a forced commit.
-  assert.deepEqual(stt.getCommitStats(), { commits: 0, forcedCommits: 0, droppedNoSpeech: 0 });
+  assert.deepEqual(stt.getCommitStats(), { commits: 0, forcedCommits: 0, droppedNoSpeech: 0, droppedLowConfidence: 0 });
 });
 
 test("forced commit: the commit that answers it is counted as forced", async () => {
@@ -348,7 +348,7 @@ test("forced commit: the commit that answers it is counted as forced", async () 
   await sleep(30);
   stt.sendAudio(pcm);
   await waitFor(() => stt.getCommitStats().commits === 1, 1000, "answered commit");
-  assert.deepEqual(stt.getCommitStats(), { commits: 1, forcedCommits: 1, droppedNoSpeech: 0 });
+  assert.deepEqual(stt.getCommitStats(), { commits: 1, forcedCommits: 1, droppedNoSpeech: 0, droppedLowConfidence: 0 });
 });
 
 test("forced commit: no open partial means no commit frame", async () => {
@@ -462,7 +462,7 @@ test("speech evidence: a commit with no loud audio since the previous commit is 
   send(ws, { message_type: "committed_transcript", text: "Hello." });
   await sleep(150);
   assert.deepEqual(committed, ["How are you feeling today?"]);
-  assert.deepEqual(stt.getCommitStats(), { commits: 1, forcedCommits: 0, droppedNoSpeech: 1 });
+  assert.deepEqual(stt.getCommitStats(), { commits: 1, forcedCommits: 0, droppedNoSpeech: 1, droppedLowConfidence: 0 });
 
   stt.sendAudio(loud);
   stt.sendAudio(loud);
@@ -498,6 +498,80 @@ test("speech evidence: disabled by default", async () => {
   await stt.connect();
   stt.sendAudio(hush);
   send(server.sockets[0], { message_type: "committed_transcript", text: "Hello." });
+  await waitFor(() => committed.length === 1, 1000, "commit");
+});
+
+// ─── Short-commit confidence floor ───
+
+const word = (text: string, logprob: number | null) => ({ text, type: "word", start: 1, end: 1.4, logprob });
+function sendCommit(ws: WebSocket, text: string, words: unknown[] | null) {
+  send(ws, { message_type: "committed_transcript", text });
+  send(ws, { message_type: "committed_transcript_with_timestamps", text, language_code: "hin", words });
+}
+const floor = { minShortLogprob: -1.8, timestampedWaitMs: 30 };
+
+test("confidence floor: a short commit with a very low word logprob is dropped", async () => {
+  const server = await startServer();
+  const stt = makeSTT(server, floor);
+  const committed: string[] = [];
+  stt.on("committed", (c) => committed.push(c.text));
+  await stt.connect();
+  sendCommit(server.sockets[0], "Hello.", [word("Hello.", -2.84)]);
+  await sleep(150);
+  assert.deepEqual(committed, []);
+  assert.equal(stt.getCommitStats().droppedLowConfidence, 1);
+});
+
+test("confidence floor: a short commit with no word data is dropped", async () => {
+  const server = await startServer();
+  const stt = makeSTT(server, floor);
+  const committed: string[] = [];
+  stt.on("committed", (c) => committed.push(c.text));
+  await stt.connect();
+  sendCommit(server.sockets[0], "Hello.", null);
+  await sleep(150);
+  assert.deepEqual(committed, []);
+  assert.equal(stt.getCommitStats().droppedLowConfidence, 1);
+});
+
+test("confidence floor: short real speech (logprob about -1.3) passes", async () => {
+  const server = await startServer();
+  const stt = makeSTT(server, floor);
+  const committed: string[] = [];
+  stt.on("committed", (c) => committed.push(c.text));
+  await stt.connect();
+  sendCommit(server.sockets[0], "खुली।", [word("खुली।", -1.36)]);
+  await waitFor(() => committed.length === 1, 1000, "commit");
+  assert.equal(stt.getCommitStats().droppedLowConfidence, 0);
+});
+
+test("confidence floor: a longer commit is never filtered, however low its logprob", async () => {
+  const server = await startServer();
+  const stt = makeSTT(server, floor);
+  const committed: string[] = [];
+  stt.on("committed", (c) => committed.push(c.text));
+  await stt.connect();
+  sendCommit(server.sockets[0], "ला, ला, ला।", [word("ला,", -1.9), word("ला,", -2.1), word("ला।", -1.9)]);
+  await waitFor(() => committed.length === 1, 1000, "commit");
+});
+
+test("confidence floor: a plain-only fallback commit has nothing to judge and passes", async () => {
+  const server = await startServer();
+  const stt = makeSTT(server, floor);
+  const committed: string[] = [];
+  stt.on("committed", (c) => committed.push(c.text));
+  await stt.connect();
+  send(server.sockets[0], { message_type: "committed_transcript", text: "Hello." });
+  await waitFor(() => committed.length === 1, 1000, "fallback commit");
+});
+
+test("confidence floor: off by default", async () => {
+  const server = await startServer();
+  const stt = makeSTT(server, { timestampedWaitMs: 30 });
+  const committed: string[] = [];
+  stt.on("committed", (c) => committed.push(c.text));
+  await stt.connect();
+  sendCommit(server.sockets[0], "Hello.", [word("Hello.", -2.84)]);
   await waitFor(() => committed.length === 1, 1000, "commit");
 });
 

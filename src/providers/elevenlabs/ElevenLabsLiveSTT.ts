@@ -91,6 +91,16 @@ export interface ElevenLabsLiveSTTOptions {
   speechRmsThreshold?: number;
   /** Loud audio required by the speech-evidence check. @default 150 */
   minSpeechMs?: number;
+  /**
+   * Confidence floor for SHORT commits (at most 2 words). Scribe turns human
+   * non-speech (humming, laughing, "shh", a cough) and the quiet tail after
+   * speech into short phrases such as "Hello." with a low word `logprob`
+   * (measured: real speech -0.5..-1.4, these -1.6..-3.7) or with no word data
+   * at all. A short commit whose timestamped event has no words, or a mean word
+   * logprob below this (a negative number), is dropped. Longer commits are never
+   * affected. 0 disables. @default 0
+   */
+  minShortLogprob?: number;
   /** Maximum reconnect attempts before emitting "close". @default 10 */
   maxReconnectAttempts?: number;
   /** Base delay for exponential backoff reconnects. @default 1000 */
@@ -124,6 +134,7 @@ const DEFAULTS = {
   keepAliveMs: 0,
   speechRmsThreshold: 0,
   minSpeechMs: 150,
+  minShortLogprob: 0,
   maxReconnectAttempts: 10,
   reconnectDelayMs: 1000,
   maxReconnectDelayMs: 30_000,
@@ -132,6 +143,8 @@ const DEFAULTS = {
 };
 
 const SAMPLE_RATE = 16000;
+/** Commits of at most this many words are subject to the confidence floor. */
+const SHORT_COMMIT_WORDS = 2;
 /** Loud audio sent within this long before a commit is taken as belonging to the next utterance. */
 const EVIDENCE_MARGIN_MS = 300;
 /** How long sent-audio loudness is remembered. */
@@ -184,6 +197,16 @@ interface PendingCommit {
 interface ServerWord {
   start?: number;
   end?: number;
+  type?: string;
+  logprob?: number | null;
+}
+
+/** What the timestamped event says about how sure the model was. */
+interface CommitConfidence {
+  /** Number of `word` tokens (spacing excluded). */
+  words: number;
+  /** Mean `logprob` over those words; null when none carried one. */
+  meanLogprob: number | null;
 }
 
 interface ServerMessage {
@@ -223,6 +246,8 @@ export class ElevenLabsLiveSTT extends EventEmitter implements IRealtimeSTTProvi
   private commitCount = 0;
   /** Commits dropped because no speech-level audio preceded them. */
   private droppedCommitCount = 0;
+  /** Short commits dropped for low word confidence. */
+  private droppedLowConfidenceCount = 0;
   /** Loud chunks sent recently: when, how long, and their RMS. */
   private loudChunks: Array<{ at: number; ms: number; rms: number }> = [];
   /** When the previous commit was emitted or dropped. */
@@ -422,25 +447,56 @@ export class ElevenLabsLiveSTT extends EventEmitter implements IRealtimeSTTProvi
     return this.opts.speechRmsThreshold > 0;
   }
 
-  private emitCommitted(payload: CommittedPayload): void {
+  /**
+   * @param confidence Present only when the commit came from a timestamped
+   *   event; the plain-only fallback has nothing to judge and is never filtered
+   *   by confidence.
+   */
+  private emitCommitted(payload: CommittedPayload, confidence?: CommitConfidence): void {
+    const shortText = payload.text.trim().split(/\s+/).filter(Boolean).length <= SHORT_COMMIT_WORDS;
+    let evidence: { ms: number; peakRms: number } | null = null;
     if (this.evidenceEnabled()) {
-      const evidence = this.speechEvidence();
+      evidence = this.speechEvidence();
       this.lastCommitAt = Date.now();
-      if (evidence.ms < this.opts.minSpeechMs) {
-        this.forcedCommitSentAt = 0;
-        this.droppedCommitCount++;
-        this.log.info("Dropped commit without speech evidence", {
-          chars: payload.text.length,
-          text: payload.text.length <= 40 ? payload.text : undefined,
-          loudMs: Math.round(evidence.ms),
-        });
-        return;
-      }
-      this.log.debug("Commit speech evidence", {
-        loudMs: Math.round(evidence.ms),
-        peakRms: evidence.peakRms,
-      });
     }
+
+    if (evidence && evidence.ms < this.opts.minSpeechMs) {
+      this.forcedCommitSentAt = 0;
+      this.droppedCommitCount++;
+      this.log.info("Dropped commit without speech evidence", {
+        chars: payload.text.length,
+        text: payload.text.length <= 40 ? payload.text : undefined,
+        loudMs: Math.round(evidence.ms),
+      });
+      return;
+    }
+
+    if (
+      this.opts.minShortLogprob < 0 &&
+      confidence &&
+      shortText &&
+      (confidence.words === 0 ||
+        confidence.meanLogprob === null ||
+        confidence.meanLogprob < this.opts.minShortLogprob)
+    ) {
+      this.forcedCommitSentAt = 0;
+      this.droppedLowConfidenceCount++;
+      this.log.info("Dropped short low-confidence commit", {
+        text: payload.text.length <= 40 ? payload.text : undefined,
+        words: confidence.words,
+        meanLogprob: confidence.meanLogprob === null ? null : +confidence.meanLogprob.toFixed(2),
+        minShortLogprob: this.opts.minShortLogprob,
+      });
+      return;
+    }
+
+    this.log.debug("Commit accepted", {
+      loudMs: evidence ? Math.round(evidence.ms) : undefined,
+      peakRms: evidence?.peakRms,
+      words: confidence?.words,
+      meanLogprob:
+        confidence?.meanLogprob == null ? undefined : +confidence.meanLogprob.toFixed(2),
+    });
     this.commitCount++;
     // Only a commit that follows a forced one counts as "forced": the server
     // ignores a forced commit on trailing noise (e.g. a hallucinated "No.").
@@ -452,11 +508,17 @@ export class ElevenLabsLiveSTT extends EventEmitter implements IRealtimeSTTProvi
   }
 
   /** Commits seen from the server and how many of them we forced. */
-  getCommitStats(): { commits: number; forcedCommits: number; droppedNoSpeech: number } {
+  getCommitStats(): {
+    commits: number;
+    forcedCommits: number;
+    droppedNoSpeech: number;
+    droppedLowConfidence: number;
+  } {
     return {
       commits: this.commitCount,
       forcedCommits: this.forcedCommitCount,
       droppedNoSpeech: this.droppedCommitCount,
+      droppedLowConfidence: this.droppedLowConfidenceCount,
     };
   }
 
@@ -732,6 +794,7 @@ export class ElevenLabsLiveSTT extends EventEmitter implements IRealtimeSTTProvi
     if (!data.text) return;
     const language = data.language_code || this.opts.languageCode || "";
     const payload: CommittedPayload = { text: data.text, language, ...wordTimes(data.words) };
+    const confidence = wordConfidence(data.words);
     this.log.debug("Committed transcript with timestamps received", { language });
 
     const key = normalizeText(data.text);
@@ -739,7 +802,7 @@ export class ElevenLabsLiveSTT extends EventEmitter implements IRealtimeSTTProvi
     if (pendingIdx !== -1) {
       clearTimeout(this.pendingCommits[pendingIdx].timer);
       this.pendingCommits.splice(pendingIdx, 1);
-      this.emitCommitted(payload);
+      this.emitCommitted(payload, confidence);
       return;
     }
 
@@ -752,7 +815,7 @@ export class ElevenLabsLiveSTT extends EventEmitter implements IRealtimeSTTProvi
     // Timestamped event arrived before its plain twin: emit now and drop the twin.
     this.rememberEmit("direct", key);
     this.lastCommittedText = data.text;
-    this.emitCommitted(payload);
+    this.emitCommitted(payload, confidence);
   }
 
   // ─────────────────────────────────────────────────────────────────
@@ -942,6 +1005,15 @@ export class ElevenLabsLiveSTT extends EventEmitter implements IRealtimeSTTProvi
 }
 
 /** Word-level seconds -> segment startMs/endMs (omitted when the server sent no times). */
+function wordConfidence(words: ServerWord[] | null | undefined): CommitConfidence {
+  const spoken = (words ?? []).filter((w) => !w.type || w.type === "word");
+  const lps = spoken.map((w) => w.logprob).filter((x): x is number => typeof x === "number");
+  return {
+    words: spoken.length,
+    meanLogprob: lps.length ? lps.reduce((a, b) => a + b, 0) / lps.length : null,
+  };
+}
+
 function wordTimes(words: ServerWord[] | undefined): { startMs?: number; endMs?: number } {
   if (!words || words.length === 0) return {};
   let start = Infinity;

@@ -328,7 +328,7 @@ test("forced commit: an open partial and no audio for maxCommitIntervalMs sends 
   await sleep(100);
   assert.equal(commitFrames(server).length, 1);
   // The server never answered: nothing is counted as a forced commit.
-  assert.deepEqual(stt.getCommitStats(), { commits: 0, forcedCommits: 0 });
+  assert.deepEqual(stt.getCommitStats(), { commits: 0, forcedCommits: 0, droppedNoSpeech: 0 });
 });
 
 test("forced commit: the commit that answers it is counted as forced", async () => {
@@ -348,7 +348,7 @@ test("forced commit: the commit that answers it is counted as forced", async () 
   await sleep(30);
   stt.sendAudio(pcm);
   await waitFor(() => stt.getCommitStats().commits === 1, 1000, "answered commit");
-  assert.deepEqual(stt.getCommitStats(), { commits: 1, forcedCommits: 1 });
+  assert.deepEqual(stt.getCommitStats(), { commits: 1, forcedCommits: 1, droppedNoSpeech: 0 });
 });
 
 test("forced commit: no open partial means no commit frame", async () => {
@@ -400,6 +400,105 @@ test("forced commit: maxCommitIntervalMs 0 never sends", async () => {
   stt.sendAudio(pcm);
   await sleep(150);
   assert.equal(commitFrames(server).length, 0);
+});
+
+// ─── Speech evidence (anti-hallucination) ───
+
+/** 100 ms of a loud 440 Hz-ish tone (RMS about 0.18) and of near-silence (RMS about 0.002). */
+const loud = (() => {
+  const b = Buffer.alloc(3200);
+  for (let i = 0; i < 1600; i++) b.writeInt16LE(Math.round(8000 * Math.sin(i * 0.17)), i * 2);
+  return b;
+})();
+const hush = (() => {
+  const b = Buffer.alloc(3200);
+  for (let i = 0; i < 1600; i++) b.writeInt16LE(i % 2 ? 60 : -60, i * 2);
+  return b;
+})();
+const evidence = { speechRmsThreshold: 0.015, minSpeechMs: 150 };
+
+test("speech evidence: a partial that only follows quiet audio is never force-committed", async () => {
+  const server = await startServer({
+    onConnection: (ws) => send(ws, { message_type: "partial_transcript", text: "Hello." }),
+  });
+  const stt = makeSTT(server, { maxCommitIntervalMs: 40, ...evidence });
+  await stt.connect();
+  await sleep(30);
+  stt.sendAudio(hush);
+  stt.sendAudio(hush);
+  await sleep(150);
+  assert.equal(commitFrames(server).length, 0);
+});
+
+test("speech evidence: a partial after loud audio is force-committed", async () => {
+  const server = await startServer();
+  const stt = makeSTT(server, { maxCommitIntervalMs: 40, ...evidence });
+  await stt.connect();
+  stt.sendAudio(loud);
+  stt.sendAudio(loud);
+  send(server.sockets[0], { message_type: "partial_transcript", text: "Hello there." });
+  await sleep(10);
+  stt.sendAudio(loud); // restarts the commit timer after the partial is open
+  await waitFor(() => commitFrames(server).length === 1, 1000, "forced commit");
+});
+
+test("speech evidence: a commit with no loud audio since the previous commit is dropped", async () => {
+  const server = await startServer();
+  const stt = makeSTT(server, { timestampedWaitMs: 20, ...evidence });
+  const committed: string[] = [];
+  stt.on("committed", (c) => committed.push(c.text));
+  await stt.connect();
+  const ws = server.sockets[0];
+
+  stt.sendAudio(loud);
+  stt.sendAudio(loud);
+  await sleep(400); // turn prediction commits well after the speech ended
+  send(ws, { message_type: "committed_transcript", text: "How are you feeling today?" });
+  await waitFor(() => committed.length === 1, 1000, "real commit");
+
+  await sleep(350); // past the evidence margin
+  stt.sendAudio(hush); // the silent tail
+  stt.sendAudio(hush);
+  send(ws, { message_type: "committed_transcript", text: "Hello." });
+  await sleep(150);
+  assert.deepEqual(committed, ["How are you feeling today?"]);
+  assert.deepEqual(stt.getCommitStats(), { commits: 1, forcedCommits: 0, droppedNoSpeech: 1 });
+
+  stt.sendAudio(loud);
+  stt.sendAudio(loud);
+  send(ws, { message_type: "committed_transcript", text: "I have a headache." });
+  await waitFor(() => committed.length === 2, 1000, "next real commit");
+});
+
+test("speech evidence: speech sent just before the commit arrives is credited to the next commit", async () => {
+  const server = await startServer();
+  const stt = makeSTT(server, { timestampedWaitMs: 20, ...evidence });
+  const committed: string[] = [];
+  stt.on("committed", (c) => committed.push(c.text));
+  await stt.connect();
+  const ws = server.sockets[0];
+
+  stt.sendAudio(loud);
+  stt.sendAudio(loud);
+  await sleep(50);
+  // The speaker starts again right before the first commit lands.
+  stt.sendAudio(loud);
+  stt.sendAudio(loud);
+  send(ws, { message_type: "committed_transcript", text: "First sentence." });
+  await waitFor(() => committed.length === 1, 1000, "first commit");
+  send(ws, { message_type: "committed_transcript", text: "Second sentence." });
+  await waitFor(() => committed.length === 2, 1000, "second commit");
+});
+
+test("speech evidence: disabled by default", async () => {
+  const server = await startServer();
+  const stt = makeSTT(server, { timestampedWaitMs: 20 });
+  const committed: string[] = [];
+  stt.on("committed", (c) => committed.push(c.text));
+  await stt.connect();
+  stt.sendAudio(hush);
+  send(server.sockets[0], { message_type: "committed_transcript", text: "Hello." });
+  await waitFor(() => committed.length === 1, 1000, "commit");
 });
 
 // ─── Keep-alive ───

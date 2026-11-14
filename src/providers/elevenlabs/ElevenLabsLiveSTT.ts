@@ -79,6 +79,18 @@ export interface ElevenLabsLiveSTTOptions {
    * 0 disables it. @default 0
    */
   keepAliveMs?: number;
+  /**
+   * Speech evidence (anti-hallucination). Scribe invents short phrases such as
+   * "Hello." or "No." from the near-silent tail the capture gate keeps sending
+   * and from keep-alive blocks. When `speechRmsThreshold` > 0, a partial only
+   * counts as open (so it can be force-committed), and a commit is only emitted,
+   * if at least `minSpeechMs` of audio at or above this RMS (0..1) was sent
+   * since the previous commit. 0 disables the check.
+   * @default 0
+   */
+  speechRmsThreshold?: number;
+  /** Loud audio required by the speech-evidence check. @default 150 */
+  minSpeechMs?: number;
   /** Maximum reconnect attempts before emitting "close". @default 10 */
   maxReconnectAttempts?: number;
   /** Base delay for exponential backoff reconnects. @default 1000 */
@@ -110,6 +122,8 @@ const DEFAULTS = {
   noVerbatim: true,
   maxCommitIntervalMs: 0,
   keepAliveMs: 0,
+  speechRmsThreshold: 0,
+  minSpeechMs: 150,
   maxReconnectAttempts: 10,
   reconnectDelayMs: 1000,
   maxReconnectDelayMs: 30_000,
@@ -118,6 +132,10 @@ const DEFAULTS = {
 };
 
 const SAMPLE_RATE = 16000;
+/** Loud audio sent within this long before a commit is taken as belonging to the next utterance. */
+const EVIDENCE_MARGIN_MS = 300;
+/** How long sent-audio loudness is remembered. */
+const EVIDENCE_HISTORY_MS = 60_000;
 /** One 100 ms block of digital silence (16 kHz Int16), base64, for the keep-alive. */
 const SILENT_BLOCK_BASE64 = Buffer.alloc(3200).toString("base64");
 /** A commit this soon after a forced commit is taken as the answer to it. */
@@ -203,6 +221,12 @@ export class ElevenLabsLiveSTT extends EventEmitter implements IRealtimeSTTProvi
   /** True from a partial transcript until the next commit (or close). */
   private hasOpenPartial = false;
   private commitCount = 0;
+  /** Commits dropped because no speech-level audio preceded them. */
+  private droppedCommitCount = 0;
+  /** Loud chunks sent recently: when, how long, and their RMS. */
+  private loudChunks: Array<{ at: number; ms: number; rms: number }> = [];
+  /** When the previous commit was emitted or dropped. */
+  private lastCommitAt = 0;
   /** Forced commits that the server answered with a committed transcript. */
   private forcedCommitCount = 0;
   /** When the last forced commit was sent; cleared by the next commit. */
@@ -329,6 +353,7 @@ export class ElevenLabsLiveSTT extends EventEmitter implements IRealtimeSTTProvi
     }
 
     const base64 = typeof audio === "string" ? audio : audio.toString("base64");
+    const pcm = typeof audio === "string" ? null : audio;
     const first = this.isFirstChunkAfterConnect;
     const previousText =
       first && this.lastCommittedText ? this.lastCommittedText.slice(-50) : undefined;
@@ -348,6 +373,7 @@ export class ElevenLabsLiveSTT extends EventEmitter implements IRealtimeSTTProvi
       this.isFirstChunkAfterConnect = false;
       this.audioChunksSent++;
       this.lastAudioSentAt = Date.now();
+      if (pcm) this.noteLoudness(pcm);
       if (this.audioChunksSent % 100 === 0) {
         this.log.debug("Audio chunks sent to ElevenLabs live STT", {
           totalChunks: this.audioChunksSent,
@@ -359,7 +385,62 @@ export class ElevenLabsLiveSTT extends EventEmitter implements IRealtimeSTTProvi
     }
   }
 
+  /** Records chunks at or above the speech threshold (raw Int16 LE PCM only). */
+  private noteLoudness(pcm: Buffer): void {
+    const threshold = this.opts.speechRmsThreshold;
+    if (threshold <= 0 || pcm.length < 2) return;
+    const samples = Math.floor(pcm.length / 2);
+    let sumSq = 0;
+    for (let i = 0; i < samples; i++) {
+      const v = pcm.readInt16LE(i * 2) / 32768;
+      sumSq += v * v;
+    }
+    const rms = Math.sqrt(sumSq / samples);
+    const now = Date.now();
+    if (rms >= threshold) {
+      this.loudChunks.push({ at: now, ms: (samples / SAMPLE_RATE) * 1000, rms });
+    }
+    while (this.loudChunks.length && now - this.loudChunks[0].at > EVIDENCE_HISTORY_MS) {
+      this.loudChunks.shift();
+    }
+  }
+
+  /** Loud audio sent since the previous commit (minus a small margin). */
+  private speechEvidence(): { ms: number; peakRms: number } {
+    const since = this.lastCommitAt - EVIDENCE_MARGIN_MS;
+    let ms = 0;
+    let peakRms = 0;
+    for (const c of this.loudChunks) {
+      if (c.at < since) continue;
+      ms += c.ms;
+      if (c.rms > peakRms) peakRms = c.rms;
+    }
+    return { ms, peakRms: +peakRms.toFixed(3) };
+  }
+
+  private evidenceEnabled(): boolean {
+    return this.opts.speechRmsThreshold > 0;
+  }
+
   private emitCommitted(payload: CommittedPayload): void {
+    if (this.evidenceEnabled()) {
+      const evidence = this.speechEvidence();
+      this.lastCommitAt = Date.now();
+      if (evidence.ms < this.opts.minSpeechMs) {
+        this.forcedCommitSentAt = 0;
+        this.droppedCommitCount++;
+        this.log.info("Dropped commit without speech evidence", {
+          chars: payload.text.length,
+          text: payload.text.length <= 40 ? payload.text : undefined,
+          loudMs: Math.round(evidence.ms),
+        });
+        return;
+      }
+      this.log.debug("Commit speech evidence", {
+        loudMs: Math.round(evidence.ms),
+        peakRms: evidence.peakRms,
+      });
+    }
     this.commitCount++;
     // Only a commit that follows a forced one counts as "forced": the server
     // ignores a forced commit on trailing noise (e.g. a hallucinated "No.").
@@ -371,8 +452,12 @@ export class ElevenLabsLiveSTT extends EventEmitter implements IRealtimeSTTProvi
   }
 
   /** Commits seen from the server and how many of them we forced. */
-  getCommitStats(): { commits: number; forcedCommits: number } {
-    return { commits: this.commitCount, forcedCommits: this.forcedCommitCount };
+  getCommitStats(): { commits: number; forcedCommits: number; droppedNoSpeech: number } {
+    return {
+      commits: this.commitCount,
+      forcedCommits: this.forcedCommitCount,
+      droppedNoSpeech: this.droppedCommitCount,
+    };
   }
 
   disconnect(): void {
@@ -546,7 +631,9 @@ export class ElevenLabsLiveSTT extends EventEmitter implements IRealtimeSTTProvi
 
       case "partial_transcript":
         if (data.text) {
-          this.hasOpenPartial = true;
+          // A partial built only from the silent tail is a hallucination: do not
+          // let the forced-commit backstop promote it.
+          this.hasOpenPartial = !this.evidenceEnabled() || this.speechEvidence().ms >= this.opts.minSpeechMs;
           this.emit("partial", {
             text: data.text,
             language: data.language_code || this.opts.languageCode || "",

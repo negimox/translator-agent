@@ -129,7 +129,7 @@ export interface IRealtimeSTTProvider {
   sendAudio(audio: string | Buffer): void;
   disconnect(): void;
   /** Optional: commit counters, logged by the engine when it stops. */
-  getCommitStats?(): { commits: number; forcedCommits: number };
+  getCommitStats?(): { commits: number; forcedCommits: number; droppedNoSpeech?: number };
   
   on(event: 'partial', listener: (data: { text: string; language: string }) => void): this;
   on(event: 'committed', listener: (data: { text: string; language: string; startMs?: number; endMs?: number }) => void): this;

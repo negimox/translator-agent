@@ -111,6 +111,8 @@ export interface AgentConfig {
   sttKeyterms: string[];
   /** Force an STT commit this long after the last chunk if a partial is open. 0 disables. */
   sttMaxCommitIntervalMs: number;
+  /** Loud audio (at `vadRmsThreshold`) required between commits; commits without it are dropped as hallucinations. 0 disables. */
+  sttMinSpeechMs: number;
   /** Send one 100 ms silent block when no audio was sent for this long (keeps the STT socket open). 0 disables. */
   sttKeepAliveMs: number;
   /** Longest the idle close waits for an engine that still has pending work. */
@@ -267,7 +269,8 @@ export function loadConfig(): AgentConfig {
       process.env.STT_MAX_COMMIT_INTERVAL_MS,
       500,
     ),
-    sttKeepAliveMs: parseIntEnv(process.env.STT_KEEPALIVE_MS, 5000),
+    sttMinSpeechMs: parseIntEnv(process.env.STT_MIN_SPEECH_MS, 150),
+    sttKeepAliveMs: parseIntEnv(process.env.STT_KEEPALIVE_MS, 10000),
     speakerIdleGraceMs: parseIntEnv(process.env.SPEAKER_IDLE_GRACE_MS, 10000),
     sttKeyterms: (process.env.STT_KEYTERMS || "")
       .split(",")

@@ -156,6 +156,8 @@ export class CascadeEngine
           keyterms: config.sttKeyterms,
           maxCommitIntervalMs: config.sttMaxCommitIntervalMs,
           keepAliveMs: config.sttKeepAliveMs,
+          speechRmsThreshold: config.sttMinSpeechMs > 0 ? config.vadRmsThreshold : 0,
+          minSpeechMs: config.sttMinSpeechMs,
         });
     this.stt = stt;
     stt.on("partial", (d) => this.onPartial(d.text));

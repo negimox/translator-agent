@@ -107,25 +107,26 @@ const DEFAULT_VOICE_POOLS: Record<string, VoiceConfig[]> = {
     },
   ],
 
-  // English - Patrick (American, professional narrator voice)
+  // English - Jeremy (American, professional narrator voice)
   en: [
     {
-      voiceId: "zs057lc0shdaAFXkm2Fm",
+      voiceId: "btaSeNTVh1pGx4pjFzub",
       model: ELEVENLABS_MODELS.ELEVEN_FLASH_V2_5,
       verified: true,
-      name: "Patrick",
+      name: "Jeremy B.",
       gender: "male",
     },
   ],
 
-  // Hindi - Ahmed (standard Hindi, confident; professional voice)
+  // Hindi - Shared Library voice ZjaFChlI14QPkGSR18mK (replaced Ahmed, k7nOSUCadIEwB6fdJmbw).
+  // Name and gender are unknown (not in this account's library); the TTS
+  // endpoint accepts it directly.
   hi: [
     {
-      voiceId: "k7nOSUCadIEwB6fdJmbw",
+      voiceId: "ZjaFChlI14QPkGSR18mK",
       model: ELEVENLABS_MODELS.ELEVEN_FLASH_V2_5,
-      verified: true,
-      name: "Ahmed",
-      gender: "male",
+      verified: false,
+      name: "Hindi (ZjaFChlI)",
     },
   ],
 };
@@ -148,7 +149,8 @@ export function parseVoicesOverride(
   } catch {
     return result;
   }
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return result;
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+    return result;
 
   for (const [lang, raw] of Object.entries(parsed as Record<string, unknown>)) {
     const defaultModel = base[lang]?.[0]?.model ?? ELEVENLABS_MODELS.ELEVEN_V3;
@@ -163,7 +165,9 @@ export function parseVoicesOverride(
         model: typeof v.model === "string" && v.model ? v.model : defaultModel,
         verified: v.verified === true,
         ...(typeof v.name === "string" ? { name: v.name } : {}),
-        ...(v.gender === "male" || v.gender === "female" || v.gender === "neutral"
+        ...(v.gender === "male" ||
+        v.gender === "female" ||
+        v.gender === "neutral"
           ? { gender: v.gender }
           : {}),
       });
@@ -174,9 +178,8 @@ export function parseVoicesOverride(
 }
 
 /** Voice pools per language, with the optional `ELEVENLABS_VOICES` env override applied. */
-export const ELEVENLABS_VOICES: Record<string, VoiceConfig[]> = parseVoicesOverride(
-  process.env.ELEVENLABS_VOICES,
-);
+export const ELEVENLABS_VOICES: Record<string, VoiceConfig[]> =
+  parseVoicesOverride(process.env.ELEVENLABS_VOICES);
 
 /** Fallback for languages without a pool: Sarah on eleven_v3 (broadest language support). */
 const FALLBACK_VOICE: VoiceConfig = {

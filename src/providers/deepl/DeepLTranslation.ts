@@ -16,6 +16,7 @@
 import { createLogger } from "../../logger";
 import {
   ITranslationProvider,
+  TranslationContext,
   TranslationRequest,
   TranslationResponse,
   ProviderError,
@@ -44,6 +45,49 @@ export const DEFAULT_DEEPL_CONFIG: Omit<DeepLTranslationConfig, "apiKey"> = {
   baseUrl: "https://api-free.deepl.com/v2",
   timeoutMs: 15000,
 };
+
+// ---------------------------------------------------------------------------
+// Context (Phase 7.2)
+// ---------------------------------------------------------------------------
+
+/** Upper bound on the characters sent as DeepL's `context` field. */
+export const DEEPL_CONTEXT_MAX_CHARS = 500;
+
+/**
+ * Builds DeepL's `context` value from the most recent SOURCE-language turns
+ * (history entries' `source`), oldest first, newest kept when over the cap.
+ * Returns undefined when there is nothing to send. DeepL does not bill context
+ * characters and does not translate them.
+ */
+export function buildDeepLContext(
+  context: TranslationContext | undefined,
+  maxChars: number = DEEPL_CONTEXT_MAX_CHARS,
+): string | undefined {
+  const turns = (context?.history ?? [])
+    .map((h) => (h?.source ?? "").replace(/\s+/g, " ").trim())
+    .filter((t) => t.length > 0);
+  if (turns.length === 0) return undefined;
+
+  const picked: string[] = [];
+  let total = 0;
+  for (let i = turns.length - 1; i >= 0; i--) {
+    const sep = picked.length ? 1 : 0;
+    if (total + sep + turns[i].length > maxChars) {
+      if (picked.length === 0) {
+        // A single over-long turn: keep its tail, cut at a word boundary.
+        let tail = turns[i].slice(turns[i].length - maxChars);
+        const sp = tail.indexOf(" ");
+        if (sp > 0 && sp < tail.length - 1) tail = tail.slice(sp + 1);
+        picked.unshift(tail);
+      }
+      break;
+    }
+    picked.unshift(turns[i]);
+    total += sep + turns[i].length;
+  }
+  const joined = picked.join(" ").trim();
+  return joined || undefined;
+}
 
 // ---------------------------------------------------------------------------
 // Language mappings
@@ -174,7 +218,8 @@ export class DeepLTranslation implements ITranslationProvider {
    *
    * Key properties vs LLM translation:
    * - No system prompt — pure translation, no instruction confusion
-   * - No conversation context injection — no history leaking
+   * - Context (Phase 7.2): last few source-language turns go in DeepL's
+   *   `context` field; it is not translated and not billed
    * - Deterministic — same input always produces same output
    * - Fast — ~150-400ms vs ~600-1200ms for Mizan LLM
    */
@@ -203,6 +248,12 @@ export class DeepLTranslation implements ITranslationProvider {
     // Only set source_lang if we know it (auto-detect otherwise)
     if (sourceCode) {
       body.source_lang = sourceCode;
+    }
+
+    // Phase 7.2: recent source-language turns as translation context.
+    const contextText = buildDeepLContext(request.context);
+    if (contextText) {
+      body.context = contextText;
     }
 
     logger.debug("Sending DeepL translation request", {

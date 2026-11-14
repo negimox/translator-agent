@@ -1,0 +1,1118 @@
+[
+  {
+    "id": "m32-01",
+    "sourceLang": "ar",
+    "targetLang": "en",
+    "source": "أنا مرتاح تمامًا.",
+    "history": [],
+    "tags": [
+      "meeting_32"
+    ]
+  },
+  {
+    "id": "m32-02",
+    "sourceLang": "en",
+    "targetLang": "ar",
+    "source": "Hello. Am I audible here?",
+    "history": [
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "أنا مرتاح تمامًا."
+      }
+    ],
+    "tags": [
+      "meeting_32"
+    ]
+  },
+  {
+    "id": "m32-03",
+    "sourceLang": "ar",
+    "targetLang": "en",
+    "source": "نعم، صوتك مسموع.",
+    "history": [
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "أنا مرتاح تمامًا."
+      },
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "Hello. Am I audible here?"
+      }
+    ],
+    "tags": [
+      "meeting_32"
+    ]
+  },
+  {
+    "id": "m32-04",
+    "sourceLang": "en",
+    "targetLang": "ar",
+    "source": "I can also understand you. How are you?",
+    "history": [
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "Hello. Am I audible here?"
+      },
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "نعم، صوتك مسموع."
+      }
+    ],
+    "tags": [
+      "meeting_32"
+    ]
+  },
+  {
+    "id": "m32-05",
+    "sourceLang": "ar",
+    "targetLang": "en",
+    "source": "لا أستطيع أن أسمعك.",
+    "history": [
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "نعم، صوتك مسموع."
+      },
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "I can also understand you. How are you?"
+      }
+    ],
+    "tags": [
+      "meeting_32"
+    ]
+  },
+  {
+    "id": "m32-06",
+    "sourceLang": "ar",
+    "targetLang": "en",
+    "source": "جيد.",
+    "history": [
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "I can also understand you. How are you?"
+      },
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "لا أستطيع أن أسمعك."
+      }
+    ],
+    "tags": [
+      "meeting_32",
+      "short",
+      "reply"
+    ]
+  },
+  {
+    "id": "m32-07",
+    "sourceLang": "ar",
+    "targetLang": "en",
+    "source": "وأنت كيف حالك؟",
+    "history": [
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "لا أستطيع أن أسمعك."
+      },
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "جيد."
+      }
+    ],
+    "tags": [
+      "meeting_32",
+      "question"
+    ]
+  },
+  {
+    "id": "m32-08",
+    "sourceLang": "en",
+    "targetLang": "ar",
+    "source": "I'm also doing good. The weather here is nice. It's sunny and there's a cold breeze here.",
+    "history": [
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "جيد."
+      },
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "وأنت كيف حالك؟"
+      }
+    ],
+    "tags": [
+      "meeting_32"
+    ]
+  },
+  {
+    "id": "m32-09",
+    "sourceLang": "ar",
+    "targetLang": "en",
+    "source": "جميل جدًا. الترجمة جيدة جدًا جدًا جدًا، ولكن هناك بعض التأخير في الوقت.",
+    "history": [
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "وأنت كيف حالك؟"
+      },
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "I'm also doing good. The weather here is nice. It's sunny and there's a cold breeze here."
+      }
+    ],
+    "tags": [
+      "meeting_32"
+    ]
+  },
+  {
+    "id": "m32-10",
+    "sourceLang": "en",
+    "targetLang": "ar",
+    "source": "Okay, understood. I can look into it.",
+    "history": [
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "I'm also doing good. The weather here is nice. It's sunny and there's a cold breeze here."
+      },
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "جميل جدًا. الترجمة جيدة جدًا جدًا جدًا، ولكن هناك بعض التأخير في الوقت."
+      }
+    ],
+    "tags": [
+      "meeting_32"
+    ]
+  },
+  {
+    "id": "m32-11",
+    "sourceLang": "en",
+    "targetLang": "ar",
+    "source": "I wanted to test more how the translation is right now also.",
+    "history": [
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "جميل جدًا. الترجمة جيدة جدًا جدًا جدًا، ولكن هناك بعض التأخير في الوقت."
+      },
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "Okay, understood. I can look into it."
+      }
+    ],
+    "tags": [
+      "meeting_32"
+    ]
+  },
+  {
+    "id": "m32-12",
+    "sourceLang": "ar",
+    "targetLang": "en",
+    "source": "ولكن هذا أفضل بشكل جيد.",
+    "history": [
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "Okay, understood. I can look into it."
+      },
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "I wanted to test more how the translation is right now also."
+      }
+    ],
+    "tags": [
+      "meeting_32"
+    ]
+  },
+  {
+    "id": "m32-13",
+    "sourceLang": "ar",
+    "targetLang": "en",
+    "source": "نعم، م-م-م-م-",
+    "history": [
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "I wanted to test more how the translation is right now also."
+      },
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "ولكن هذا أفضل بشكل جيد."
+      }
+    ],
+    "tags": [
+      "meeting_32",
+      "stutter",
+      "fragment",
+      "noise"
+    ]
+  },
+  {
+    "id": "m32-14",
+    "sourceLang": "ar",
+    "targetLang": "en",
+    "source": "هل تعاني من أمراض معينة؟",
+    "history": [
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "ولكن هذا أفضل بشكل جيد."
+      },
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "نعم، م-م-م-م-"
+      }
+    ],
+    "tags": [
+      "meeting_32",
+      "question"
+    ]
+  },
+  {
+    "id": "m32-15",
+    "sourceLang": "en",
+    "targetLang": "ar",
+    "source": "That's good to hear. No, I do not have any spec- medical conditions, but I have a bit of fever.",
+    "history": [
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "نعم، م-م-م-م-"
+      },
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "هل تعاني من أمراض معينة؟"
+      }
+    ],
+    "tags": [
+      "meeting_32",
+      "long"
+    ]
+  },
+  {
+    "id": "m32-16",
+    "sourceLang": "ar",
+    "targetLang": "en",
+    "source": "ممكن أوصلك دواء معين ليحف",
+    "history": [
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "هل تعاني من أمراض معينة؟"
+      },
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "That's good to hear. No, I do not have any spec- medical conditions, but I have a bit of fever."
+      }
+    ],
+    "tags": [
+      "meeting_32",
+      "fragment",
+      "mid-word",
+      "drug"
+    ]
+  },
+  {
+    "id": "m32-17",
+    "sourceLang": "ar",
+    "targetLang": "en",
+    "source": "ّف من الـ headache.",
+    "history": [
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "That's good to hear. No, I do not have any spec- medical conditions, but I have a bit of fever."
+      },
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "ممكن أوصلك دواء معين ليحف"
+      }
+    ],
+    "tags": [
+      "meeting_32",
+      "fragment",
+      "mid-word",
+      "codeswitch"
+    ]
+  },
+  {
+    "id": "m32-18",
+    "sourceLang": "en",
+    "targetLang": "ar",
+    "source": "Yes, there's also slight headache.",
+    "history": [
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "ممكن أوصلك دواء معين ليحف"
+      },
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "ّف من الـ headache."
+      }
+    ],
+    "tags": [
+      "meeting_32",
+      "reply",
+      "pronoun"
+    ]
+  },
+  {
+    "id": "m32-19",
+    "sourceLang": "ar",
+    "targetLang": "en",
+    "source": "جيد.",
+    "history": [
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "ّف من الـ headache."
+      },
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "Yes, there's also slight headache."
+      }
+    ],
+    "tags": [
+      "meeting_32",
+      "short",
+      "reply"
+    ]
+  },
+  {
+    "id": "m32-20",
+    "sourceLang": "ar",
+    "targetLang": "en",
+    "source": "الـ headache هل قوي؟",
+    "history": [
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "Yes, there's also slight headache."
+      },
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "جيد."
+      }
+    ],
+    "tags": [
+      "meeting_32",
+      "codeswitch",
+      "question",
+      "pronoun"
+    ]
+  },
+  {
+    "id": "m32-21",
+    "sourceLang": "en",
+    "targetLang": "ar",
+    "source": "It is mild, not too much.",
+    "history": [
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "جيد."
+      },
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "الـ headache هل قوي؟"
+      }
+    ],
+    "tags": [
+      "meeting_32",
+      "reply",
+      "pronoun"
+    ]
+  },
+  {
+    "id": "m32-22",
+    "sourceLang": "ar",
+    "targetLang": "en",
+    "source": "جيد جدًا. هل تشعر بأوجاع في المعدة؟",
+    "history": [
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "الـ headache هل قوي؟"
+      },
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "It is mild, not too much."
+      }
+    ],
+    "tags": [
+      "meeting_32",
+      "question"
+    ]
+  },
+  {
+    "id": "m32-23",
+    "sourceLang": "en",
+    "targetLang": "ar",
+    "source": "No, nothing like that.",
+    "history": [
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "It is mild, not too much."
+      },
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "جيد جدًا. هل تشعر بأوجاع في المعدة؟"
+      }
+    ],
+    "tags": [
+      "meeting_32",
+      "short",
+      "reply"
+    ]
+  },
+  {
+    "id": "m32-24",
+    "sourceLang": "ar",
+    "targetLang": "en",
+    "source": "برأيي، نحن نتكلم مع الدكتور أشفق لأن الترجمة جيدة جدًا، بالرغم من التأخير قليلًا في الترجمة، لكن جودة الترجمة والدقة ووضوح الكلام جميلان جدًا جدًا.",
+    "history": [
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "جيد جدًا. هل تشعر بأوجاع في المعدة؟"
+      },
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "No, nothing like that."
+      }
+    ],
+    "tags": [
+      "meeting_32",
+      "long"
+    ]
+  },
+  {
+    "id": "m32-25",
+    "sourceLang": "en",
+    "targetLang": "ar",
+    "source": "That's a relief.",
+    "history": [
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "No, nothing like that."
+      },
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "برأيي، نحن نتكلم مع الدكتور أشفق لأن الترجمة جيدة جدًا، بالرغم من التأخير قليلًا في الترجمة، لكن جودة الترجمة والدقة ووضوح الكلام جميلان جدًا جدًا."
+      }
+    ],
+    "tags": [
+      "meeting_32",
+      "short",
+      "reply"
+    ]
+  },
+  {
+    "id": "m32-26",
+    "sourceLang": "ar",
+    "targetLang": "en",
+    "source": "ما هو الـ model الذي استخدمته؟",
+    "history": [
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "برأيي، نحن نتكلم مع الدكتور أشفق لأن الترجمة جيدة جدًا، بالرغم من التأخير قليلًا في الترجمة، لكن جودة الترجمة والدقة ووضوح الكلام جميلان جدًا جدًا."
+      },
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "That's a relief."
+      }
+    ],
+    "tags": [
+      "meeting_32",
+      "codeswitch",
+      "question"
+    ]
+  },
+  {
+    "id": "m32-27",
+    "sourceLang": "en",
+    "targetLang": "ar",
+    "source": "I switched to a Google Cloud where they had a SLM for Gemma.",
+    "history": [
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "That's a relief."
+      },
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "ما هو الـ model الذي استخدمته؟"
+      }
+    ],
+    "tags": [
+      "meeting_32"
+    ]
+  },
+  {
+    "id": "m32-28",
+    "sourceLang": "en",
+    "targetLang": "ar",
+    "source": "So I ended up with that.",
+    "history": [
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "ما هو الـ model الذي استخدمته؟"
+      },
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "I switched to a Google Cloud where they had a SLM for Gemma."
+      }
+    ],
+    "tags": [
+      "meeting_32"
+    ]
+  },
+  {
+    "id": "m32-29",
+    "sourceLang": "ar",
+    "targetLang": "en",
+    "source": "هذا جيد.",
+    "history": [
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "I switched to a Google Cloud where they had a SLM for Gemma."
+      },
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "So I ended up with that."
+      }
+    ],
+    "tags": [
+      "meeting_32",
+      "short",
+      "reply"
+    ]
+  },
+  {
+    "id": "m32-30",
+    "sourceLang": "en",
+    "targetLang": "ar",
+    "source": "Okay, let's end the meeting here. I'll switch",
+    "history": [
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "So I ended up with that."
+      },
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "هذا جيد."
+      }
+    ],
+    "tags": [
+      "meeting_32",
+      "fragment"
+    ]
+  },
+  {
+    "id": "m32-31",
+    "sourceLang": "en",
+    "targetLang": "ar",
+    "source": "over to WhatsApp.",
+    "history": [
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "هذا جيد."
+      },
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "Okay, let's end the meeting here. I'll switch"
+      }
+    ],
+    "tags": [
+      "meeting_32",
+      "fragment"
+    ]
+  },
+  {
+    "id": "m32-32",
+    "sourceLang": "ar",
+    "targetLang": "en",
+    "source": "حسناً، شكرًا لك. إلى اللقاء.",
+    "history": [
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "Okay, let's end the meeting here. I'll switch"
+      },
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "over to WhatsApp."
+      }
+    ],
+    "tags": [
+      "meeting_32"
+    ]
+  },
+  {
+    "id": "m32-33",
+    "sourceLang": "en",
+    "targetLang": "ar",
+    "source": "Thank you. See you later.",
+    "history": [
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "over to WhatsApp."
+      },
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "حسناً، شكرًا لك. إلى اللقاء."
+      }
+    ],
+    "tags": [
+      "meeting_32"
+    ]
+  },
+  {
+    "id": "m32-merged-headache",
+    "sourceLang": "ar",
+    "targetLang": "en",
+    "source": "ممكن أوصلك دواء معين ليخفف من الـ headache.",
+    "history": [
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "هل تعاني من أمراض معينة؟"
+      },
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "That's good to hear. No, I do not have any spec- medical conditions, but I have a bit of fever."
+      }
+    ],
+    "tags": [
+      "meeting_32",
+      "merged-fragment",
+      "codeswitch",
+      "drug"
+    ]
+  },
+  {
+    "id": "m32-merged-whatsapp",
+    "sourceLang": "en",
+    "targetLang": "ar",
+    "source": "Okay, let's end the meeting here. I'll switch over to WhatsApp.",
+    "history": [
+      {
+        "speaker": "Speaker 2",
+        "lang": "en",
+        "source": "So I ended up with that."
+      },
+      {
+        "speaker": "Speaker 1",
+        "lang": "ar",
+        "source": "هذا جيد."
+      }
+    ],
+    "tags": [
+      "meeting_32",
+      "merged-fragment",
+      "codeswitch"
+    ]
+  },
+  {
+    "id": "hand-enhi-01",
+    "sourceLang": "en",
+    "targetLang": "hi",
+    "source": "How long have you had it?",
+    "history": [
+      {
+        "speaker": "Patient",
+        "lang": "hi",
+        "source": "डॉक्टर साहब, मुझे सीने में बहुत दर्द हो रहा है।"
+      }
+    ],
+    "tags": [
+      "hand",
+      "pronoun",
+      "question",
+      "medical"
+    ]
+  },
+  {
+    "id": "hand-enhi-02",
+    "sourceLang": "en",
+    "targetLang": "hi",
+    "source": "Please sit down. Can you tell me what happened?",
+    "history": [
+      {
+        "speaker": "Patient",
+        "lang": "hi",
+        "source": "नमस्ते डॉक्टर साहब, मैं अंदर आ सकता हूँ?"
+      }
+    ],
+    "tags": [
+      "hand",
+      "politeness",
+      "medical"
+    ]
+  },
+  {
+    "id": "hand-enhi-03",
+    "sourceLang": "en",
+    "targetLang": "hi",
+    "source": "Yes, since yesterday.",
+    "history": [
+      {
+        "speaker": "Doctor",
+        "lang": "hi",
+        "source": "आपको बुखार कब से है?"
+      },
+      {
+        "speaker": "Patient",
+        "lang": "en",
+        "source": "I feel very weak today."
+      }
+    ],
+    "tags": [
+      "hand",
+      "short",
+      "reply",
+      "pronoun"
+    ]
+  },
+  {
+    "id": "hand-enhi-04",
+    "sourceLang": "en",
+    "targetLang": "hi",
+    "source": "Take Paracetamol 500 milligrams twice a day after meals for three days.",
+    "history": [
+      {
+        "speaker": "Patient",
+        "lang": "hi",
+        "source": "मुझे बुखार और बदन दर्द है।"
+      }
+    ],
+    "tags": [
+      "hand",
+      "dosage",
+      "drug",
+      "number",
+      "medical"
+    ]
+  },
+  {
+    "id": "hand-enhi-05",
+    "sourceLang": "en",
+    "targetLang": "hi",
+    "source": "Your BP is a bit high, so we will do an ECG first.",
+    "history": [
+      {
+        "speaker": "Patient",
+        "lang": "hi",
+        "source": "मुझे चक्कर आ रहे हैं।"
+      }
+    ],
+    "tags": [
+      "hand",
+      "codeswitch",
+      "medical"
+    ]
+  },
+  {
+    "id": "hand-enhi-06",
+    "sourceLang": "en",
+    "targetLang": "hi",
+    "source": "मुझे बुखार है।",
+    "history": [
+      {
+        "speaker": "Patient",
+        "lang": "hi",
+        "source": "नमस्ते।"
+      }
+    ],
+    "tags": [
+      "hand",
+      "already-target",
+      "robustness"
+    ]
+  },
+  {
+    "id": "hand-hien-01",
+    "sourceLang": "hi",
+    "targetLang": "en",
+    "source": "हाँ, सुबह एक गोली लेता हूँ।",
+    "history": [
+      {
+        "speaker": "Doctor",
+        "lang": "en",
+        "source": "Are you taking any medicine for diabetes?"
+      }
+    ],
+    "tags": [
+      "hand",
+      "pronoun",
+      "reply",
+      "medical"
+    ]
+  },
+  {
+    "id": "hand-hien-02",
+    "sourceLang": "hi",
+    "targetLang": "en",
+    "source": "डॉक्टर साहब, क्या यह दवा खाली पेट लेनी है?",
+    "history": [
+      {
+        "speaker": "Doctor",
+        "lang": "en",
+        "source": "I am prescribing a new tablet for the acidity."
+      }
+    ],
+    "tags": [
+      "hand",
+      "politeness",
+      "question",
+      "pronoun"
+    ]
+  },
+  {
+    "id": "hand-hien-03",
+    "sourceLang": "hi",
+    "targetLang": "en",
+    "source": "मुझे रात को बहुत headache होता है और नींद नहीं आती।",
+    "history": [
+      {
+        "speaker": "Doctor",
+        "lang": "en",
+        "source": "What brings you here today?"
+      }
+    ],
+    "tags": [
+      "hand",
+      "codeswitch",
+      "medical"
+    ]
+  },
+  {
+    "id": "hand-hien-04",
+    "sourceLang": "hi",
+    "targetLang": "en",
+    "source": "दिन में दो बार, खाना खाने के बाद, पाँच सौ मिलीग्राम।",
+    "history": [
+      {
+        "speaker": "Doctor",
+        "lang": "en",
+        "source": "How should I take Metformin?"
+      },
+      {
+        "speaker": "Patient",
+        "lang": "hi",
+        "source": "जी, बताइए।"
+      }
+    ],
+    "tags": [
+      "hand",
+      "dosage",
+      "number",
+      "drug"
+    ]
+  },
+  {
+    "id": "hand-enur-01",
+    "sourceLang": "en",
+    "targetLang": "ur",
+    "source": "Is it constant, or does it come and go?",
+    "history": [
+      {
+        "speaker": "Patient",
+        "lang": "ur",
+        "source": "میرے پیٹ میں کل رات سے درد ہے۔"
+      }
+    ],
+    "tags": [
+      "hand",
+      "pronoun",
+      "question",
+      "medical"
+    ]
+  },
+  {
+    "id": "hand-enur-02",
+    "sourceLang": "en",
+    "targetLang": "ur",
+    "source": "No, only nausea.",
+    "history": [
+      {
+        "speaker": "Doctor",
+        "lang": "ur",
+        "source": "کیا آپ کو الٹی بھی ہوئی؟"
+      }
+    ],
+    "tags": [
+      "hand",
+      "short",
+      "reply"
+    ]
+  },
+  {
+    "id": "hand-enur-03",
+    "sourceLang": "en",
+    "targetLang": "ur",
+    "source": "Take one tablet of Metformin 500 milligrams with breakfast and dinner.",
+    "history": [
+      {
+        "speaker": "Patient",
+        "lang": "ur",
+        "source": "میری شوگر بہت بڑھ گئی ہے۔"
+      }
+    ],
+    "tags": [
+      "hand",
+      "dosage",
+      "drug",
+      "number",
+      "medical"
+    ]
+  },
+  {
+    "id": "hand-enur-04",
+    "sourceLang": "en",
+    "targetLang": "ur",
+    "source": "Could you please roll up your sleeve? I will check your blood pressure.",
+    "history": [
+      {
+        "speaker": "Patient",
+        "lang": "ur",
+        "source": "السلام علیکم ڈاکٹر صاحب۔"
+      }
+    ],
+    "tags": [
+      "hand",
+      "politeness",
+      "medical"
+    ]
+  },
+  {
+    "id": "hand-uren-01",
+    "sourceLang": "ur",
+    "targetLang": "en",
+    "source": "جی، وہ کل آ گئی تھیں، لیکن میں انہیں لانا بھول گیا۔",
+    "history": [
+      {
+        "speaker": "Doctor",
+        "lang": "en",
+        "source": "Have you received the test results?"
+      }
+    ],
+    "tags": [
+      "hand",
+      "pronoun",
+      "reply"
+    ]
+  },
+  {
+    "id": "hand-uren-02",
+    "sourceLang": "ur",
+    "targetLang": "en",
+    "source": "مجھے کھانسی ہے اور ہلکا سا fever بھی ہے۔",
+    "history": [
+      {
+        "speaker": "Doctor",
+        "lang": "en",
+        "source": "Tell me about your symptoms."
+      }
+    ],
+    "tags": [
+      "hand",
+      "codeswitch",
+      "medical"
+    ]
+  },
+  {
+    "id": "hand-uren-03",
+    "sourceLang": "ur",
+    "targetLang": "en",
+    "source": "جی ہاں، تھوڑا سا۔",
+    "history": [
+      {
+        "speaker": "Doctor",
+        "lang": "en",
+        "source": "Does it hurt when you breathe in?"
+      }
+    ],
+    "tags": [
+      "hand",
+      "short",
+      "reply",
+      "pronoun"
+    ]
+  },
+  {
+    "id": "hand-uren-04",
+    "sourceLang": "ur",
+    "targetLang": "en",
+    "source": "میری عمر باون سال ہے اور وزن اٹھہتر کلو ہے۔",
+    "history": [
+      {
+        "speaker": "Doctor",
+        "lang": "en",
+        "source": "How old are you, and what is your weight?"
+      }
+    ],
+    "tags": [
+      "hand",
+      "number",
+      "reply"
+    ]
+  },
+  {
+    "id": "hand-aren-01",
+    "sourceLang": "ar",
+    "targetLang": "en",
+    "source": "Okay, let's start. Do you have any pain today?",
+    "history": [],
+    "tags": [
+      "hand",
+      "already-target",
+      "robustness"
+    ]
+  }
+]

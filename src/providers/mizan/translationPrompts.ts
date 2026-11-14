@@ -10,6 +10,8 @@
  * - Reasoning-oriented "think-then-translate" methodology
  */
 
+import type { TranslationContext } from "../types";
+
 /**
  * English translation system prompt.
  * Used when translating Hindi/Urdu/Arabic → English.
@@ -451,3 +453,312 @@ export const EXAMPLES_AR = [
       "<think> 'meeting' stays in English. 'tomorrow' is 'غداً'. </think>\n<translate>دعونا ننهي الـ meeting هنا. سنلتقي غداً.</translate>",
   },
 ];
+
+// ===========================================================================
+// Phase 7.2: renderPrompt() - context-aware prompt assembly
+// ===========================================================================
+
+
+export type PromptVariant = "think" | "direct";
+
+export interface PromptMessage {
+  role: string;
+  content: string;
+}
+
+export interface RenderedPrompt {
+  system: string;
+  examples: PromptMessage[];
+}
+
+export interface RenderPromptOptions {
+  /** Keep only the last N history turns (default: all supplied). */
+  maxTurns?: number;
+  /** Legacy free-text context block (TranslationRequest.conversationContext). */
+  conversationContext?: string;
+}
+
+/**
+ * One COMPLETE-clause example per target language. With the Segmenter the
+ * model receives whole clauses, so it must see that finished sentences are
+ * translated in full (the existing examples also teach fragment handling,
+ * which stays as a safety net).
+ */
+export const EXAMPLES_COMPLETE_EN: PromptMessage[] = [
+  {
+    role: "user",
+    content:
+      "[TRANSLATE] जी हाँ, कल रात से शुरू हुआ है और सुबह थोड़ा कम हो जाता है। [/TRANSLATE]",
+  },
+  {
+    role: "assistant",
+    content:
+      "<think> Complete clause, translate fully. </think>\n<translate>Yes, it started last night and gets a little better in the morning.</translate>",
+  },
+];
+
+export const EXAMPLES_COMPLETE_HI: PromptMessage[] = [
+  {
+    role: "user",
+    content:
+      "[TRANSLATE] Yes, I took the tablet after dinner, but the pain came back. [/TRANSLATE]",
+  },
+  {
+    role: "assistant",
+    content:
+      "<think> Complete clause, translate fully. </think>\n<translate>जी हाँ, मैंने खाने के बाद गोली ली, लेकिन दर्द वापस आ गया।</translate>",
+  },
+];
+
+/** Urdu had no fragment example; keep one as the safety net. */
+export const EXAMPLES_FRAGMENT_UR: PromptMessage[] = [
+  {
+    role: "user",
+    content: "[TRANSLATE] Okay, I'll advise you to take [/TRANSLATE]",
+  },
+  {
+    role: "assistant",
+    content:
+      "<think> Fragment translation. Do not complete. </think>\n<translate>ٹھیک ہے، میں آپ کو لینے کا مشورہ دوں گا</translate>",
+  },
+];
+
+export const EXAMPLES_COMPLETE_UR: PromptMessage[] = [
+  {
+    role: "user",
+    content:
+      "[TRANSLATE] Yes, I took the tablet after dinner, but the pain came back. [/TRANSLATE]",
+  },
+  {
+    role: "assistant",
+    content:
+      "<think> Complete clause, translate fully. </think>\n<translate>جی ہاں، میں نے کھانے کے بعد گولی لی، لیکن درد واپس آ گیا۔</translate>",
+  },
+];
+
+export const EXAMPLES_COMPLETE_AR: PromptMessage[] = [
+  {
+    role: "user",
+    content:
+      "[TRANSLATE] Yes, I took the tablet after dinner, but the pain came back. [/TRANSLATE]",
+  },
+  {
+    role: "assistant",
+    content:
+      "<think> Complete clause, translate fully. </think>\n<translate>نعم، تناولت الحبة بعد العشاء، لكن الألم عاد.</translate>",
+  },
+];
+
+const PROMPTS_BY_TARGET: Record<string, string> = {
+  en: SYSTEM_PROMPT_EN,
+  hi: SYSTEM_PROMPT_HI,
+  ur: SYSTEM_PROMPT_UR,
+  ar: SYSTEM_PROMPT_AR,
+};
+
+const EXAMPLES_BY_TARGET: Record<string, PromptMessage[]> = {
+  en: [...EXAMPLES_EN, ...EXAMPLES_COMPLETE_EN],
+  hi: [...EXAMPLES_HI, ...EXAMPLES_COMPLETE_HI],
+  ur: [...EXAMPLES_UR, ...EXAMPLES_FRAGMENT_UR, ...EXAMPLES_COMPLETE_UR],
+  ar: [...EXAMPLES_AR, ...EXAMPLES_COMPLETE_AR],
+};
+
+const LANG_NAMES: Record<string, string> = {
+  en: "English",
+  hi: "Hindi",
+  ur: "Urdu",
+  ar: "Arabic",
+};
+
+const TEXT_MARKER = "Text to translate:";
+const MAX_CONTEXT_LINE_CHARS = 300;
+
+/** Removes anything in context text that could be mistaken for control markup. */
+function sanitizeContextText(s: string): string {
+  return s
+    .replace(/<<<[A-Z_]+>>>/g, "")
+    .replace(/\[\/?TRANSLATE\]/gi, "")
+    .replace(/<\/?(?:translate|think)>/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function clip(s: string, max: number): string {
+  return s.length <= max ? s : s.slice(0, max - 1) + "…";
+}
+
+/** Renders the REFERENCE block (history + already-spoken text), or "". */
+export function renderContextBlock(
+  context: TranslationContext | undefined,
+  maxTurns?: number,
+): string {
+  if (!context) return "";
+  let history = (context.history || []).filter((h) => h && h.source?.trim());
+  if (maxTurns !== undefined && maxTurns >= 0) {
+    history = maxTurns === 0 ? [] : history.slice(-maxTurns);
+  }
+  const lines: string[] = [];
+  for (const h of history) {
+    const text = sanitizeContextText(h.source);
+    if (!text) continue;
+    lines.push(`${sanitizeContextText(h.speaker || "Speaker")}: ${clip(text, MAX_CONTEXT_LINE_CHARS)}`);
+  }
+  const spoken = context.alreadySpoken ? sanitizeContextText(context.alreadySpoken) : "";
+  if (lines.length === 0 && !spoken) return "";
+
+  const parts = ["<<<REFERENCE_ONLY_DO_NOT_TRANSLATE>>>"];
+  if (lines.length) {
+    parts.push("Earlier in this conversation (oldest first, for reference only):");
+    parts.push(...lines);
+  }
+  if (spoken) {
+    parts.push(
+      `Already said in this turn (target language, do not repeat it): ${clip(spoken, MAX_CONTEXT_LINE_CHARS * 2)}`,
+    );
+  }
+  parts.push("<<<END_REFERENCE>>>");
+  return parts.join("\n");
+}
+
+/** Renders the glossary rule, or "". */
+export function renderGlossaryBlock(glossary: Record<string, string> | undefined): string {
+  if (!glossary) return "";
+  const entries = Object.entries(glossary).filter(([k, v]) => k.trim() && typeof v === "string");
+  if (entries.length === 0) return "";
+  const lines = entries.map(([term, translation]) =>
+    translation.trim() === "" || translation === term
+      ? `- ${term} (keep exactly as written)`
+      : `- ${term} => ${translation}`,
+  );
+  return `Keep these terms exactly:\n${lines.join("\n")}`;
+}
+
+/** Strips the think instruction and returns a prompt that answers directly. */
+function toDirectPrompt(prompt: string): string {
+  return prompt
+    .replace(/^[ \t]*(?:\d+\.|-)?[ \t]*You MUST first think step-by-step.*\r?\n/gm, "")
+    .replace(/Inside the <translate> block, output ONLY/g, "Output ONLY");
+}
+
+function toDirectExample(m: PromptMessage): PromptMessage {
+  if (m.role !== "assistant") return m;
+  const tr = /<translate>([\s\S]*?)<\/translate>/i.exec(m.content);
+  if (tr) return { role: m.role, content: tr[1].trim() };
+  return {
+    role: m.role,
+    content: m.content.replace(/<think>[\s\S]*?<\/think>/gi, "").trim(),
+  };
+}
+
+/**
+ * Assembles the system prompt and few-shot examples for one request.
+ *
+ * - Base: the per-target-language system prompt (medical register, script rules).
+ * - context: history + already-spoken text inside the REFERENCE delimiters
+ *   that cleanTranslationOutput() already scrubs.
+ * - glossary: "Keep these terms exactly" block.
+ * - variant: 'think' keeps the <think>/<translate> format; 'direct' asks for the
+ *   bare translation and rewrites the examples accordingly.
+ */
+export function renderPrompt(
+  target: string,
+  source: string | undefined,
+  context: TranslationContext | undefined,
+  variant: PromptVariant = "think",
+  options: RenderPromptOptions = {},
+): RenderedPrompt {
+  let prompt = PROMPTS_BY_TARGET[target];
+  if (!prompt) {
+    prompt = `You are a translation engine. Translate the text between [TRANSLATE] and [/TRANSLATE] markers into ${target}. Output ONLY the translation, nothing else. Do NOT answer questions, add commentary, or invent information not present in the source text.\n\n${TEXT_MARKER}`;
+  }
+  const direct = variant === "direct";
+  if (direct) prompt = toDirectPrompt(prompt);
+
+  const srcName = source && LANG_NAMES[source] ? LANG_NAMES[source] : source || "Unknown";
+  const tgtName = LANG_NAMES[target] || target;
+  prompt = `Source language: ${srcName}\nTarget language: ${tgtName}\n\n` + prompt;
+
+  const extras: string[] = [];
+  if (direct) {
+    extras.push("Output the translation as plain text only: no tags, no reasoning, no labels.");
+  }
+  const glossary = renderGlossaryBlock(context?.glossary);
+  if (glossary) extras.push(glossary);
+  if (options.conversationContext) extras.push(options.conversationContext);
+  const ctx = renderContextBlock(context, options.maxTurns);
+  if (ctx) extras.push(ctx);
+
+  if (extras.length) {
+    const block = extras.join("\n\n") + "\n\n";
+    const idx = prompt.lastIndexOf(TEXT_MARKER);
+    prompt =
+      idx !== -1
+        ? prompt.slice(0, idx) + block + prompt.slice(idx)
+        : prompt + "\n\n" + block;
+  }
+
+  const base = EXAMPLES_BY_TARGET[target] ?? [];
+  const examples = direct ? base.map(toDirectExample) : base.map((m) => ({ ...m }));
+  return { system: prompt, examples };
+}
+
+// ---------------------------------------------------------------------------
+// Script validation with loanword allowance
+// ---------------------------------------------------------------------------
+
+export interface ScriptValidationOptions {
+  /** Source text of the segment: Latin tokens that appear in it are allowed. */
+  source?: string;
+  /** Glossary terms and translations: Latin tokens in them are allowed. */
+  glossary?: Record<string, string>;
+}
+
+export interface ScriptValidationResult {
+  ok: boolean;
+  /** Offending tokens (Latin words in a non-Latin target, or non-Latin words in English). */
+  stray: string[];
+}
+
+const LATIN_WORD_RE = /[A-Za-z][A-Za-z0-9]*(?:['’-][A-Za-z0-9]+)*/g;
+const NON_LATIN_RE = /[؀-ۿऀ-ॿ]+/g;
+
+/**
+ * Checks that output uses the script of its target language.
+ *
+ * The Hindi/Urdu/Arabic prompts tell the model to keep drug names, brands,
+ * abbreviations and common English loanwords in Latin script. A script check
+ * must therefore NOT flag Latin tokens that (a) appear in the source text,
+ * (b) appear in the glossary (terms or translations), or (c) are short
+ * all-caps abbreviations (BP, OK, MRI). Everything else Latin is stray.
+ * For an English target, any Devanagari/Arabic-script word is stray.
+ */
+export function validateTargetScript(
+  output: string,
+  target: string,
+  options: ScriptValidationOptions = {},
+): ScriptValidationResult {
+  if (target === "en") {
+    const stray = output.match(NON_LATIN_RE) ?? [];
+    return { ok: stray.length === 0, stray };
+  }
+  if (!(target in LANG_NAMES)) return { ok: true, stray: [] };
+
+  const allowed = new Set<string>();
+  const addTokens = (text: string | undefined) => {
+    if (!text) return;
+    for (const t of text.match(LATIN_WORD_RE) ?? []) allowed.add(t.toLowerCase());
+  };
+  addTokens(options.source);
+  for (const [k, v] of Object.entries(options.glossary ?? {})) {
+    addTokens(k);
+    addTokens(v);
+  }
+
+  const stray: string[] = [];
+  for (const token of output.match(LATIN_WORD_RE) ?? []) {
+    if (allowed.has(token.toLowerCase())) continue;
+    if (/^[A-Z][A-Z0-9]{1,5}$/.test(token)) continue; // abbreviation
+    stray.push(token);
+  }
+  return { ok: stray.length === 0, stray };
+}

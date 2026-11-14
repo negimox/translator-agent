@@ -329,3 +329,8 @@ export const MIZAN_TOKEN_COSTS = {
   TTS: 1,
   FULL_PIPELINE: 3, // STT + Translation + TTS
 } as const;
+
+/** Phase 7.2: one token per translation request (STT and TTS are not Mizan calls any more). */
+export const PIPELINE_TOKEN_COSTS = {
+  SEGMENT: 1,
+} as const;

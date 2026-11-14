@@ -5,8 +5,9 @@
  * Supports ElevenLabs (STT/TTS), Mizan LLM (Translation), and DeepL (Translation).
  *
  * Default translation strategy: 'deepl-with-mizan-fallback'
- *   - DeepL handles all requests (fast, deterministic, no context leaking)
+ *   - DeepL handles all requests (fast, deterministic; gets `context`)
  *   - Mizan LLM takes over automatically if DeepL fails or is unconfigured
+ * 'mizan-with-deepl-fallback' swaps the order.
  */
 
 import { createLogger } from "../logger";
@@ -37,7 +38,8 @@ export type STTProviderType = "elevenlabs";
 export type TranslationProviderType =
   | "mizan"
   | "deepl"
-  | "deepl-with-mizan-fallback";
+  | "deepl-with-mizan-fallback"
+  | "mizan-with-deepl-fallback";
 export type TTSProviderType = "elevenlabs";
 
 /**
@@ -55,6 +57,14 @@ export interface ProviderFactoryConfig {
     baseUrl?: string;
     timeoutMs?: number;
     templatePattern?: string;
+    /** Phase 7.2: passthrough model, fallback on 404, prompt variant, SSE. */
+    modelName?: string;
+    fallbackModelName?: string;
+    promptVariant?: "think" | "direct";
+    /** Enables MizanTranslation.translateStream (default off). */
+    streaming?: boolean;
+    /** Max history turns rendered into the Mizan prompt. */
+    contextTurns?: number;
   };
   deepl?: {
     apiKey: string;
@@ -67,6 +77,7 @@ export interface ProviderFactoryConfig {
    * - 'deepl'                    → DeepL only (fastest, no context leaking)
    * - 'mizan'                    → Mizan LLM only (legacy)
    * - 'deepl-with-mizan-fallback' → DeepL primary, Mizan fallback (default)
+   * - 'mizan-with-deepl-fallback' → Mizan primary, DeepL fallback
    */
   translationProvider?: TranslationProviderType;
 }
@@ -113,6 +124,38 @@ export class ProviderFactory {
     });
   }
 
+  /** Builds a MizanTranslation from the factory config (credentials required). */
+  private createMizan(): MizanTranslation {
+    const m = this.config.mizan;
+    if (!m?.username || !m?.password) {
+      throw new Error("Mizan credentials not configured");
+    }
+    return new MizanTranslation({
+      username: m.username,
+      password: m.password,
+      baseUrl: m.baseUrl,
+      timeoutMs: m.timeoutMs,
+      templatePattern: m.templatePattern,
+      modelName: m.modelName,
+      fallbackModelName: m.fallbackModelName,
+      promptVariant: m.promptVariant,
+      streaming: m.streaming,
+      contextTurns: m.contextTurns,
+    });
+  }
+
+  private createDeepL(): DeepLTranslation {
+    const d = this.config.deepl;
+    if (!d?.apiKey) {
+      throw new Error("DeepL API key not configured (DEEPL_API_KEY)");
+    }
+    return new DeepLTranslation({
+      apiKey: d.apiKey,
+      baseUrl: d.baseUrl,
+      timeoutMs: d.timeoutMs,
+    });
+  }
+
   getSTTProvider(
     type: STTProviderType = "elevenlabs",
     options?: { languageCode?: string; instanceId?: string }
@@ -151,6 +194,7 @@ export class ProviderFactory {
    *   'deepl'                    → DeepL only
    *   'mizan'                    → Mizan LLM only
    *   'deepl-with-mizan-fallback' → DeepL primary, Mizan automatic fallback
+   *   'mizan-with-deepl-fallback' → Mizan primary, DeepL automatic fallback
    */
   getTranslationProvider(
     type?: TranslationProviderType,
@@ -170,33 +214,14 @@ export class ProviderFactory {
 
     switch (resolvedType) {
       case "mizan":
-        if (!this.config.mizan?.username || !this.config.mizan?.password) {
-          throw new Error("Mizan credentials not configured");
-        }
-        provider = new MizanTranslation({
-          username: this.config.mizan.username,
-          password: this.config.mizan.password,
-          baseUrl: this.config.mizan.baseUrl,
-          timeoutMs: this.config.mizan.timeoutMs,
-          templatePattern: this.config.mizan.templatePattern,
-        });
+        provider = this.createMizan();
         break;
 
       case "deepl":
-        if (!this.config.deepl?.apiKey) {
-          throw new Error(
-            "DeepL API key not configured (DEEPL_API_KEY)",
-          );
-        }
-        provider = new DeepLTranslation({
-          apiKey: this.config.deepl.apiKey,
-          baseUrl: this.config.deepl.baseUrl,
-          timeoutMs: this.config.deepl.timeoutMs,
-        });
+        provider = this.createDeepL();
         break;
 
       case "deepl-with-mizan-fallback": {
-        // Build DeepL primary
         if (!this.config.deepl?.apiKey) {
           logger.warn(
             "DeepL API key not configured — falling back to Mizan-only mode",
@@ -204,27 +229,37 @@ export class ProviderFactory {
           // Degrade gracefully to Mizan-only if DeepL key is absent
           return this.getTranslationProvider("mizan");
         }
-        const deepLProvider = new DeepLTranslation({
-          apiKey: this.config.deepl.apiKey,
-          baseUrl: this.config.deepl.baseUrl,
-          timeoutMs: this.config.deepl.timeoutMs,
-        });
+        const deepLProvider = this.createDeepL();
 
-        // Build Mizan fallback (optional — if credentials not configured, use DeepL only)
+        // Mizan fallback is optional — without credentials, DeepL runs alone.
         if (!this.config.mizan?.username || !this.config.mizan?.password) {
           logger.warn(
             "Mizan credentials not configured — using DeepL-only mode (no fallback)",
           );
           provider = deepLProvider;
         } else {
-          const mizanProvider = new MizanTranslation({
-            username: this.config.mizan.username,
-            password: this.config.mizan.password,
-            baseUrl: this.config.mizan.baseUrl,
-            timeoutMs: this.config.mizan.timeoutMs,
-            templatePattern: this.config.mizan.templatePattern,
-          });
-          provider = new FallbackTranslation(deepLProvider, mizanProvider);
+          provider = new FallbackTranslation(deepLProvider, this.createMizan());
+        }
+        break;
+      }
+
+      case "mizan-with-deepl-fallback": {
+        if (!this.config.mizan?.username || !this.config.mizan?.password) {
+          logger.warn(
+            "Mizan credentials not configured — falling back to DeepL-only mode",
+          );
+          return this.getTranslationProvider("deepl");
+        }
+        const mizanProvider = this.createMizan();
+
+        // DeepL fallback is optional — without a key, Mizan runs alone.
+        if (!this.config.deepl?.apiKey) {
+          logger.warn(
+            "DeepL API key not configured — using Mizan-only mode (no fallback)",
+          );
+          provider = mizanProvider;
+        } else {
+          provider = new FallbackTranslation(mizanProvider, this.createDeepL());
         }
         break;
       }

@@ -16,15 +16,12 @@ import {
   ProviderError,
 } from "../types";
 import {
-  SYSTEM_PROMPT_EN,
-  SYSTEM_PROMPT_HI,
-  SYSTEM_PROMPT_UR,
-  SYSTEM_PROMPT_AR,
-  EXAMPLES_EN,
-  EXAMPLES_HI,
-  EXAMPLES_UR,
-  EXAMPLES_AR,
+  renderPrompt,
+  validateTargetScript,
+  PromptVariant,
 } from "./translationPrompts";
+import { parseSSE } from "./sse";
+import { TranslateTagStream } from "./TranslateTagStream";
 
 const logger = createLogger("MizanTranslation");
 
@@ -42,6 +39,15 @@ export interface MizanTranslationConfig {
   modelName: string;
   /** Fallback model name if primary returns 404 */
   fallbackModelName?: string;
+  /** 'think' (<think>/<translate> format) or 'direct' (bare translation). */
+  promptVariant: PromptVariant;
+  /**
+   * Enables translateStream() (SSE). Off by default: streaming is unverified
+   * against the Mizan passthrough until the probe has been run.
+   */
+  streaming: boolean;
+  /** Max history turns rendered into the prompt (default: as supplied). */
+  contextTurns?: number;
 }
 
 /**
@@ -55,6 +61,8 @@ export const DEFAULT_MIZAN_TRANSLATION_CONFIG: Omit<
   timeoutMs: 30000,
   templatePattern: "translator_{target}",
   modelName: "Qwen/Qwen2.5-7B-Instruct",
+  promptVariant: "think",
+  streaming: false,
 };
 
 /**
@@ -146,16 +154,28 @@ export class MizanTranslation implements ITranslationProvider {
   private requestCount = 0;
   private errorCount = 0;
 
+  /**
+   * Streaming translation. Only assigned when `config.streaming` is true, so
+   * `typeof provider.translateStream === "function"` is a reliable feature
+   * test; otherwise callers use translate().
+   */
+  translateStream?: (request: TranslationRequest) => AsyncIterable<string>;
+
   constructor(
     config: Partial<MizanTranslationConfig> & {
       username: string;
       password: string;
     },
   ) {
+    // Ignore explicitly-undefined/empty optional values so defaults survive.
+    const cleaned: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(config)) {
+      if (v !== undefined && v !== "") cleaned[k] = v;
+    }
     this.config = {
       ...DEFAULT_MIZAN_TRANSLATION_CONFIG,
-      ...config,
-    };
+      ...(cleaned as Partial<MizanTranslationConfig>),
+    } as MizanTranslationConfig;
 
     if (!this.config.username || !this.config.password) {
       throw new Error("Mizan API credentials required (username and password)");
@@ -169,7 +189,13 @@ export class MizanTranslation implements ITranslationProvider {
       baseUrl: this.config.baseUrl,
       modelName: this.config.modelName,
       fallbackModelName: this.config.fallbackModelName || "none",
+      promptVariant: this.config.promptVariant,
+      streaming: this.config.streaming,
     });
+
+    if (this.config.streaming) {
+      this.translateStream = (request) => this.streamTranslation(request);
+    }
   }
 
   /**
@@ -218,30 +244,7 @@ export class MizanTranslation implements ITranslationProvider {
     modelName: string,
   ): Promise<TranslationResponse> {
     const url = new URL(`${this.config.baseUrl}/chat/completions`);
-
-    // Wrap input in [TRANSLATE] delimiters to reinforce translation-only behavior
-    const wrappedText = `[TRANSLATE]\n${request.text}\n[/TRANSLATE]`;
-
-    // Get the system prompt and few-shot examples for the target language
-    const promptData = this.getPromptData(
-      request.targetLanguage,
-      request.sourceLanguage,
-      request.conversationContext,
-    );
-
-    // OpenAI-compatible chat completions body
-    const body = {
-      model: modelName,
-      messages: [
-        { role: "system", content: promptData.systemPrompt },
-        ...(promptData.examples || []),
-        { role: "user", content: wrappedText },
-      ],
-      temperature: 0.1,
-      top_p: 0.95,
-      max_tokens: 2048,
-      max_completion_tokens: 2048,
-    };
+    const body = this.buildRequest(request, modelName, false);
 
     logger.debug("Sending translation request (passthrough)", {
       targetLanguage: request.targetLanguage,
@@ -285,6 +288,7 @@ export class MizanTranslation implements ITranslationProvider {
 
       // Strip any residual [TRANSLATE] markers or meta-commentary from response
       translatedText = this.cleanTranslation(translatedText);
+      this.warnOnStrayScript(translatedText, request);
 
       logger.info("Translation request completed", {
         latencyMs,
@@ -375,67 +379,208 @@ export class MizanTranslation implements ITranslationProvider {
   }
 
   /**
-   * Returns the system prompt and few-shot examples for a given target language.
-   *
-   * If conversationContext is provided, it is appended to the system prompt
-   * before the "Text to translate:" marker (system-prompt-append pattern).
+   * Builds the OpenAI-compatible chat completions body. Shared by the
+   * streaming and non-streaming paths so both send identical prompts.
    */
-  private getPromptData(
-    targetLanguage: string,
-    sourceLanguage?: string,
-    conversationContext?: string,
-  ): { systemPrompt: string; examples?: Array<{ role: string; content: string }> } {
-    const prompts: Record<string, string> = {
-      en: SYSTEM_PROMPT_EN,
-      hi: SYSTEM_PROMPT_HI,
-      ur: SYSTEM_PROMPT_UR,
-      ar: SYSTEM_PROMPT_AR,
+  buildRequest(
+    request: TranslationRequest,
+    modelName: string,
+    stream: boolean,
+  ): {
+    model: string;
+    messages: Array<{ role: string; content: string }>;
+    temperature: number;
+    top_p: number;
+    max_tokens: number;
+    stream: boolean;
+  } {
+    const prompt = renderPrompt(
+      request.targetLanguage,
+      request.sourceLanguage,
+      request.context,
+      this.config.promptVariant,
+      {
+        maxTurns: this.config.contextTurns,
+        conversationContext: request.conversationContext,
+      },
+    );
+    return {
+      model: modelName,
+      messages: [
+        { role: "system", content: prompt.system },
+        ...prompt.examples,
+        // [TRANSLATE] delimiters reinforce translation-only behaviour
+        { role: "user", content: `[TRANSLATE]\n${request.text}\n[/TRANSLATE]` },
+      ],
+      temperature: 0.1,
+      top_p: 0.95,
+      // A spoken clause never needs 2048; bounds a runaway reply.
+      max_tokens: 512,
+      stream,
     };
-    
-    const examplesMap: Record<string, Array<{ role: string; content: string }>> = {
-      en: EXAMPLES_EN,
-      hi: EXAMPLES_HI,
-      ur: EXAMPLES_UR,
-      ar: EXAMPLES_AR,
-    };
+  }
 
-    let prompt = prompts[targetLanguage];
-    if (!prompt) {
-      // Fallback: generic translation prompt
-      prompt = `You are a translation engine. Translate the text between [TRANSLATE] and [/TRANSLATE] markers into ${targetLanguage}. Output ONLY the translation, nothing else. Do NOT answer questions, add commentary, or invent information not present in the source text. If the input is a fragment, translate only what is present.\n\nText to translate:`;
+  /**
+   * Logs (never strips) Latin tokens in a non-Latin target that appear in
+   * neither the source text nor the glossary. Loanwords and drug names that
+   * the prompt asks to keep in Latin script are therefore not flagged.
+   */
+  private warnOnStrayScript(text: string, request: TranslationRequest): void {
+    const v = validateTargetScript(text, request.targetLanguage, {
+      source: request.text,
+      glossary: request.context?.glossary,
+    });
+    if (!v.ok) {
+      logger.warn("Translation contains tokens outside the target script", {
+        targetLanguage: request.targetLanguage,
+        stray: v.stray.slice(0, 5),
+      });
     }
+  }
 
-    const langNames: Record<string, string> = {
-      en: "English", hi: "Hindi", ur: "Urdu", ar: "Arabic"
-    };
-    const srcName = sourceLanguage && langNames[sourceLanguage] ? langNames[sourceLanguage] : sourceLanguage || "Unknown";
-    const tgtName = langNames[targetLanguage] || targetLanguage;
-    
-    // Inject explicit language hints to prevent STT/LLM hallucinations from bleeding through
-    prompt = `Source language: ${srcName}\nTarget language: ${tgtName}\n\n` + prompt;
+  /**
+   * Streaming translation over SSE. Registered as `translateStream` only when
+   * config.streaming is true.
+   *
+   * A 404 on the primary model retries once with fallbackModelName, always
+   * before the first chunk is yielded. Mid-stream failures throw; callers
+   * (FallbackTranslation) end the segment with what was already produced.
+   */
+  private async *streamTranslation(
+    request: TranslationRequest,
+  ): AsyncGenerator<string, void, undefined> {
+    const startTime = Date.now();
+    this.requestCount++;
 
-    const examples = examplesMap[targetLanguage];
-
-    // Inject conversation context into the system prompt if available.
-    // The context is inserted just before "Text to translate:" to keep
-    // it in instruction space (avoids user-message injection confusion).
-    if (conversationContext) {
-      // Find "Text to translate:" and insert context before it
-      const marker = "Text to translate:";
-      const markerIndex = prompt.lastIndexOf(marker);
-      if (markerIndex !== -1) {
-        prompt =
-          prompt.substring(0, markerIndex) +
-          conversationContext +
-          "\n" +
-          prompt.substring(markerIndex);
-      } else {
-        // No marker found — append context at the end
-        prompt += "\n" + conversationContext;
+    let response: Response;
+    let modelUsed = this.config.modelName;
+    try {
+      try {
+        response = await this.openStream(request, modelUsed);
+      } catch (error) {
+        if (
+          error instanceof ProviderError &&
+          error.statusCode === 404 &&
+          this.config.fallbackModelName &&
+          this.config.fallbackModelName !== this.config.modelName
+        ) {
+          logger.warn("Primary model returned 404 (stream), retrying with fallback model", {
+            primaryModel: this.config.modelName,
+            fallbackModel: this.config.fallbackModelName,
+            targetLanguage: request.targetLanguage,
+          });
+          modelUsed = this.config.fallbackModelName;
+          response = await this.openStream(request, modelUsed);
+        } else {
+          throw error;
+        }
       }
+    } catch (error) {
+      this.errorCount++;
+      throw this.toProviderError(error);
     }
 
-    return { systemPrompt: prompt, examples };
+    const filter = new TranslateTagStream();
+    let produced = "";
+    let firstChunkMs: number | undefined;
+
+    try {
+      const contentType = response.headers.get("content-type") || "";
+      if (/application\/json/i.test(contentType)) {
+        // The server ignored stream:true and sent one JSON body.
+        const data = await response.json();
+        const raw: string =
+          data?.choices?.[0]?.message?.content ?? data?.response ?? "";
+        const text = this.cleanTranslation(raw);
+        if (text) {
+          firstChunkMs = Date.now() - startTime;
+          produced = text;
+          yield text;
+        }
+      } else {
+        if (!response.body) {
+          throw new ProviderError("Mizan stream has no body", this.name, 0, true);
+        }
+        for await (const delta of parseSSE(response.body)) {
+          const speakable = filter.push(delta);
+          if (speakable) {
+            if (firstChunkMs === undefined) firstChunkMs = Date.now() - startTime;
+            produced += speakable;
+            yield speakable;
+          }
+        }
+        const tail = filter.end();
+        if (tail) {
+          if (firstChunkMs === undefined) firstChunkMs = Date.now() - startTime;
+          produced += tail;
+          yield tail;
+        }
+      }
+    } catch (error) {
+      this.errorCount++;
+      throw this.toProviderError(error);
+    }
+
+    if (!produced) {
+      this.errorCount++;
+      throw new ProviderError(
+        "Mizan stream produced no translation text",
+        this.name,
+        200,
+        true,
+      );
+    }
+
+    this.warnOnStrayScript(produced, request);
+    logger.info("Streaming translation completed", {
+      latencyMs: Date.now() - startTime,
+      firstChunkMs,
+      responseLength: produced.length,
+      targetLanguage: request.targetLanguage,
+      model: modelUsed,
+    });
+  }
+
+  /** Opens the SSE connection; throws a ProviderError on a non-2xx status. */
+  private async openStream(
+    request: TranslationRequest,
+    modelName: string,
+  ): Promise<Response> {
+    const url = `${this.config.baseUrl}/chat/completions`;
+    const body = this.buildRequest(request, modelName, true);
+
+    logger.debug("Sending streaming translation request (passthrough)", {
+      targetLanguage: request.targetLanguage,
+      sourceLanguage: request.sourceLanguage,
+      textLength: request.text.length,
+      model: modelName,
+    });
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        Authorization: this.authHeader,
+        "Content-Type": "application/json",
+        Accept: "text/event-stream",
+        "X-LLM-Passthrough": "true",
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(this.config.timeoutMs),
+    });
+    if (!response.ok) {
+      throw await this.createError(response, modelName);
+    }
+    return response;
+  }
+
+  private toProviderError(error: unknown): ProviderError {
+    if (error instanceof ProviderError) return error;
+    return new ProviderError(
+      `Translation stream failed: ${error instanceof Error ? error.message : String(error)}`,
+      this.name,
+      0,
+      true,
+    );
   }
 
   /**

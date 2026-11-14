@@ -24,3 +24,12 @@ export {
   AudioBridgeConfig,
   DEFAULT_BRIDGE_CONFIG,
 } from "./AudioBridge";
+
+// Phase 7.2: media-socket based capture and mixed output
+export { MediaAudioBridge, MediaAudioChunk } from "./MediaAudioBridge";
+export {
+  OutputMixer,
+  OutputMixerOptions,
+  LinearResampler,
+  resampleTo48k,
+} from "./OutputMixer";

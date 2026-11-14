@@ -21,12 +21,16 @@ import { ChromeInstance, launchChrome, isChromeLive } from "./ChromeLauncher";
 import { AudioManager } from "../audio/AudioContextManager";
 import { HeartbeatMonitor } from "../audio/HeartbeatMonitor";
 import { AudioBridge } from "../audio/AudioBridge";
+import { MediaAudioBridge } from "../audio/MediaAudioBridge";
+import { OutputMixer } from "../audio/OutputMixer";
+import { ConversationLog } from "../engine/ConversationLog";
+import { SpeakerSessionManager } from "../engine/SpeakerSessionManager";
 import { JitsiConnection } from "../meeting/JitsiConnection";
 import { BotPageServer } from "../server/BotPageServer";
 import { HealthStatus, AgentHealthState } from "../health/HealthChecks";
 import { TranslationPipeline } from "../mizan";
 import { getProviderFactory } from "../providers";
-import { createTranslationPipeline } from "./createTranslationPipeline";
+import { createEngineFactory } from "./createEngineFactory";
 
 const logger = createLogger("TranslatorAgent");
 
@@ -62,6 +66,10 @@ export class TranslatorAgent {
 
   // Phase 4: Translation pipeline
   private translationPipeline: TranslationPipeline | null = null;
+  // Phase 7.2: cascade engine (per-speaker sessions fed by the media socket)
+  private speakerSessions: SpeakerSessionManager | null = null;
+  private mediaBridge: MediaAudioBridge | null = null;
+  private outputMixer: OutputMixer | null = null;
   // Phase 4: Audio output callback
   private onAudioOutputCallback:
     | ((audio: ArrayBuffer, chunkId: string) => void)
@@ -125,7 +133,9 @@ export class TranslatorAgent {
 
       // Step 4: Initialize audio infrastructure
       logger.info("Step 4: Meeting joined, initializing audio infrastructure");
-      this.audioManager = new AudioManager(this.config, this.chrome.page);
+      this.audioManager = new AudioManager(this.config, this.chrome.page, {
+        perSpeakerCapture: this.config.engine === "cascade",
+      });
       await this.audioManager.initialize();
 
       // Step 5: Start heartbeat monitoring
@@ -189,6 +199,11 @@ export class TranslatorAgent {
       throw new Error("Chrome page not available for audio bridge");
     }
 
+    if (this.config.engine === "cascade") {
+      await this.initializeCascadeCapture();
+      return;
+    }
+
     // Create audio bridge with configuration
     this.audioBridge = new AudioBridge(this.chrome.page, {
       debugMode: this.config.debugMode,
@@ -225,6 +240,78 @@ export class TranslatorAgent {
   }
 
   /**
+   * Phase 7.2: builds the speaker sessions and output mixer, then starts the
+   * media bridge. Sessions must exist BEFORE existing participants are
+   * connected, otherwise their `speaker-open` messages would be missed.
+   */
+  private async initializeCascadeCapture(): Promise<void> {
+    const result = createEngineFactory(this.config, getProviderFactory);
+    if ("error" in result) {
+      throw new Error(`Translation pipeline unavailable: ${result.error}`);
+    }
+    if (result.kind !== "cascade") {
+      throw new Error("ENGINE=cascade but the engine factory returned legacy");
+    }
+    const media = this.botPageServer!.getMediaSocket();
+
+    const conversation = new ConversationLog(
+      Math.max(50, this.config.contextTurns * 4),
+    );
+    const sessions = new SpeakerSessionManager({
+      factory: result.factory,
+      targetLanguage: this.config.targetLanguage,
+      conversation,
+      maxSessions: this.config.maxSpeakerSessions,
+      idleCloseMs: this.config.speakerIdleCloseMs,
+      failWindowMs: this.config.engineFailWindowMs,
+      tokenBucket: result.tokenBucket,
+      tokenWaitQueue: result.tokenWaitQueue,
+    });
+    this.speakerSessions = sessions;
+
+    const mixer = new OutputMixer({
+      sink: (pcm) => media.sendPlayback(pcm),
+      onFlush: () => media.sendControl({ type: "flush" }),
+      maxBacklogMs: this.config.maxOutputBacklogMs,
+    });
+    this.outputMixer = mixer;
+    mixer.on("drop", (d) => logger.warn("Output segment dropped", d));
+
+    sessions.on("audio", (a) =>
+      mixer.push(a.segmentId, a.speakerId, a.pcm, a.sampleRate),
+    );
+    sessions.on("segment-end", (e) => mixer.end(e.segmentId));
+    sessions.on("failed", (e) =>
+      logger.warn("Speaker engine failed", {
+        speakerId: e.speakerId,
+        error: String(e.error?.message ?? e.error),
+        willRetry: e.willRetry,
+      }),
+    );
+
+    const bridge = new MediaAudioBridge(media);
+    this.mediaBridge = bridge;
+    bridge.on("speaker_open", ({ speakerId, language }) =>
+      sessions.openSpeaker(speakerId, language ?? ""),
+    );
+    bridge.on("speaker_close", ({ speakerId }) =>
+      sessions.closeSpeaker(speakerId),
+    );
+    bridge.on("speaker_language", ({ speakerId, language }) =>
+      sessions.setSpeakerLanguage(speakerId, language ?? ""),
+    );
+    bridge.on("audio_chunk", ({ speakerId, pcm16 }) =>
+      sessions.pushAudio(speakerId, pcm16),
+    );
+    await bridge.start();
+
+    const connectionResult =
+      await this.audioManager!.connectExistingParticipants();
+    logger.info("Connected existing participants", connectionResult);
+    logger.info("Cascade capture initialized");
+  }
+
+  /**
    * Handles a completed audio chunk.
    */
   private handleAudioChunk(chunk: {
@@ -244,9 +331,23 @@ export class TranslatorAgent {
    * joins a meeting but cannot translate would otherwise look healthy.
    */
   private async initializeTranslationPipeline(): Promise<void> {
-    const result = createTranslationPipeline(this.config, getProviderFactory);
+    if (this.config.engine === "cascade") {
+      // Already built in initializeCascadeCapture(); nothing to start here.
+      if (!this.speakerSessions) {
+        throw new Error("Translation pipeline unavailable: cascade not initialised");
+      }
+      logger.info("Cascade engine ready", {
+        targetLanguage: this.config.targetLanguage,
+      });
+      return;
+    }
+
+    const result = createEngineFactory(this.config, getProviderFactory);
     if ("error" in result) {
       throw new Error(`Translation pipeline unavailable: ${result.error}`);
+    }
+    if (result.kind !== "legacy") {
+      throw new Error("Translation pipeline unavailable: unexpected engine kind");
     }
     this.translationPipeline = result.pipeline;
 
@@ -309,7 +410,8 @@ export class TranslatorAgent {
       try {
         await this.audioManager.reinitialize();
 
-        // Re-register audio bridge callback after reinit
+        // Re-register audio bridge callback after reinit (legacy only; the
+        // cascade media socket reconnects from the page by itself).
         if (this.audioBridge) {
           await this.audioManager.registerAudioFrameCallback(
             this.audioBridge.getCallbackName(),
@@ -356,6 +458,21 @@ export class TranslatorAgent {
    * Cleans up all resources.
    */
   private async cleanup(): Promise<void> {
+    // Phase 7.2: stop speaker sessions before the bridge, like the pipeline
+    if (this.speakerSessions) {
+      await this.speakerSessions.stopAll();
+      this.speakerSessions.removeAllListeners();
+      this.speakerSessions = null;
+    }
+    if (this.outputMixer) {
+      this.outputMixer.dispose();
+      this.outputMixer = null;
+    }
+    if (this.mediaBridge) {
+      await this.mediaBridge.stop();
+      this.mediaBridge = null;
+    }
+
     // Stop translation pipeline (Phase 4)
     if (this.translationPipeline) {
       this.translationPipeline.stop();
@@ -408,10 +525,15 @@ export class TranslatorAgent {
     const meetingConnected = this.jitsiConnection?.isConnected() ?? false;
 
     // Phase 3: Check audio bridge health
-    const audioBridgeRunning = this.audioBridge !== null;
+    const audioBridgeRunning =
+      this.audioBridge !== null || this.mediaBridge !== null;
 
-    const pipelineHealthy = this.translationPipeline?.isHealthy() ?? false;
-    const pipelineFailed = this.translationPipeline?.hasFailed() ?? false;
+    const pipelineHealthy = this.speakerSessions
+      ? this.speakerSessions.isHealthy()
+      : (this.translationPipeline?.isHealthy() ?? false);
+    const pipelineFailed = this.speakerSessions
+      ? this.speakerSessions.hasFailed()
+      : (this.translationPipeline?.hasFailed() ?? false);
 
     // Query real audio state from browser (async)
     let audioContextState: "suspended" | "running" | "closed" = "closed";
@@ -457,13 +579,16 @@ export class TranslatorAgent {
   }
 
   getAudioMetrics(): any {
-    return { isCapturing: this.audioBridge !== null };
+    return {
+      isCapturing: this.audioBridge !== null || this.mediaBridge !== null,
+    };
   }
 
   /**
    * Phase 4: Gets the translation pipeline metrics.
    */
   getPipelineMetrics() {
+    if (this.speakerSessions) return this.speakerSessions.getMetrics();
     return this.translationPipeline?.getMetrics() ?? null;
   }
 
@@ -479,7 +604,10 @@ export class TranslatorAgent {
    * Called when the orchestrator adjusts fractional rate limits via IPC.
    */
   updateRateLimit(capacity: number, refillRate: number): void {
-    if (this.translationPipeline) {
+    if (this.speakerSessions) {
+      this.speakerSessions.updateRateLimit(capacity, refillRate);
+      logger.info("Rate limit updated", { capacity, refillRate });
+    } else if (this.translationPipeline) {
       this.translationPipeline.updateRateLimit(capacity, refillRate);
       logger.info("Rate limit updated", { capacity, refillRate });
     } else {

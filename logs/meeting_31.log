@@ -1,0 +1,1125 @@
+
+> jitsi-translator-agent@1.0.0 start
+> npm run build && node dist/orchestrator-main.js
+
+
+> jitsi-translator-agent@1.0.0 build
+> ./node_modules/.bin/tsc
+
+[2026-09-21T05:24:50.010Z] [INFO] [OrchestratorMain] Starting Jitsi Translator Orchestrator
+[2026-09-21T05:24:50.012Z] [INFO] [OrchestratorMain] Orchestrator configuration loaded {"webhookPort":4000,"jitsiDomain":"meet.zaryans.net","maxAgentsPerRoom":4,"maxTotalAgents":20}
+[2026-09-21T05:24:50.012Z] [INFO] [PortAllocator] PortAllocator initialized {"botPagePortBase":3010,"healthPortBase":8090}
+[2026-09-21T05:24:50.012Z] [INFO] [ConferenceTracker] ConferenceTracker initialized
+[2026-09-21T05:24:50.012Z] [INFO] [AgentManager] AgentManager initialized
+[2026-09-21T05:24:50.012Z] [INFO] [SpawnController] SpawnController initialized
+[2026-09-21T05:24:50.012Z] [INFO] [AgentWatchdog] AgentWatchdog initialized
+[2026-09-21T05:24:50.016Z] [INFO] [OrchestratorService] OrchestratorService created
+[2026-09-21T05:24:50.016Z] [INFO] [OrchestratorService] Starting OrchestratorService
+[2026-09-21T05:24:50.027Z] [INFO] [WebhookServer] WebhookServer started {"port":4000,"host":"0.0.0.0"}
+[2026-09-21T05:24:50.027Z] [INFO] [SpawnController] SpawnController started
+[2026-09-21T05:24:50.027Z] [INFO] [AgentWatchdog] AgentWatchdog started {"intervalMs":10000}
+[2026-09-21T05:24:50.028Z] [INFO] [OrchestratorService] OrchestratorService started {"webhookPort":4000,"maxAgentsPerRoom":4,"maxTotalAgents":20}
+[2026-09-21T05:24:50.028Z] [INFO] [OrchestratorMain] Orchestrator is running {"webhookPort":4000,"healthCheckInterval":10000}
+[2026-09-21T05:24:58.689Z] [INFO] [WebhookServer] Webhook: room created {"roomName":"newtests"}
+[2026-09-21T05:24:58.689Z] [INFO] [ConferenceTracker] Room created {"roomName":"newtests","roomJid":"newtests@muc.meet.jitsi"}
+[2026-09-21T05:24:59.071Z] [INFO] [WebhookServer] Webhook: occupant joined {"roomName":"newtests","occupantJid":"a24545be-3687-43c6-8a01-cabc0acb5ce6@meet.jitsi/HgQ-t3J6LH3x"}
+[2026-09-21T05:24:59.072Z] [INFO] [ConferenceTracker] Occupant joined {"roomName":"newtests","occupantJid":"a24545be-3687-43c6-8a01-cabc0acb5ce6@meet.jitsi/HgQ-t3J6LH3x","participantCount":1}
+[2026-09-21T05:24:59.073Z] [DEBUG] [SpawnController] Evaluating spawn {"roomName":"newtests","languages":[],"totalParticipants":1,"realParticipants":1,"existingAgents":0}
+[2026-09-21T05:25:01.287Z] [INFO] [WebhookServer] Webhook: language changed {"roomName":"newtests","occupantJid":"a24545be-3687-43c6-8a01-cabc0acb5ce6@meet.jitsi/HgQ-t3J6LH3x","language":"en"}
+[2026-09-21T05:25:01.288Z] [INFO] [ConferenceTracker] Occupant language changed {"roomName":"newtests","occupantJid":"a24545be-3687-43c6-8a01-cabc0acb5ce6@meet.jitsi/HgQ-t3J6LH3x","previousLanguage":null,"newLanguage":"en"}
+[2026-09-21T05:25:01.289Z] [DEBUG] [SpawnController] Evaluating spawn {"roomName":"newtests","languages":["en"],"totalParticipants":1,"realParticipants":1,"existingAgents":0}
+[2026-09-21T05:25:01.290Z] [DEBUG] [SpawnController] Evaluating termination {"roomName":"newtests","languages":["en"],"realParticipants":1,"existingAgents":0}
+[2026-09-21T05:25:18.222Z] [INFO] [WebhookServer] Webhook: occupant joined {"roomName":"newtests","occupantJid":"f7e0a02b-af57-4f42-afa2-42858fc4f253@meet.jitsi/NJBHjRutmNN1"}
+[2026-09-21T05:25:18.222Z] [INFO] [ConferenceTracker] Occupant joined {"roomName":"newtests","occupantJid":"f7e0a02b-af57-4f42-afa2-42858fc4f253@meet.jitsi/NJBHjRutmNN1","participantCount":2}
+[2026-09-21T05:25:18.225Z] [DEBUG] [SpawnController] Evaluating spawn {"roomName":"newtests","languages":["en"],"totalParticipants":2,"realParticipants":2,"existingAgents":0}
+[2026-09-21T05:25:24.415Z] [INFO] [WebhookServer] Webhook: language changed {"roomName":"newtests","occupantJid":"f7e0a02b-af57-4f42-afa2-42858fc4f253@meet.jitsi/NJBHjRutmNN1","language":"hi"}
+[2026-09-21T05:25:24.415Z] [INFO] [ConferenceTracker] Occupant language changed {"roomName":"newtests","occupantJid":"f7e0a02b-af57-4f42-afa2-42858fc4f253@meet.jitsi/NJBHjRutmNN1","previousLanguage":null,"newLanguage":"hi"}
+[2026-09-21T05:25:24.416Z] [DEBUG] [SpawnController] Evaluating spawn {"roomName":"newtests","languages":["en","hi"],"totalParticipants":2,"realParticipants":2,"existingAgents":0}
+[2026-09-21T05:25:24.417Z] [INFO] [SpawnController] Spawning agent for language {"roomName":"newtests","language":"en"}
+[2026-09-21T05:25:24.417Z] [INFO] [PortAllocator] Ports allocated {"botPagePort":3010,"healthPort":8090,"offset":0}
+[2026-09-21T05:25:24.418Z] [DEBUG] [AgentManager] Computed agent source language {"agentId":"newtests:en","targetLanguage":"en","sourceLanguage":"hi","roomLanguages":["en","hi"]}
+[2026-09-21T05:25:24.419Z] [INFO] [AgentManager] Spawning agent {"agentId":"newtests:en","entryPoint":"/home/padmin/translator-agent/dist/index.js","botPagePort":3010,"healthPort":8090}
+[2026-09-21T05:25:24.428Z] [INFO] [AgentManager] Broadcasting rate limit update {"activeCount":1,"perAgentCapacity":"12.00","perAgentRefillRate":"12.00"}
+[2026-09-21T05:25:24.428Z] [INFO] [AgentManager] Agent spawned {"agentId":"newtests:en","pid":1095686}
+[2026-09-21T05:25:24.428Z] [INFO] [SpawnController] Spawning agent for language {"roomName":"newtests","language":"hi"}
+[2026-09-21T05:25:24.428Z] [INFO] [PortAllocator] Ports allocated {"botPagePort":3011,"healthPort":8091,"offset":1}
+[2026-09-21T05:25:24.428Z] [DEBUG] [AgentManager] Computed agent source language {"agentId":"newtests:hi","targetLanguage":"hi","sourceLanguage":"en","roomLanguages":["en","hi"]}
+[2026-09-21T05:25:24.429Z] [INFO] [AgentManager] Spawning agent {"agentId":"newtests:hi","entryPoint":"/home/padmin/translator-agent/dist/index.js","botPagePort":3011,"healthPort":8091}
+[2026-09-21T05:25:24.435Z] [INFO] [AgentManager] Broadcasting rate limit update {"activeCount":2,"perAgentCapacity":"6.00","perAgentRefillRate":"6.00"}
+[2026-09-21T05:25:24.436Z] [INFO] [AgentManager] Agent spawned {"agentId":"newtests:hi","pid":1095687}
+[2026-09-21T05:25:24.436Z] [DEBUG] [SpawnController] Evaluating termination {"roomName":"newtests","languages":["en","hi"],"realParticipants":0,"existingAgents":2}
+[2026-09-21T05:25:24.436Z] [INFO] [SpawnController] Scheduling agent termination {"agentId":"newtests:en","graceMs":60000}
+[2026-09-21T05:25:24.436Z] [INFO] [SpawnController] Scheduling agent termination {"agentId":"newtests:hi","graceMs":60000}
+[2026-09-21T05:25:27.204Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:27.203Z] [INFO] [Main] Starting Jitsi Translator Agent
+[2026-09-21T05:25:27.207Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:27.205Z] [INFO] [Main] Configuration loaded {"displayName":"translator-en","meetingUrl":"https://meet.zaryans.net/newtests","targetLanguage":"en"}
+[2026-09-21T05:25:27.207Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:27.205Z] [INFO] [ProviderFactory] ProviderFactory initialized {"hasElevenLabs":true,"hasMizan":true,"hasDeepL":true,"translationProvider":"deepl-with-mizan-fallback"}
+[2026-09-21T05:25:27.207Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:27.205Z] [INFO] [Main] Provider factory initialized {"hasElevenLabs":true,"hasMizan":true,"hasDeepL":true,"translationProvider":"deepl-with-mizan-fallback"}
+[2026-09-21T05:25:27.208Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:27.206Z] [INFO] [Main] Provider health check {"health":{"stt":{},"translation":{},"tts":{}}}
+[2026-09-21T05:25:27.208Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:27.206Z] [INFO] [TranslatorAgent] TranslatorAgent created {"displayName":"translator-en","meetingUrl":"https://meet.zaryans.net/newtests"}
+[2026-09-21T05:25:27.208Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:27.206Z] [INFO] [Main] Running as child process - IPC enabled
+[2026-09-21T05:25:27.212Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:27.211Z] [INFO] [HealthServer] Health server started {"port":8090}
+[2026-09-21T05:25:27.212Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:27.212Z] [INFO] [TranslatorAgent] Starting translator agent
+[2026-09-21T05:25:27.212Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:27.212Z] [INFO] [TranslatorAgent] Step 1: Starting bot page server
+[2026-09-21T05:25:27.213Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:27.213Z] [DEBUG] [BotPageServer] Serving static files from {"path":"/home/padmin/translator-agent/static"}
+[2026-09-21T05:25:27.214Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:27.214Z] [INFO] [BotPageServer] Bot page server started {"port":3010}
+[2026-09-21T05:25:27.214Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:27.214Z] [INFO] [TranslatorAgent] Step 2: Launching Chrome
+[2026-09-21T05:25:27.214Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:27.214Z] [INFO] [ChromeLauncher] Launching Chrome with required flags {"headless":true,"devtools":false}
+[2026-09-21T05:25:27.214Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:27.214Z] [DEBUG] [ChromeLauncher] Launch options configured {"flags":["--autoplay-policy=no-user-gesture-required","--use-fake-ui-for-media-stream","--use-fake-device-for-media-stream","--disable-gpu","--no-sandbox"],"flagCount":18}
+[2026-09-21T05:25:27.243Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:27.242Z] [INFO] [Main] Starting Jitsi Translator Agent
+[2026-09-21T05:25:27.244Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:27.244Z] [INFO] [Main] Configuration loaded {"displayName":"translator-hi","meetingUrl":"https://meet.zaryans.net/newtests","targetLanguage":"hi"}
+[2026-09-21T05:25:27.245Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:27.244Z] [INFO] [ProviderFactory] ProviderFactory initialized {"hasElevenLabs":true,"hasMizan":true,"hasDeepL":true,"translationProvider":"deepl-with-mizan-fallback"}
+[2026-09-21T05:25:27.245Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:27.244Z] [INFO] [Main] Provider factory initialized {"hasElevenLabs":true,"hasMizan":true,"hasDeepL":true,"translationProvider":"deepl-with-mizan-fallback"}
+[2026-09-21T05:25:27.245Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:27.245Z] [INFO] [Main] Provider health check {"health":{"stt":{},"translation":{},"tts":{}}}
+[2026-09-21T05:25:27.246Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:27.245Z] [INFO] [TranslatorAgent] TranslatorAgent created {"displayName":"translator-hi","meetingUrl":"https://meet.zaryans.net/newtests"}
+[2026-09-21T05:25:27.246Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:27.245Z] [INFO] [Main] Running as child process - IPC enabled
+[2026-09-21T05:25:27.252Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:27.252Z] [INFO] [HealthServer] Health server started {"port":8091}
+[2026-09-21T05:25:27.252Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:27.252Z] [INFO] [TranslatorAgent] Starting translator agent
+[2026-09-21T05:25:27.253Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:27.253Z] [INFO] [TranslatorAgent] Step 1: Starting bot page server
+[2026-09-21T05:25:27.253Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:27.253Z] [DEBUG] [BotPageServer] Serving static files from {"path":"/home/padmin/translator-agent/static"}
+[2026-09-21T05:25:27.255Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:27.255Z] [INFO] [BotPageServer] Bot page server started {"port":3011}
+[2026-09-21T05:25:27.255Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:27.255Z] [INFO] [TranslatorAgent] Step 2: Launching Chrome
+[2026-09-21T05:25:27.255Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:27.255Z] [INFO] [ChromeLauncher] Launching Chrome with required flags {"headless":true,"devtools":false}
+[2026-09-21T05:25:27.255Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:27.255Z] [DEBUG] [ChromeLauncher] Launch options configured {"flags":["--autoplay-policy=no-user-gesture-required","--use-fake-ui-for-media-stream","--use-fake-device-for-media-stream","--disable-gpu","--no-sandbox"],"flagCount":18}
+[2026-09-21T05:25:27.432Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:27.430Z] [INFO] [ChromeLauncher] Chrome browser launched successfully
+[2026-09-21T05:25:27.494Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:27.494Z] [INFO] [ChromeLauncher] Chrome browser launched successfully
+[2026-09-21T05:25:27.556Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:27.555Z] [INFO] [ChromeLauncher] Permissions granted for Jitsi domain {"origin":"https://meet.zaryans.net"}
+[2026-09-21T05:25:27.557Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:27.556Z] [INFO] [TranslatorAgent] Step 3: Connecting to Jitsi meeting
+[2026-09-21T05:25:27.557Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:27.556Z] [INFO] [TranslatorAgent] Bot page URL {"botPageUrl":"http://localhost:3010/bot.html?domain=meet.zaryans.net&room=newtests&displayName=translator-en"}
+[2026-09-21T05:25:27.557Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:27.556Z] [INFO] [JitsiConnection] Connecting to Jitsi meeting via bot page {"botPageUrl":"http://localhost:3010/bot.html?domain=meet.zaryans.net&room=newtests&displayName=translator-en","displayName":"translator-en"}
+[2026-09-21T05:25:27.563Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:27.562Z] [INFO] [ChromeLauncher] Permissions granted for Jitsi domain {"origin":"https://meet.zaryans.net"}
+[2026-09-21T05:25:27.563Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:27.563Z] [INFO] [TranslatorAgent] Step 3: Connecting to Jitsi meeting
+[2026-09-21T05:25:27.563Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:27.563Z] [INFO] [TranslatorAgent] Bot page URL {"botPageUrl":"http://localhost:3011/bot.html?domain=meet.zaryans.net&room=newtests&displayName=translator-hi"}
+[2026-09-21T05:25:27.563Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:27.563Z] [INFO] [JitsiConnection] Connecting to Jitsi meeting via bot page {"botPageUrl":"http://localhost:3011/bot.html?domain=meet.zaryans.net&room=newtests&displayName=translator-hi","displayName":"translator-hi"}
+[2026-09-21T05:25:27.614Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:27.613Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Loading Jitsi dependencies from meet.zaryans.net
+[2026-09-21T05:25:27.638Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:27.638Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Loading Jitsi dependencies from meet.zaryans.net
+[2026-09-21T05:25:27.662Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:27.662Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] config.js loaded
+[2026-09-21T05:25:27.668Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:27.667Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Merged config: JSHandle@object
+[2026-09-21T05:25:27.668Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:27.668Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Converted bosh to serviceUrl: https://meet.zaryans.net/http-bind?room=newtests
+[2026-09-21T05:25:27.696Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:27.695Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] config.js loaded
+[2026-09-21T05:25:27.696Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:27.696Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Merged config: JSHandle@object
+[2026-09-21T05:25:27.696Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:27.696Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Converted bosh to serviceUrl: https://meet.zaryans.net/http-bind?room=newtests
+[2026-09-21T05:25:28.028Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.027Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] lib-jitsi-meet loaded
+[2026-09-21T05:25:28.028Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.028Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Starting bot for room: newtests
+[2026-09-21T05:25:28.029Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.028Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Display name: translator-hi
+[2026-09-21T05:25:28.044Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.043Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] lib-jitsi-meet loaded
+[2026-09-21T05:25:28.044Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.044Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Starting bot for room: newtests
+[2026-09-21T05:25:28.045Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.044Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Display name: translator-en
+[2026-09-21T05:25:28.079Z] [WARN] [AgentManager] [newtests:hi:stderr] [2026-09-21T05:25:28.078Z] [WARN] [ChromeLauncher] [Browser] 2026-09-21T05:25:28.076Z [WARN] [core:JitsiMeetJS] <Object.init>:  Analytics disabled, disposing.
+[2026-09-21T05:25:28.082Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.082Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] JitsiMeetJS initialized
+[2026-09-21T05:25:28.083Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.083Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Creating JitsiConnection with options: JSHandle@object
+[2026-09-21T05:25:28.098Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.098Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Connecting to server...
+[2026-09-21T05:25:28.112Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.109Z] [INFO] [JitsiConnection] Bot page loaded, waiting for conference join
+[2026-09-21T05:25:28.112Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.109Z] [DEBUG] [JitsiConnection] Waiting for conference to be joined
+[2026-09-21T05:25:28.131Z] [WARN] [AgentManager] [newtests:en:stderr] [2026-09-21T05:25:28.130Z] [WARN] [ChromeLauncher] [Browser] 2026-09-21T05:25:28.128Z [WARN] [core:JitsiMeetJS] <Object.init>:  Analytics disabled, disposing.
+[2026-09-21T05:25:28.131Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.131Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] JitsiMeetJS initialized
+[2026-09-21T05:25:28.138Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.136Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Creating JitsiConnection with options: JSHandle@object
+[2026-09-21T05:25:28.144Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.144Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Connecting to server...
+[2026-09-21T05:25:28.157Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.157Z] [INFO] [JitsiConnection] Bot page loaded, waiting for conference join
+[2026-09-21T05:25:28.157Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.157Z] [DEBUG] [JitsiConnection] Waiting for conference to be joined
+[2026-09-21T05:25:28.562Z] [WARN] [AgentManager] [newtests:hi:stderr] [2026-09-21T05:25:28.561Z] [WARN] [ChromeLauncher] [Browser] 2026-09-21T05:25:28.560Z [WARN] [xmpp:XmppConnection] <tc._maybeEnableStreamResume>:  Stream resume enabled, but WebSockets are not enabled
+[2026-09-21T05:25:28.563Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.563Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Connection established
+[2026-09-21T05:25:28.563Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.563Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Connected, joining room...
+[2026-09-21T05:25:28.564Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.564Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Initializing conference: newtests
+[2026-09-21T05:25:28.596Z] [WARN] [AgentManager] [newtests:hi:stderr] [2026-09-21T05:25:28.595Z] [ERROR] [ChromeLauncher] [Browser] 2026-09-21T05:25:28.593Z [ERROR] [xmpp:StropheErrorHandler] <nc>:  Strophe error: {"reason":"service-unavailable","raw":"<error xmlns=\"jabber:client\" type=\"cancel\"><service-unavailable xmlns=\"urn:ietf:params:xml:ns:xmpp-stanzas\"/></error>","domain":"meet.jitsi","operation":"get STUN/TURN credentials (extdisco:2)","userJid":"315ba2b5-889b-415e-951a-1a9faab0a0c9@meet.jitsi/A3cB6Fo4Eofz","xmlns":"urn:xmpp:extdisco:2"}
+[2026-09-21T05:25:28.596Z] [WARN] [AgentManager] [newtests:hi:stderr] [2026-09-21T05:25:28.595Z] [WARN] [ChromeLauncher] [Browser] 2026-09-21T05:25:28.593Z [WARN] [xmpp:strophe.jingle] getting turn credentials with extdisco:2 failed, trying extdisco:1
+[2026-09-21T05:25:28.600Z] [WARN] [AgentManager] [newtests:en:stderr] [2026-09-21T05:25:28.600Z] [WARN] [ChromeLauncher] [Browser] 2026-09-21T05:25:28.596Z [WARN] [xmpp:XmppConnection] <tc._maybeEnableStreamResume>:  Stream resume enabled, but WebSockets are not enabled
+[2026-09-21T05:25:28.602Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.601Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Connection established
+[2026-09-21T05:25:28.604Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.604Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Connected, joining room...
+[2026-09-21T05:25:28.605Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.605Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Initializing conference: newtests
+[2026-09-21T05:25:28.641Z] [WARN] [AgentManager] [newtests:en:stderr] [2026-09-21T05:25:28.640Z] [ERROR] [ChromeLauncher] [Browser] 2026-09-21T05:25:28.639Z [ERROR] [xmpp:StropheErrorHandler] <nc>:  Strophe error: {"reason":"service-unavailable","raw":"<error xmlns=\"jabber:client\" type=\"cancel\"><service-unavailable xmlns=\"urn:ietf:params:xml:ns:xmpp-stanzas\"/></error>","domain":"meet.jitsi","operation":"get STUN/TURN credentials (extdisco:2)","userJid":"37620574-c2d0-4c8a-91a7-ce9ded589213@meet.jitsi/1vfLoeoQAmz4","xmlns":"urn:xmpp:extdisco:2"}
+[2026-09-21T05:25:28.642Z] [WARN] [AgentManager] [newtests:en:stderr] [2026-09-21T05:25:28.641Z] [WARN] [ChromeLauncher] [Browser] 2026-09-21T05:25:28.640Z [WARN] [xmpp:strophe.jingle] getting turn credentials with extdisco:2 failed, trying extdisco:1
+[2026-09-21T05:25:28.704Z] [WARN] [AgentManager] [newtests:hi:stderr] [2026-09-21T05:25:28.703Z] [ERROR] [ChromeLauncher] [Browser] 2026-09-21T05:25:28.702Z [ERROR] [xmpp:StropheErrorHandler] <nc>:  Strophe error: {"reason":"service-unavailable","raw":"<error xmlns=\"jabber:client\" type=\"cancel\"><service-unavailable xmlns=\"urn:ietf:params:xml:ns:xmpp-stanzas\"/></error>","domain":"meet.jitsi","operation":"get STUN/TURN credentials (extdisco:1)","userJid":"315ba2b5-889b-415e-951a-1a9faab0a0c9@meet.jitsi/A3cB6Fo4Eofz","xmlns":"urn:xmpp:extdisco:1"}
+[2026-09-21T05:25:28.706Z] [WARN] [AgentManager] [newtests:hi:stderr] [2026-09-21T05:25:28.705Z] [WARN] [ChromeLauncher] [Browser] 2026-09-21T05:25:28.702Z [WARN] [xmpp:strophe.jingle] getting turn credentials failed
+[2026-09-21T05:25:28.707Z] [WARN] [AgentManager] [newtests:hi:stderr] [2026-09-21T05:25:28.705Z] [WARN] [ChromeLauncher] [Browser] 2026-09-21T05:25:28.703Z [WARN] [xmpp:strophe.jingle] is mod_turncredentials or similar installed and configured?
+[2026-09-21T05:25:28.712Z] [INFO] [WebhookServer] Webhook: occupant joined {"roomName":"newtests","occupantJid":"315ba2b5-889b-415e-951a-1a9faab0a0c9@meet.jitsi/A3cB6Fo4Eofz"}
+[2026-09-21T05:25:28.712Z] [INFO] [ConferenceTracker] Occupant joined {"roomName":"newtests","occupantJid":"315ba2b5-889b-415e-951a-1a9faab0a0c9@meet.jitsi/A3cB6Fo4Eofz","participantCount":3}
+[2026-09-21T05:25:28.713Z] [DEBUG] [SpawnController] Evaluating spawn {"roomName":"newtests","languages":["en","hi"],"totalParticipants":3,"realParticipants":1,"existingAgents":2}
+[2026-09-21T05:25:28.713Z] [DEBUG] [SpawnController] Evaluating termination {"roomName":"newtests","languages":["en","hi"],"realParticipants":1,"existingAgents":2}
+[2026-09-21T05:25:28.723Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.723Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] User joined: f7e0a02b
+[2026-09-21T05:25:28.725Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.725Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Connecting to participant audio: f7e0a02b
+[2026-09-21T05:25:28.726Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.725Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Total participants: 2
+[2026-09-21T05:25:28.726Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.726Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] PARTICIPANT_PROPERTY_CHANGED: spokenLanguage for f7e0a02b changed from  to hi
+[2026-09-21T05:25:28.726Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.726Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] User joined: a24545be
+[2026-09-21T05:25:28.726Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.726Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Connecting to participant audio: a24545be 
+[2026-09-21T05:25:28.727Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.726Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Total participants: 3
+[2026-09-21T05:25:28.727Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.727Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] PARTICIPANT_PROPERTY_CHANGED: spokenLanguage for a24545be changed from  to en
+[2026-09-21T05:25:28.728Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.727Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Conference joined!
+[2026-09-21T05:25:28.728Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.728Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Joined as translator-hi
+[2026-09-21T05:25:28.729Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.728Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] My participant ID: 315ba2b5
+[2026-09-21T05:25:28.729Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.729Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Participants: 2
+[2026-09-21T05:25:28.730Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.729Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Initial spokenLanguage for f7e0a02b : hi
+[2026-09-21T05:25:28.730Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.730Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Initial spokenLanguage for a24545be : en
+[2026-09-21T05:25:28.730Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.730Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio subscription update details: JSHandle@object
+[2026-09-21T05:25:28.731Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.731Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Updating audio subscription: mode=Exclude, 1 source(s): JSHandle@array
+[2026-09-21T05:25:28.732Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.731Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Conference joined, waiting for audio infrastructure from Node.js...
+[2026-09-21T05:25:28.756Z] [WARN] [AgentManager] [newtests:en:stderr] [2026-09-21T05:25:28.755Z] [ERROR] [ChromeLauncher] [Browser] 2026-09-21T05:25:28.753Z [ERROR] [xmpp:StropheErrorHandler] <nc>:  Strophe error: {"reason":"service-unavailable","raw":"<error xmlns=\"jabber:client\" type=\"cancel\"><service-unavailable xmlns=\"urn:ietf:params:xml:ns:xmpp-stanzas\"/></error>","domain":"meet.jitsi","operation":"get STUN/TURN credentials (extdisco:1)","userJid":"37620574-c2d0-4c8a-91a7-ce9ded589213@meet.jitsi/1vfLoeoQAmz4","xmlns":"urn:xmpp:extdisco:1"}
+[2026-09-21T05:25:28.756Z] [WARN] [AgentManager] [newtests:en:stderr] [2026-09-21T05:25:28.756Z] [WARN] [ChromeLauncher] [Browser] 2026-09-21T05:25:28.754Z [WARN] [xmpp:strophe.jingle] getting turn credentials failed
+[2026-09-21T05:25:28.757Z] [WARN] [AgentManager] [newtests:en:stderr] [2026-09-21T05:25:28.757Z] [WARN] [ChromeLauncher] [Browser] 2026-09-21T05:25:28.754Z [WARN] [xmpp:strophe.jingle] is mod_turncredentials or similar installed and configured?
+[2026-09-21T05:25:28.762Z] [INFO] [WebhookServer] Webhook: occupant joined {"roomName":"newtests","occupantJid":"37620574-c2d0-4c8a-91a7-ce9ded589213@meet.jitsi/1vfLoeoQAmz4"}
+[2026-09-21T05:25:28.762Z] [INFO] [ConferenceTracker] Occupant joined {"roomName":"newtests","occupantJid":"37620574-c2d0-4c8a-91a7-ce9ded589213@meet.jitsi/1vfLoeoQAmz4","participantCount":4}
+[2026-09-21T05:25:28.763Z] [DEBUG] [SpawnController] Evaluating spawn {"roomName":"newtests","languages":["en","hi"],"totalParticipants":4,"realParticipants":2,"existingAgents":2}
+[2026-09-21T05:25:28.763Z] [DEBUG] [SpawnController] Termination cancelled {"agentId":"newtests:en"}
+[2026-09-21T05:25:28.763Z] [DEBUG] [SpawnController] Termination cancelled {"agentId":"newtests:hi"}
+[2026-09-21T05:25:28.777Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.775Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] User joined: f7e0a02b 
+[2026-09-21T05:25:28.777Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.776Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Connecting to participant audio: f7e0a02b 
+[2026-09-21T05:25:28.778Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.776Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Total participants: 2
+[2026-09-21T05:25:28.778Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.776Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] PARTICIPANT_PROPERTY_CHANGED: spokenLanguage for f7e0a02b changed from  to hi
+[2026-09-21T05:25:28.778Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.777Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] User joined: 315ba2b5 translator-hi
+[2026-09-21T05:25:28.780Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.777Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Translator participant detected, will EXCLUDE from audio capture: translator-hi
+[2026-09-21T05:25:28.780Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.777Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Total participants: 3
+[2026-09-21T05:25:28.780Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.778Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] User joined: a24545be 
+[2026-09-21T05:25:28.780Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.778Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Connecting to participant audio: a24545be 
+[2026-09-21T05:25:28.780Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.779Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Total participants: 4
+[2026-09-21T05:25:28.781Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.779Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] PARTICIPANT_PROPERTY_CHANGED: spokenLanguage for a24545be changed from  to en
+[2026-09-21T05:25:28.781Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.780Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Conference joined!
+[2026-09-21T05:25:28.781Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.780Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Joined as translator-en
+[2026-09-21T05:25:28.781Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.780Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] My participant ID: 37620574
+[2026-09-21T05:25:28.782Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.782Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Participants: 3
+[2026-09-21T05:25:28.783Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.783Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Initial spokenLanguage for f7e0a02b : hi
+[2026-09-21T05:25:28.783Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.783Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Marking translator for exclusion: translator-hi
+[2026-09-21T05:25:28.783Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.783Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Initial spokenLanguage for a24545be : en
+[2026-09-21T05:25:28.784Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.783Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio subscription update details: JSHandle@object
+[2026-09-21T05:25:28.784Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.784Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Updating audio subscription: mode=Exclude, 2 source(s): JSHandle@array
+[2026-09-21T05:25:28.784Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.784Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Conference joined, waiting for audio infrastructure from Node.js...
+[2026-09-21T05:25:28.857Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.857Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] User joined: 37620574 translator-en
+[2026-09-21T05:25:28.858Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.858Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Translator participant detected, will EXCLUDE from audio capture: translator-en
+[2026-09-21T05:25:28.858Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.858Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio subscription update details: JSHandle@object
+[2026-09-21T05:25:28.860Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.860Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Updating audio subscription: mode=Exclude, 2 source(s): JSHandle@array
+[2026-09-21T05:25:28.861Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.861Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Total participants: 4
+[2026-09-21T05:25:28.884Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.884Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] *** TRACK_ADDED event fired ***
+[2026-09-21T05:25:28.885Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.884Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track info: JSHandle@object
+[2026-09-21T05:25:28.885Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.884Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track added: audio from f7e0a02b (REMOTE)
+[2026-09-21T05:25:28.889Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.888Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Processing remote audio track from: f7e0a02b
+[2026-09-21T05:25:28.889Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.889Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] handleAudioTrackAdded called for: f7e0a02b
+[2026-09-21T05:25:28.889Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.889Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Excluding same-language participant from audio capture: f7e0a02b lang: hi botTarget: hi
+[2026-09-21T05:25:28.889Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.889Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] *** TRACK_ADDED event fired ***
+[2026-09-21T05:25:28.890Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.889Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track info: JSHandle@object
+[2026-09-21T05:25:28.890Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.890Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track added: audio from a24545be (REMOTE)
+[2026-09-21T05:25:28.890Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.890Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Processing remote audio track from: a24545be
+[2026-09-21T05:25:28.890Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.890Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] handleAudioTrackAdded called for: a24545be
+[2026-09-21T05:25:28.890Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.890Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio infrastructure status: JSHandle@object
+[2026-09-21T05:25:28.890Z] [WARN] [AgentManager] [newtests:hi:stderr] [2026-09-21T05:25:28.890Z] [WARN] [ChromeLauncher] [Browser] [Bot] Audio infrastructure not ready, cannot connect track
+[2026-09-21T05:25:28.891Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.890Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] *** TRACK_ADDED event fired ***
+[2026-09-21T05:25:28.891Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.891Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track info: JSHandle@object
+[2026-09-21T05:25:28.891Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:28.891Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track added: video from f7e0a02b (REMOTE)
+[2026-09-21T05:25:28.948Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.948Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] *** TRACK_ADDED event fired ***
+[2026-09-21T05:25:28.949Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.948Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track info: JSHandle@object
+[2026-09-21T05:25:28.949Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.949Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track added: audio from f7e0a02b (REMOTE)
+[2026-09-21T05:25:28.950Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.950Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Processing remote audio track from: f7e0a02b
+[2026-09-21T05:25:28.951Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.950Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] handleAudioTrackAdded called for: f7e0a02b
+[2026-09-21T05:25:28.951Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.951Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio infrastructure status: JSHandle@object
+[2026-09-21T05:25:28.952Z] [WARN] [AgentManager] [newtests:en:stderr] [2026-09-21T05:25:28.952Z] [WARN] [ChromeLauncher] [Browser] [Bot] Audio infrastructure not ready, cannot connect track
+[2026-09-21T05:25:28.954Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.952Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] *** TRACK_ADDED event fired ***
+[2026-09-21T05:25:28.954Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.952Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track info: JSHandle@object
+[2026-09-21T05:25:28.954Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.953Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track added: audio from a24545be (REMOTE)
+[2026-09-21T05:25:28.954Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.953Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Processing remote audio track from: a24545be
+[2026-09-21T05:25:28.954Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.953Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] handleAudioTrackAdded called for: a24545be
+[2026-09-21T05:25:28.955Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.954Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Excluding same-language participant from audio capture: a24545be lang: en botTarget: en
+[2026-09-21T05:25:28.955Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.955Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] *** TRACK_ADDED event fired ***
+[2026-09-21T05:25:28.956Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.955Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track info: JSHandle@object
+[2026-09-21T05:25:28.956Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:28.956Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track added: video from f7e0a02b (REMOTE)
+[2026-09-21T05:25:29.052Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.051Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] DATA_CHANNEL_OPENED, re-sending audio subscription
+[2026-09-21T05:25:29.052Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.051Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio subscription update details: JSHandle@object
+[2026-09-21T05:25:29.052Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.051Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Updating audio subscription: mode=Exclude, 2 source(s): JSHandle@array
+[2026-09-21T05:25:29.112Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.111Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] DATA_CHANNEL_OPENED, re-sending audio subscription
+[2026-09-21T05:25:29.112Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.112Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio subscription update details: JSHandle@object
+[2026-09-21T05:25:29.112Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.112Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Updating audio subscription: mode=Exclude, 2 source(s): JSHandle@array
+[2026-09-21T05:25:29.122Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.122Z] [INFO] [JitsiConnection] Conference joined successfully {"participantId":"315ba2b5"}
+[2026-09-21T05:25:29.122Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.122Z] [INFO] [JitsiConnection] Successfully connected to Jitsi meeting {"displayName":"translator-hi"}
+[2026-09-21T05:25:29.123Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.122Z] [INFO] [TranslatorAgent] Step 4: Meeting joined, initializing audio infrastructure
+[2026-09-21T05:25:29.123Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.123Z] [INFO] [AudioManager] Initializing audio infrastructure
+[2026-09-21T05:25:29.128Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.128Z] [DEBUG] [ChromeLauncher] [Browser] [AudioManager] AudioContext created, state: running
+[2026-09-21T05:25:29.129Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.129Z] [DEBUG] [ChromeLauncher] [Browser] [AudioManager] MediaStreamDestination created
+[2026-09-21T05:25:29.145Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.144Z] [DEBUG] [ChromeLauncher] [Browser] [AudioManager] Capture AudioWorklet module loaded
+[2026-09-21T05:25:29.146Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.145Z] [DEBUG] [ChromeLauncher] [Browser] [AudioManager] Capture AudioWorkletNode created with VAD JSHandle@object
+[2026-09-21T05:25:29.146Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.145Z] [DEBUG] [ChromeLauncher] [Browser] [AudioManager] Audio infrastructure initialized successfully
+[2026-09-21T05:25:29.146Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.146Z] [INFO] [AudioManager] Audio infrastructure initialized
+[2026-09-21T05:25:29.148Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.147Z] [INFO] [AudioManager] AudioContext state verified {"state":"running"}
+[2026-09-21T05:25:29.148Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.148Z] [INFO] [TranslatorAgent] Step 5: Starting heartbeat monitor
+[2026-09-21T05:25:29.148Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.148Z] [INFO] [HeartbeatMonitor] Starting heartbeat monitor {"timeoutMs":1500,"intervalMs":300}
+[2026-09-21T05:25:29.150Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.150Z] [INFO] [HeartbeatMonitor] Heartbeat monitor started
+[2026-09-21T05:25:29.150Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.150Z] [INFO] [TranslatorAgent] Step 6: Initializing audio bridge for chunk aggregation
+[2026-09-21T05:25:29.151Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.150Z] [INFO] [AudioBridge] AudioBridge created {"bufferSizeMs":100,"samplesPerBuffer":1600}
+[2026-09-21T05:25:29.151Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.151Z] [INFO] [AudioBridge] Starting AudioBridge
+[2026-09-21T05:25:29.154Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.154Z] [INFO] [AudioBridge] Exposed audio callback to browser {"callbackName":"__onTranslatorAudioFrame"}
+[2026-09-21T05:25:29.154Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.154Z] [INFO] [AudioManager] Registering audio frame callback {"callbackName":"__onTranslatorAudioFrame"}
+[2026-09-21T05:25:29.156Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.156Z] [DEBUG] [ChromeLauncher] [Browser] [AudioManager] Audio frame callback registered: __onTranslatorAudioFrame
+[2026-09-21T05:25:29.157Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.156Z] [INFO] [AudioManager] Connecting existing participants audio
+[2026-09-21T05:25:29.159Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.158Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] connectAllParticipantAudio called from Node.js
+[2026-09-21T05:25:29.160Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.159Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Connecting audio for 3 existing participants
+[2026-09-21T05:25:29.160Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.159Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Skipping same-language participant (WebAudio filter): f7e0a02b lang: hi botTarget: hi
+[2026-09-21T05:25:29.160Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.159Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Participant a24545be has 1 audio tracks
+[2026-09-21T05:25:29.160Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.160Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] handleAudioTrackAdded called for: a24545be
+[2026-09-21T05:25:29.160Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.160Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio infrastructure status: JSHandle@object
+[2026-09-21T05:25:29.161Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.160Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Getting MediaStreamTrack from JitsiTrack...
+[2026-09-21T05:25:29.161Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.161Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] MediaStreamTrack obtained: JSHandle@object
+[2026-09-21T05:25:29.161Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.161Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] MediaStream created: JSHandle@object
+[2026-09-21T05:25:29.163Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.161Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Creating audio element to trigger WebRTC decoding...
+[2026-09-21T05:25:29.165Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.165Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio element created (MUTED - decoding trigger only): JSHandle@object
+[2026-09-21T05:25:29.165Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.165Z] [INFO] [JitsiConnection] Conference joined successfully {"participantId":"37620574"}
+[2026-09-21T05:25:29.166Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.165Z] [INFO] [JitsiConnection] Successfully connected to Jitsi meeting {"displayName":"translator-en"}
+[2026-09-21T05:25:29.166Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.165Z] [INFO] [TranslatorAgent] Step 4: Meeting joined, initializing audio infrastructure
+[2026-09-21T05:25:29.166Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.166Z] [INFO] [AudioManager] Initializing audio infrastructure
+[2026-09-21T05:25:29.168Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.167Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Initiated audio connection for: a24545be
+[2026-09-21T05:25:29.168Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.167Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Skipping translator: translator-en
+[2026-09-21T05:25:29.168Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.167Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio connection initiated for: JSHandle@object
+[2026-09-21T05:25:29.168Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.167Z] [INFO] [AudioManager] Existing participants connected {"success":true,"connected":1,"skipped":2,"errors":0}
+[2026-09-21T05:25:29.168Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.167Z] [INFO] [TranslatorAgent] Connected existing participants {"success":true,"connected":1,"skipped":2,"errors":0}
+[2026-09-21T05:25:29.173Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.173Z] [DEBUG] [ChromeLauncher] [Browser] [AudioManager] AudioContext created, state: running
+[2026-09-21T05:25:29.175Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.174Z] [DEBUG] [ChromeLauncher] [Browser] [AudioManager] MediaStreamDestination created
+[2026-09-21T05:25:29.183Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.183Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio Debug Info: {
+[2026-09-21T05:25:29.183Z] [DEBUG] [AgentManager] [newtests:hi]   "hasAudioInfra": true,
+[2026-09-21T05:25:29.183Z] [DEBUG] [AgentManager] [newtests:hi]   "audioContextState": "running",
+[2026-09-21T05:25:29.183Z] [DEBUG] [AgentManager] [newtests:hi]   "hasCaptureWorklet": true,
+[2026-09-21T05:25:29.183Z] [DEBUG] [AgentManager] [newtests:hi]   "connectedSources": 0,
+[2026-09-21T05:25:29.183Z] [DEBUG] [AgentManager] [newtests:hi]   "excludedParticipants": 1,
+[2026-09-21T05:25:29.183Z] [DEBUG] [AgentManager] [newtests:hi]   "botTargetLanguage": "hi",
+[2026-09-21T05:25:29.183Z] [DEBUG] [AgentManager] [newtests:hi]   "participantLanguages": {
+[2026-09-21T05:25:29.183Z] [DEBUG] [AgentManager] [newtests:hi]     "f7e0a02b": "hi",
+[2026-09-21T05:25:29.183Z] [DEBUG] [AgentManager] [newtests:hi]     "a24545be": "en"
+[2026-09-21T05:25:29.183Z] [DEBUG] [AgentManager] [newtests:hi]   },
+[2026-09-21T05:25:29.183Z] [DEBUG] [AgentManager] [newtests:hi]   "roomJoined": true,
+[2026-09-21T05:25:29.183Z] [DEBUG] [AgentManager] [newtests:hi]   "participantCount": 3,
+[2026-09-21T05:25:29.183Z] [DEBUG] [AgentManager] [newtests:hi]   "participants": [
+[2026-09-21T05:25:29.183Z] [DEBUG] [AgentManager] [newtests:hi]     {
+[2026-09-21T05:25:29.183Z] [DEBUG] [AgentManager] [newtests:hi]       "id": "f7e0a02b",
+[2026-09-21T05:25:29.183Z] [DEBUG] [AgentManager] [newtests:hi]       "audioTrackCount": 1,
+[2026-09-21T05:25:29.183Z] [DEBUG] [AgentManager] [newtests:hi]       "audioTracks": [
+[2026-09-21T05:25:29.183Z] [DEBUG] [AgentManager] [newtests:hi]         {
+[2026-09-21T05:25:29.183Z] [DEBUG] [AgentManager] [newtests:hi]           "hasStream": true,
+[2026-09-21T05:25:29.183Z] [DEBUG] [AgentManager] [newtests:hi]           "isMuted": true,
+[2026-09-21T05:25:29.183Z] [DEBUG] [AgentManager] [newtests:hi]           "streamActive": true
+[2026-09-21T05:25:29.183Z] [DEBUG] [AgentManager] [newtests:hi]         }
+[2026-09-21T05:25:29.183Z] [DEBUG] [AgentManager] [newtests:hi]       ]
+[2026-09-21T05:25:29.184Z] [DEBUG] [AgentManager] [newtests:hi]     },
+[2026-09-21T05:25:29.184Z] [DEBUG] [AgentManager] [newtests:hi]     {
+[2026-09-21T05:25:29.184Z] [DEBUG] [AgentManager] [newtests:hi]       "id": "a24545be",
+[2026-09-21T05:25:29.184Z] [DEBUG] [AgentManager] [newtests:hi]       "audioTrackCount": 1,
+[2026-09-21T05:25:29.184Z] [DEBUG] [AgentManager] [newtests:hi]       "audioTracks": [
+[2026-09-21T05:25:29.184Z] [DEBUG] [AgentManager] [newtests:hi]         {
+[2026-09-21T05:25:29.184Z] [DEBUG] [AgentManager] [newtests:hi]           "hasStream": true,
+[2026-09-21T05:25:29.184Z] [DEBUG] [AgentManager] [newtests:hi]           "isMuted": true,
+[2026-09-21T05:25:29.184Z] [DEBUG] [AgentManager] [newtests:hi]           "streamActive": true
+[2026-09-21T05:25:29.184Z] [DEBUG] [AgentManager] [newtests:hi]         }
+[2026-09-21T05:25:29.184Z] [DEBUG] [AgentManager] [newtests:hi]       ]
+[2026-09-21T05:25:29.184Z] [DEBUG] [AgentManager] [newtests:hi]     },
+[2026-09-21T05:25:29.184Z] [DEBUG] [AgentManager] [newtests:hi]     {
+[2026-09-21T05:25:29.184Z] [DEBUG] [AgentManager] [newtests:hi]       "id": "37620574",
+[2026-09-21T05:25:29.184Z] [DEBUG] [AgentManager] [newtests:hi]       "displayName": "translator-en",
+[2026-09-21T05:25:29.184Z] [DEBUG] [AgentManager] [newtests:hi]       "audioTrackCount": 0,
+[2026-09-21T05:25:29.184Z] [DEBUG] [AgentManager] [newtests:hi]       "audioTracks": []
+[2026-09-21T05:25:29.184Z] [DEBUG] [AgentManager] [newtests:hi]     }
+[2026-09-21T05:25:29.184Z] [DEBUG] [AgentManager] [newtests:hi]   ]
+[2026-09-21T05:25:29.184Z] [DEBUG] [AgentManager] [newtests:hi] }
+[2026-09-21T05:25:29.184Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.183Z] [INFO] [TranslatorAgent] Audio debug info after connection {"hasAudioInfra":true,"audioContextState":"running","hasCaptureWorklet":true,"connectedSources":0,"excludedParticipants":1,"botTargetLanguage":"hi","participantLanguages":{"f7e0a02b":"hi","a24545be":"en"},"roomJoined":true,"participantCount":3,"participants":[{"id":"f7e0a02b","audioTrackCount":1,"audioTracks":[{"hasStream":true,"isMuted":true,"streamActive":true}]},{"id":"a24545be","audioTrackCount":1,"audioTracks":[{"hasStream":true,"isMuted":true,"streamActive":true}]},{"id":"37620574","displayName":"translator-en","audioTrackCount":0,"audioTracks":[]}]}
+[2026-09-21T05:25:29.184Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.183Z] [INFO] [TranslatorAgent] Audio bridge initialized {"callbackName":"__onTranslatorAudioFrame"}
+[2026-09-21T05:25:29.184Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.184Z] [INFO] [TranslatorAgent] Step 6.5: Publishing local audio track for translated audio
+[2026-09-21T05:25:29.184Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.184Z] [INFO] [AudioManager] Publishing local audio track for translated audio
+[2026-09-21T05:25:29.185Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.185Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio element playing (triggers WebRTC decoding) for: a24545be
+[2026-09-21T05:25:29.188Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.188Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] publishTranslatedAudioTrack called
+[2026-09-21T05:25:29.189Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.188Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Overriding getUserMedia to return MediaStreamDestination stream JSHandle@object
+[2026-09-21T05:25:29.190Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.190Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Creating local audio tracks via JitsiMeetJS...
+[2026-09-21T05:25:29.192Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.191Z] [DEBUG] [ChromeLauncher] [Browser] [AudioManager] Capture AudioWorklet module loaded
+[2026-09-21T05:25:29.192Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.192Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] getUserMedia called with constraints: JSHandle@object
+[2026-09-21T05:25:29.193Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.192Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Returning MediaStreamDestination stream for audio
+[2026-09-21T05:25:29.194Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.193Z] [DEBUG] [ChromeLauncher] [Browser] [AudioManager] Capture AudioWorkletNode created with VAD JSHandle@object
+[2026-09-21T05:25:29.194Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.193Z] [DEBUG] [ChromeLauncher] [Browser] [AudioManager] Audio infrastructure initialized successfully
+[2026-09-21T05:25:29.194Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.194Z] [INFO] [AudioManager] Audio infrastructure initialized
+[2026-09-21T05:25:29.196Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.195Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Local audio track created: JSHandle@object
+[2026-09-21T05:25:29.199Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.198Z] [INFO] [AudioManager] AudioContext state verified {"state":"running"}
+[2026-09-21T05:25:29.199Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.198Z] [INFO] [TranslatorAgent] Step 5: Starting heartbeat monitor
+[2026-09-21T05:25:29.199Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.199Z] [INFO] [HeartbeatMonitor] Starting heartbeat monitor {"timeoutMs":1500,"intervalMs":300}
+[2026-09-21T05:25:29.203Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.199Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] *** TRACK_ADDED event fired ***
+[2026-09-21T05:25:29.203Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.200Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track info: JSHandle@object
+[2026-09-21T05:25:29.203Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.201Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track added: audio from 315ba2b5 (LOCAL - ignoring)
+[2026-09-21T05:25:29.203Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.201Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Skipping local track
+[2026-09-21T05:25:29.203Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.201Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Local audio track published to room successfully
+[2026-09-21T05:25:29.203Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.201Z] [INFO] [AudioManager] Local audio track published successfully
+[2026-09-21T05:25:29.203Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.202Z] [INFO] [TranslatorAgent] Step 7: Initializing translation pipeline
+[2026-09-21T05:25:29.203Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.202Z] [INFO] [TranslatorAgent] Using ElevenLabs for STT/TTS + Mizan for Translation (Phase 7.1)
+[2026-09-21T05:25:29.204Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.203Z] [INFO] [ProviderFactory] STT provider created {"type":"elevenlabs","name":"ElevenLabs-RealtimeSTT","cacheKey":"elevenlabs_en"}
+[2026-09-21T05:25:29.204Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.204Z] [INFO] [DeepLTranslation] DeepLTranslation initialized {"baseUrl":"https://api-free.deepl.com/v2","isFree":true}
+[2026-09-21T05:25:29.204Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.204Z] [INFO] [MizanTranslation] MizanTranslation initialized {"baseUrl":"https://platform.mizanlabs.com:15455/api/v1","modelName":"Qwen/Qwen2.5-7B-Instruct","fallbackModelName":"none"}
+[2026-09-21T05:25:29.206Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.204Z] [INFO] [FallbackTranslation] FallbackTranslation initialized {"primary":"DeepL-Translation","secondary":"Mizan-Translation","totalSupportedPairs":12}
+[2026-09-21T05:25:29.206Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.204Z] [INFO] [ProviderFactory] Translation provider created {"type":"deepl-with-mizan-fallback","name":"DeepL-Translation→Mizan-Translation"}
+[2026-09-21T05:25:29.206Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.205Z] [INFO] [ElevenLabsTTS] ElevenLabsTTS initialized {"baseUrl":"https://api.elevenlabs.io/v1","configuredVoices":["ar","ur","en","hi"]}
+[2026-09-21T05:25:29.206Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.205Z] [INFO] [ProviderFactory] TTS provider created {"type":"elevenlabs","name":"ElevenLabs-TTS"}
+[2026-09-21T05:25:29.206Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.205Z] [INFO] [TokenBucket] TokenBucket initialized {"capacity":8,"refillRate":8,"initialTokens":8}
+[2026-09-21T05:25:29.206Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.205Z] [INFO] [CircuitBreaker] CircuitBreaker initialized {"errorThreshold":0.1,"errorWindowMs":60000,"openTimeoutMs":10000}
+[2026-09-21T05:25:29.207Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.205Z] [INFO] [ConversationContext] ConversationContext initialized {"windowSize":5,"stalenessMs":30000}
+[2026-09-21T05:25:29.207Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.205Z] [INFO] [ElevenLabsRealtimeSTT] Connecting to ElevenLabs Realtime STT {"model":"scribe_v2_realtime","language":"en","vadSilenceThresholdSecs":1,"vadThreshold":0.5,"noVerbatim":true}
+[2026-09-21T05:25:29.207Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.205Z] [INFO] [HeartbeatMonitor] Heartbeat monitor started
+[2026-09-21T05:25:29.207Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.205Z] [INFO] [TranslatorAgent] Step 6: Initializing audio bridge for chunk aggregation
+[2026-09-21T05:25:29.207Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.205Z] [INFO] [AudioBridge] AudioBridge created {"bufferSizeMs":100,"samplesPerBuffer":1600}
+[2026-09-21T05:25:29.207Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.205Z] [INFO] [AudioBridge] Starting AudioBridge
+[2026-09-21T05:25:29.210Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.210Z] [INFO] [AudioBridge] Exposed audio callback to browser {"callbackName":"__onTranslatorAudioFrame"}
+[2026-09-21T05:25:29.210Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.210Z] [INFO] [AudioManager] Registering audio frame callback {"callbackName":"__onTranslatorAudioFrame"}
+[2026-09-21T05:25:29.212Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.212Z] [DEBUG] [ChromeLauncher] [Browser] [AudioManager] Audio frame callback registered: __onTranslatorAudioFrame
+[2026-09-21T05:25:29.213Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.213Z] [INFO] [AudioManager] Connecting existing participants audio
+[2026-09-21T05:25:29.218Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.217Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] connectAllParticipantAudio called from Node.js
+[2026-09-21T05:25:29.219Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.217Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Connecting audio for 3 existing participants
+[2026-09-21T05:25:29.219Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.217Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Participant f7e0a02b has 1 audio tracks
+[2026-09-21T05:25:29.219Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.217Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] handleAudioTrackAdded called for: f7e0a02b
+[2026-09-21T05:25:29.219Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.218Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio infrastructure status: JSHandle@object
+[2026-09-21T05:25:29.219Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.219Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Getting MediaStreamTrack from JitsiTrack...
+[2026-09-21T05:25:29.220Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.220Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] MediaStreamTrack obtained: JSHandle@object
+[2026-09-21T05:25:29.220Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.220Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] MediaStream created: JSHandle@object
+[2026-09-21T05:25:29.221Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.221Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Creating audio element to trigger WebRTC decoding...
+[2026-09-21T05:25:29.223Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.221Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio element created (MUTED - decoding trigger only): JSHandle@object
+[2026-09-21T05:25:29.223Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.221Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Initiated audio connection for: f7e0a02b
+[2026-09-21T05:25:29.223Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.222Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Skipping translator: translator-hi
+[2026-09-21T05:25:29.223Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.222Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Skipping same-language participant (WebAudio filter): a24545be lang: en botTarget: en
+[2026-09-21T05:25:29.223Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.222Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio connection initiated for: JSHandle@object
+[2026-09-21T05:25:29.223Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.222Z] [INFO] [AudioManager] Existing participants connected {"success":true,"connected":1,"skipped":2,"errors":0}
+[2026-09-21T05:25:29.223Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.222Z] [INFO] [TranslatorAgent] Connected existing participants {"success":true,"connected":1,"skipped":2,"errors":0}
+[2026-09-21T05:25:29.231Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.231Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio element playing (triggers WebRTC decoding) for: f7e0a02b
+[2026-09-21T05:25:29.232Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.232Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio Debug Info: {
+[2026-09-21T05:25:29.232Z] [DEBUG] [AgentManager] [newtests:en]   "hasAudioInfra": true,
+[2026-09-21T05:25:29.232Z] [DEBUG] [AgentManager] [newtests:en]   "audioContextState": "running",
+[2026-09-21T05:25:29.232Z] [DEBUG] [AgentManager] [newtests:en]   "hasCaptureWorklet": true,
+[2026-09-21T05:25:29.232Z] [DEBUG] [AgentManager] [newtests:en]   "connectedSources": 0,
+[2026-09-21T05:25:29.232Z] [DEBUG] [AgentManager] [newtests:en]   "excludedParticipants": 1,
+[2026-09-21T05:25:29.232Z] [DEBUG] [AgentManager] [newtests:en]   "botTargetLanguage": "en",
+[2026-09-21T05:25:29.232Z] [DEBUG] [AgentManager] [newtests:en]   "participantLanguages": {
+[2026-09-21T05:25:29.232Z] [DEBUG] [AgentManager] [newtests:en]     "f7e0a02b": "hi",
+[2026-09-21T05:25:29.232Z] [DEBUG] [AgentManager] [newtests:en]     "a24545be": "en"
+[2026-09-21T05:25:29.232Z] [DEBUG] [AgentManager] [newtests:en]   },
+[2026-09-21T05:25:29.233Z] [DEBUG] [AgentManager] [newtests:en]   "roomJoined": true,
+[2026-09-21T05:25:29.233Z] [DEBUG] [AgentManager] [newtests:en]   "participantCount": 3,
+[2026-09-21T05:25:29.233Z] [DEBUG] [AgentManager] [newtests:en]   "participants": [
+[2026-09-21T05:25:29.233Z] [DEBUG] [AgentManager] [newtests:en]     {
+[2026-09-21T05:25:29.233Z] [DEBUG] [AgentManager] [newtests:en]       "id": "f7e0a02b",
+[2026-09-21T05:25:29.233Z] [DEBUG] [AgentManager] [newtests:en]       "audioTrackCount": 1,
+[2026-09-21T05:25:29.233Z] [DEBUG] [AgentManager] [newtests:en]       "audioTracks": [
+[2026-09-21T05:25:29.233Z] [DEBUG] [AgentManager] [newtests:en]         {
+[2026-09-21T05:25:29.233Z] [DEBUG] [AgentManager] [newtests:en]           "hasStream": true,
+[2026-09-21T05:25:29.233Z] [DEBUG] [AgentManager] [newtests:en]           "isMuted": true,
+[2026-09-21T05:25:29.233Z] [DEBUG] [AgentManager] [newtests:en]           "streamActive": true
+[2026-09-21T05:25:29.233Z] [DEBUG] [AgentManager] [newtests:en]         }
+[2026-09-21T05:25:29.233Z] [DEBUG] [AgentManager] [newtests:en]       ]
+[2026-09-21T05:25:29.233Z] [DEBUG] [AgentManager] [newtests:en]     },
+[2026-09-21T05:25:29.233Z] [DEBUG] [AgentManager] [newtests:en]     {
+[2026-09-21T05:25:29.233Z] [DEBUG] [AgentManager] [newtests:en]       "id": "315ba2b5",
+[2026-09-21T05:25:29.233Z] [DEBUG] [AgentManager] [newtests:en]       "displayName": "translator-hi",
+[2026-09-21T05:25:29.233Z] [DEBUG] [AgentManager] [newtests:en]       "audioTrackCount": 0,
+[2026-09-21T05:25:29.233Z] [DEBUG] [AgentManager] [newtests:en]       "audioTracks": []
+[2026-09-21T05:25:29.233Z] [DEBUG] [AgentManager] [newtests:en]     },
+[2026-09-21T05:25:29.233Z] [DEBUG] [AgentManager] [newtests:en]     {
+[2026-09-21T05:25:29.233Z] [DEBUG] [AgentManager] [newtests:en]       "id": "a24545be",
+[2026-09-21T05:25:29.233Z] [DEBUG] [AgentManager] [newtests:en]       "audioTrackCount": 1,
+[2026-09-21T05:25:29.233Z] [DEBUG] [AgentManager] [newtests:en]       "audioTracks": [
+[2026-09-21T05:25:29.234Z] [DEBUG] [AgentManager] [newtests:en]         {
+[2026-09-21T05:25:29.234Z] [DEBUG] [AgentManager] [newtests:en]           "hasStream": true,
+[2026-09-21T05:25:29.234Z] [DEBUG] [AgentManager] [newtests:en]           "isMuted": true,
+[2026-09-21T05:25:29.234Z] [DEBUG] [AgentManager] [newtests:en]           "streamActive": true
+[2026-09-21T05:25:29.234Z] [DEBUG] [AgentManager] [newtests:en]         }
+[2026-09-21T05:25:29.234Z] [DEBUG] [AgentManager] [newtests:en]       ]
+[2026-09-21T05:25:29.235Z] [DEBUG] [AgentManager] [newtests:en]     }
+[2026-09-21T05:25:29.235Z] [DEBUG] [AgentManager] [newtests:en]   ]
+[2026-09-21T05:25:29.235Z] [DEBUG] [AgentManager] [newtests:en] }
+[2026-09-21T05:25:29.235Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.233Z] [INFO] [TranslatorAgent] Audio debug info after connection {"hasAudioInfra":true,"audioContextState":"running","hasCaptureWorklet":true,"connectedSources":0,"excludedParticipants":1,"botTargetLanguage":"en","participantLanguages":{"f7e0a02b":"hi","a24545be":"en"},"roomJoined":true,"participantCount":3,"participants":[{"id":"f7e0a02b","audioTrackCount":1,"audioTracks":[{"hasStream":true,"isMuted":true,"streamActive":true}]},{"id":"315ba2b5","displayName":"translator-hi","audioTrackCount":0,"audioTracks":[]},{"id":"a24545be","audioTrackCount":1,"audioTracks":[{"hasStream":true,"isMuted":true,"streamActive":true}]}]}
+[2026-09-21T05:25:29.235Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.234Z] [INFO] [TranslatorAgent] Audio bridge initialized {"callbackName":"__onTranslatorAudioFrame"}
+[2026-09-21T05:25:29.235Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.234Z] [INFO] [TranslatorAgent] Step 6.5: Publishing local audio track for translated audio
+[2026-09-21T05:25:29.235Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.234Z] [INFO] [AudioManager] Publishing local audio track for translated audio
+[2026-09-21T05:25:29.239Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.239Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] publishTranslatedAudioTrack called
+[2026-09-21T05:25:29.239Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.239Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Overriding getUserMedia to return MediaStreamDestination stream JSHandle@object
+[2026-09-21T05:25:29.239Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.239Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Creating local audio tracks via JitsiMeetJS...
+[2026-09-21T05:25:29.241Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.240Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] getUserMedia called with constraints: JSHandle@object
+[2026-09-21T05:25:29.241Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.240Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Returning MediaStreamDestination stream for audio
+[2026-09-21T05:25:29.244Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.244Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Local audio track created: JSHandle@object
+[2026-09-21T05:25:29.247Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.247Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] *** TRACK_ADDED event fired ***
+[2026-09-21T05:25:29.250Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.248Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track info: JSHandle@object
+[2026-09-21T05:25:29.250Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.248Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track added: audio from 37620574 (LOCAL - ignoring)
+[2026-09-21T05:25:29.250Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.248Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Skipping local track
+[2026-09-21T05:25:29.250Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.248Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Local audio track published to room successfully
+[2026-09-21T05:25:29.250Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.249Z] [INFO] [AudioManager] Local audio track published successfully
+[2026-09-21T05:25:29.250Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.249Z] [INFO] [TranslatorAgent] Step 7: Initializing translation pipeline
+[2026-09-21T05:25:29.250Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.249Z] [INFO] [TranslatorAgent] Using ElevenLabs for STT/TTS + Mizan for Translation (Phase 7.1)
+[2026-09-21T05:25:29.252Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.252Z] [INFO] [ProviderFactory] STT provider created {"type":"elevenlabs","name":"ElevenLabs-RealtimeSTT","cacheKey":"elevenlabs_hi"}
+[2026-09-21T05:25:29.253Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.253Z] [INFO] [DeepLTranslation] DeepLTranslation initialized {"baseUrl":"https://api-free.deepl.com/v2","isFree":true}
+[2026-09-21T05:25:29.253Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.253Z] [INFO] [MizanTranslation] MizanTranslation initialized {"baseUrl":"https://platform.mizanlabs.com:15455/api/v1","modelName":"Qwen/Qwen2.5-7B-Instruct","fallbackModelName":"none"}
+[2026-09-21T05:25:29.254Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.254Z] [INFO] [FallbackTranslation] FallbackTranslation initialized {"primary":"DeepL-Translation","secondary":"Mizan-Translation","totalSupportedPairs":12}
+[2026-09-21T05:25:29.254Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.254Z] [INFO] [ProviderFactory] Translation provider created {"type":"deepl-with-mizan-fallback","name":"DeepL-Translation→Mizan-Translation"}
+[2026-09-21T05:25:29.255Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.255Z] [INFO] [ElevenLabsTTS] ElevenLabsTTS initialized {"baseUrl":"https://api.elevenlabs.io/v1","configuredVoices":["ar","ur","en","hi"]}
+[2026-09-21T05:25:29.255Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.255Z] [INFO] [ProviderFactory] TTS provider created {"type":"elevenlabs","name":"ElevenLabs-TTS"}
+[2026-09-21T05:25:29.256Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.255Z] [INFO] [TokenBucket] TokenBucket initialized {"capacity":8,"refillRate":8,"initialTokens":8}
+[2026-09-21T05:25:29.256Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.256Z] [INFO] [CircuitBreaker] CircuitBreaker initialized {"errorThreshold":0.1,"errorWindowMs":60000,"openTimeoutMs":10000}
+[2026-09-21T05:25:29.257Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.256Z] [INFO] [ConversationContext] ConversationContext initialized {"windowSize":5,"stalenessMs":30000}
+[2026-09-21T05:25:29.257Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.256Z] [INFO] [ElevenLabsRealtimeSTT] Connecting to ElevenLabs Realtime STT {"model":"scribe_v2_realtime","language":"hi","vadSilenceThresholdSecs":1,"vadThreshold":0.5,"noVerbatim":true}
+[2026-09-21T05:25:29.259Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.259Z] [INFO] [ElevenLabsRealtimeSTT] Connected to ElevenLabs Realtime STT
+[2026-09-21T05:25:29.260Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.259Z] [INFO] [TranslationPipeline] TranslationPipeline started with Realtime STT
+[2026-09-21T05:25:29.260Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.259Z] [INFO] [TranslatorAgent] Translation pipeline initialized {"sourceLanguage":"en","targetLanguage":"hi"}
+[2026-09-21T05:25:29.260Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.259Z] [INFO] [TranslatorAgent] Translator agent successfully started and translating {"displayName":"translator-hi","meetingUrl":"https://meet.zaryans.net/newtests","debugMode":false,"sourceLanguage":"en","targetLanguage":"hi"}
+[2026-09-21T05:25:29.262Z] [INFO] [AgentManager] Agent ready {"agentId":"newtests:hi"}
+[2026-09-21T05:25:29.262Z] [INFO] [AgentManager] Broadcasting rate limit update {"activeCount":2,"perAgentCapacity":"6.00","perAgentRefillRate":"6.00"}
+[2026-09-21T05:25:29.263Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.261Z] [INFO] [Main] Translator agent is running {"displayName":"translator-hi","healthPort":8091}
+[2026-09-21T05:25:29.264Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.264Z] [INFO] [Main] Rate limit update from orchestrator {"capacity":6,"refillRate":6}
+[2026-09-21T05:25:29.264Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.264Z] [INFO] [TokenBucket] TokenBucket config updated {"capacity":6,"refillRate":6,"currentTokens":6}
+[2026-09-21T05:25:29.265Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.264Z] [INFO] [TranslatorAgent] Rate limit updated {"capacity":6,"refillRate":6}
+[2026-09-21T05:25:29.293Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.292Z] [INFO] [ElevenLabsRealtimeSTT] Connected to ElevenLabs Realtime STT
+[2026-09-21T05:25:29.293Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.292Z] [INFO] [TranslationPipeline] TranslationPipeline started with Realtime STT
+[2026-09-21T05:25:29.293Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.293Z] [INFO] [TranslatorAgent] Translation pipeline initialized {"sourceLanguage":"hi","targetLanguage":"en"}
+[2026-09-21T05:25:29.293Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.293Z] [INFO] [TranslatorAgent] Translator agent successfully started and translating {"displayName":"translator-en","meetingUrl":"https://meet.zaryans.net/newtests","debugMode":false,"sourceLanguage":"hi","targetLanguage":"en"}
+[2026-09-21T05:25:29.293Z] [INFO] [AgentManager] Agent ready {"agentId":"newtests:en"}
+[2026-09-21T05:25:29.293Z] [INFO] [AgentManager] Broadcasting rate limit update {"activeCount":2,"perAgentCapacity":"6.00","perAgentRefillRate":"6.00"}
+[2026-09-21T05:25:29.294Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.293Z] [INFO] [Main] Translator agent is running {"displayName":"translator-en","healthPort":8090}
+[2026-09-21T05:25:29.294Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.294Z] [INFO] [Main] Rate limit update from orchestrator {"capacity":6,"refillRate":6}
+[2026-09-21T05:25:29.294Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.294Z] [INFO] [TokenBucket] TokenBucket config updated {"capacity":6,"refillRate":6,"currentTokens":6}
+[2026-09-21T05:25:29.295Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.294Z] [INFO] [TranslatorAgent] Rate limit updated {"capacity":6,"refillRate":6}
+[2026-09-21T05:25:29.295Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.294Z] [INFO] [Main] Rate limit update from orchestrator {"capacity":6,"refillRate":6}
+[2026-09-21T05:25:29.295Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.294Z] [INFO] [TokenBucket] TokenBucket config updated {"capacity":6,"refillRate":6,"currentTokens":6}
+[2026-09-21T05:25:29.295Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.294Z] [INFO] [TranslatorAgent] Rate limit updated {"capacity":6,"refillRate":6}
+[2026-09-21T05:25:29.382Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.382Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Connecting stream to capture worklet via createMediaStreamSource...
+[2026-09-21T05:25:29.384Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.384Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Connected to capture worklet
+[2026-09-21T05:25:29.385Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.384Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] ✓ Successfully connected audio from: a24545be
+[2026-09-21T05:25:29.385Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.385Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Total connected sources: 1
+[2026-09-21T05:25:29.385Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.385Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Started audio level monitoring for: a24545be
+[2026-09-21T05:25:29.418Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.417Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] *** TRACK_ADDED event fired ***
+[2026-09-21T05:25:29.419Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.418Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track info: JSHandle@object
+[2026-09-21T05:25:29.419Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.418Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track added: audio from 315ba2b5 (REMOTE)
+[2026-09-21T05:25:29.419Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.418Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Processing remote audio track from: 315ba2b5
+[2026-09-21T05:25:29.420Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.420Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] handleAudioTrackAdded called for: 315ba2b5
+[2026-09-21T05:25:29.421Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.420Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Excluding audio from translator participant: 315ba2b5
+[2026-09-21T05:25:29.421Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.421Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:25:29.432Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.432Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Connecting stream to capture worklet via createMediaStreamSource...
+[2026-09-21T05:25:29.433Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.432Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Connected to capture worklet
+[2026-09-21T05:25:29.433Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.433Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] ✓ Successfully connected audio from: f7e0a02b
+[2026-09-21T05:25:29.433Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.433Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Total connected sources: 1
+[2026-09-21T05:25:29.434Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.434Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Started audio level monitoring for: f7e0a02b
+[2026-09-21T05:25:29.460Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.459Z] [INFO] [ElevenLabsRealtimeSTT] STT session started {"sessionId":"abdca89ebc0e4ec5919545078bd33d40","config":{"sample_rate":16000,"audio_format":"pcm_16000","language_code":"en","secondary_languages":[],"timestamps_granularity":"word","vad_commit_strategy":true,"vad_silence_threshold_secs":1,"vad_threshold":0.5,"min_speech_duration_ms":100,"min_silence_duration_ms":100,"max_tokens_to_recompute":5,"model_id":"scribe_v2_realtime","disable_logging":false,"include_timestamps":false,"include_language_detection":false,"filter_background_audio":false,"keyterms":[],"no_verbatim":true,"entity_detection":null}}
+[2026-09-21T05:25:29.461Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.461Z] [INFO] [ElevenLabsRealtimeSTT] STT session started {"sessionId":"e917284210014c0081e32a764ae0ab9e","config":{"sample_rate":16000,"audio_format":"pcm_16000","language_code":"hi","secondary_languages":[],"timestamps_granularity":"word","vad_commit_strategy":true,"vad_silence_threshold_secs":1,"vad_threshold":0.5,"min_speech_duration_ms":100,"min_silence_duration_ms":100,"max_tokens_to_recompute":5,"model_id":"scribe_v2_realtime","disable_logging":false,"include_timestamps":false,"include_language_detection":false,"filter_background_audio":false,"keyterms":[],"no_verbatim":true,"entity_detection":null}}
+[2026-09-21T05:25:29.476Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.475Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] *** TRACK_ADDED event fired ***
+[2026-09-21T05:25:29.476Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.476Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track info: JSHandle@object
+[2026-09-21T05:25:29.477Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.476Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track added: audio from 37620574 (REMOTE)
+[2026-09-21T05:25:29.477Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.477Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Processing remote audio track from: 37620574
+[2026-09-21T05:25:29.477Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.477Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] handleAudioTrackAdded called for: 37620574
+[2026-09-21T05:25:29.477Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.477Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Excluding audio from translator participant: 37620574
+[2026-09-21T05:25:29.478Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.478Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:25:29.755Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:29.754Z] [DEBUG] [HeartbeatMonitor] Heartbeat missed {"missedCount":1,"maxMissed":3}
+[2026-09-21T05:25:29.808Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:29.808Z] [DEBUG] [HeartbeatMonitor] Heartbeat missed {"missedCount":1,"maxMissed":3}
+[2026-09-21T05:25:30.354Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:30.353Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:30.406Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:30.406Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:30.953Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:30.952Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:31.009Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:31.007Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:31.553Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:31.552Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:31.607Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:31.606Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:32.154Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:32.153Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:32.206Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:32.206Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:32.753Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:32.753Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:32.807Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:32.807Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:33.353Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:33.353Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:33.402Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:33.402Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:25:33.404Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:33.404Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:25:33.408Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:33.408Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:33.459Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:33.459Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.031
+[2026-09-21T05:25:33.498Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:33.498Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] AUDIO DETECTED from a24545be RMS: 0.0131
+[2026-09-21T05:25:33.856Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:33.856Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.079
+[2026-09-21T05:25:33.923Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:33.922Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.445
+[2026-09-21T05:25:33.954Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:33.954Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:34.007Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:34.007Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:34.056Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:34.056Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.628
+[2026-09-21T05:25:34.122Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:34.121Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.020
+[2026-09-21T05:25:34.258Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:34.258Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.445
+[2026-09-21T05:25:34.322Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:34.322Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.315
+[2026-09-21T05:25:34.456Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:34.456Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.315
+[2026-09-21T05:25:34.522Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:34.522Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.353
+[2026-09-21T05:25:34.554Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:34.553Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:34.610Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:34.610Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:34.656Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:34.656Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.141
+[2026-09-21T05:25:34.721Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:34.721Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.125
+[2026-09-21T05:25:35.155Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:35.154Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:35.210Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:35.210Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:35.560Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:35.560Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:25:35.562Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:35.562Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:25:35.755Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:35.754Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:35.809Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:35.809Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:36.032Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:36.032Z] [INFO] [ElevenLabsRealtimeSTT] Committed transcript received {"text":"Hello. Can you hear me?"}
+[2026-09-21T05:25:36.033Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:36.033Z] [DEBUG] [TokenBucket] Tokens refilled {"added":"0.00","current":"6.00"}
+[2026-09-21T05:25:36.034Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:36.034Z] [DEBUG] [DeepLTranslation] Sending DeepL translation request {"targetLanguage":"hi","sourceLanguage":"en","textLength":23,"targetCode":"HI","sourceCode":"EN"}
+[2026-09-21T05:25:36.358Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:36.357Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:36.410Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:36.410Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:36.956Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:36.956Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:37.010Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:37.010Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:37.349Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:37.349Z] [INFO] [DeepLTranslation] DeepL translation completed {"latencyMs":1309,"responseLength":34,"targetLanguage":"hi","detectedSourceLanguage":"en"}
+[2026-09-21T05:25:37.350Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:37.349Z] [DEBUG] [FallbackTranslation] Primary translation succeeded {"provider":"DeepL-Translation","targetLanguage":"hi"}
+[2026-09-21T05:25:37.350Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:37.350Z] [DEBUG] [ElevenLabsTTS] Sending TTS request {"url":"https://api.elevenlabs.io/v1/text-to-speech/EXAVITQu4vr4xnSDxMaL?output_format=mp3_44100_128","language":"hi","voiceId":"EXAVITQu4vr4xnSDxMaL","model":"eleven_flash_v2_5","textLength":34,"verified":true}
+[2026-09-21T05:25:37.557Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:37.557Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:37.613Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:37.612Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:37.616Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:37.616Z] [INFO] [ElevenLabsTTS] TTS request completed {"latencyMs":259,"audioSize":35988,"contentType":"audio/mpeg","voiceId":"EXAVITQu4vr4xnSDxMaL","model":"eleven_flash_v2_5"}
+[2026-09-21T05:25:37.617Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:37.617Z] [INFO] [TranslatorAgent] Playing translated audio {"chunkId":"sent_1789968336033_577","audioSize":35988}
+[2026-09-21T05:25:37.617Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:37.617Z] [DEBUG] [AudioManager] Sending audio URL to browser for playback {"audioUrl":"http://localhost:3011/tts/sent_1789968336033_577"}
+[2026-09-21T05:25:37.643Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:37.642Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] MP3 fetched and decoded from URL: JSHandle@object
+[2026-09-21T05:25:37.643Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:37.642Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Queued audio for playback. Queue length: 1
+[2026-09-21T05:25:37.643Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:37.642Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Playing translated audio chunk. Duration: 2.18s
+[2026-09-21T05:25:37.643Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:37.643Z] [INFO] [AudioManager] MP3 audio fetched and queued for playback {"duration":"2.18s"}
+[2026-09-21T05:25:37.643Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:37.643Z] [INFO] [TranslatorAgent] Translated audio playback started {"chunkId":"sent_1789968336033_577"}
+[2026-09-21T05:25:37.796Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:37.796Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.408
+[2026-09-21T05:25:37.972Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:37.971Z] [DEBUG] [AudioBridge] Audio frames received {"total":1000}
+[2026-09-21T05:25:37.995Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:37.995Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.208
+[2026-09-21T05:25:38.031Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:38.030Z] [DEBUG] [AudioBridge] Audio frames received {"total":1000}
+[2026-09-21T05:25:38.159Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:38.159Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:38.210Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:38.209Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:38.395Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:38.395Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.031
+[2026-09-21T05:25:38.596Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:38.595Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.086
+[2026-09-21T05:25:38.757Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:38.757Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:38.796Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:38.796Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.047
+[2026-09-21T05:25:38.810Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:38.810Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:38.995Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:38.995Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.447
+[2026-09-21T05:25:39.122Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:39.122Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.628
+[2026-09-21T05:25:39.195Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:39.195Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.516
+[2026-09-21T05:25:39.321Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:39.321Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.070
+[2026-09-21T05:25:39.357Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:39.356Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:39.358Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:39.358Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Still silent from f7e0a02b for 10 seconds
+[2026-09-21T05:25:39.395Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:39.395Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.316
+[2026-09-21T05:25:39.411Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:39.411Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:39.521Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:39.521Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.199
+[2026-09-21T05:25:39.595Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:39.595Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.116
+[2026-09-21T05:25:39.817Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:39.816Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Playback chunk finished. Remaining in queue: 0
+[2026-09-21T05:25:39.817Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:39.817Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Playback queue empty, stopping
+[2026-09-21T05:25:39.957Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:39.957Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:39.979Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:39.979Z] [DEBUG] [ElevenLabsRealtimeSTT] Audio chunks sent to ElevenLabs STT {"totalChunks":100,"chunkSizeBytes":4268}
+[2026-09-21T05:25:40.011Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:40.011Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:40.037Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:40.037Z] [DEBUG] [ElevenLabsRealtimeSTT] Audio chunks sent to ElevenLabs STT {"totalChunks":100,"chunkSizeBytes":4268}
+[2026-09-21T05:25:40.557Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:40.556Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:40.611Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:40.611Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:41.113Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:41.113Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:25:41.114Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:41.114Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:25:41.157Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:41.157Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:41.212Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:41.212Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:41.721Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:41.721Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.100
+[2026-09-21T05:25:41.756Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:41.756Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:41.814Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:41.813Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:41.856Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:41.856Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.050
+[2026-09-21T05:25:41.922Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:41.922Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.396
+[2026-09-21T05:25:42.056Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:42.056Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.158
+[2026-09-21T05:25:42.122Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:42.122Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.499
+[2026-09-21T05:25:42.256Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:42.256Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.250
+[2026-09-21T05:25:42.322Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:42.322Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.089
+[2026-09-21T05:25:42.357Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:42.356Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:42.413Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:42.413Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:42.456Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:42.456Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.223
+[2026-09-21T05:25:42.522Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:42.522Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.223
+[2026-09-21T05:25:42.655Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:42.655Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.016
+[2026-09-21T05:25:42.722Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:42.721Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.079
+[2026-09-21T05:25:42.956Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:42.956Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:43.013Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:43.012Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:43.255Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:43.255Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.014
+[2026-09-21T05:25:43.322Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:43.322Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.499
+[2026-09-21T05:25:43.456Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:43.456Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.177
+[2026-09-21T05:25:43.521Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:43.521Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.031
+[2026-09-21T05:25:43.556Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:43.556Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:43.613Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:43.613Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:43.656Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:43.655Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.089
+[2026-09-21T05:25:43.721Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:43.721Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.223
+[2026-09-21T05:25:43.856Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:43.856Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.223
+[2026-09-21T05:25:43.921Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:43.921Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.044
+[2026-09-21T05:25:44.055Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:44.055Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.141
+[2026-09-21T05:25:44.147Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:44.146Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.070
+[2026-09-21T05:25:44.157Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:44.157Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:44.213Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:44.213Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:44.757Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:44.757Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:44.813Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:44.812Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:45.357Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:45.356Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:45.413Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:45.413Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:45.461Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:45.461Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:25:45.462Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:45.461Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:25:45.637Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:45.637Z] [INFO] [ElevenLabsRealtimeSTT] Committed transcript received {"text":"Is my voice clear? How is the weather there?"}
+[2026-09-21T05:25:45.637Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:45.637Z] [DEBUG] [TokenBucket] Tokens refilled {"added":"3.00","current":"6.00"}
+[2026-09-21T05:25:45.637Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:45.637Z] [DEBUG] [DeepLTranslation] Sending DeepL translation request {"targetLanguage":"hi","sourceLanguage":"en","textLength":44,"targetCode":"HI","sourceCode":"EN"}
+[2026-09-21T05:25:45.958Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:45.958Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:45.981Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:45.980Z] [DEBUG] [AudioBridge] Audio frames received {"total":2000}
+[2026-09-21T05:25:46.012Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:46.012Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:46.040Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:46.039Z] [DEBUG] [AudioBridge] Audio frames received {"total":2000}
+[2026-09-21T05:25:46.558Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:46.558Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:46.612Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:46.612Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:46.879Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:46.878Z] [INFO] [DeepLTranslation] DeepL translation completed {"latencyMs":1240,"responseLength":43,"targetLanguage":"hi","detectedSourceLanguage":"en"}
+[2026-09-21T05:25:46.879Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:46.878Z] [DEBUG] [FallbackTranslation] Primary translation succeeded {"provider":"DeepL-Translation","targetLanguage":"hi"}
+[2026-09-21T05:25:46.879Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:46.878Z] [DEBUG] [ElevenLabsTTS] Sending TTS request {"url":"https://api.elevenlabs.io/v1/text-to-speech/EXAVITQu4vr4xnSDxMaL?output_format=mp3_44100_128","language":"hi","voiceId":"EXAVITQu4vr4xnSDxMaL","model":"eleven_flash_v2_5","textLength":43,"verified":true}
+[2026-09-21T05:25:47.149Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:47.149Z] [INFO] [ElevenLabsTTS] TTS request completed {"latencyMs":252,"audioSize":40586,"contentType":"audio/mpeg","voiceId":"EXAVITQu4vr4xnSDxMaL","model":"eleven_flash_v2_5"}
+[2026-09-21T05:25:47.149Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:47.149Z] [INFO] [TranslatorAgent] Playing translated audio {"chunkId":"sent_1789968345637_767","audioSize":40586}
+[2026-09-21T05:25:47.149Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:47.149Z] [DEBUG] [AudioManager] Sending audio URL to browser for playback {"audioUrl":"http://localhost:3011/tts/sent_1789968345637_767"}
+[2026-09-21T05:25:47.158Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:47.157Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:47.164Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:47.163Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] MP3 fetched and decoded from URL: JSHandle@object
+[2026-09-21T05:25:47.165Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:47.165Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Queued audio for playback. Queue length: 1
+[2026-09-21T05:25:47.166Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:47.166Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Playing translated audio chunk. Duration: 2.46s
+[2026-09-21T05:25:47.166Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:47.166Z] [INFO] [AudioManager] MP3 audio fetched and queued for playback {"duration":"2.46s"}
+[2026-09-21T05:25:47.166Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:47.166Z] [INFO] [TranslatorAgent] Translated audio playback started {"chunkId":"sent_1789968345637_767"}
+[2026-09-21T05:25:47.212Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:47.212Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:47.321Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:47.321Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.791
+[2026-09-21T05:25:47.395Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:47.395Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.408
+[2026-09-21T05:25:47.521Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:47.521Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.223
+[2026-09-21T05:25:47.595Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:47.595Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.469
+[2026-09-21T05:25:47.723Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:47.722Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.560
+[2026-09-21T05:25:47.758Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:47.758Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:47.795Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:47.795Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.367
+[2026-09-21T05:25:47.812Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:47.812Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:47.921Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:47.921Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.353
+[2026-09-21T05:25:47.995Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:47.995Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.234
+[2026-09-21T05:25:48.121Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:48.121Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.022
+[2026-09-21T05:25:48.195Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:48.195Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.227
+[2026-09-21T05:25:48.357Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:48.357Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:48.396Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:48.396Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.027
+[2026-09-21T05:25:48.412Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:48.412Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:48.522Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:48.522Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.628
+[2026-09-21T05:25:48.595Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:48.595Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.427
+[2026-09-21T05:25:48.722Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:48.721Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.499
+[2026-09-21T05:25:48.795Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:48.795Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.313
+[2026-09-21T05:25:48.921Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:48.921Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.628
+[2026-09-21T05:25:48.957Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:48.957Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:48.995Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:48.995Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.430
+[2026-09-21T05:25:49.012Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:49.012Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:49.121Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:49.121Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.315
+[2026-09-21T05:25:49.196Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:49.195Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.230
+[2026-09-21T05:25:49.322Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:49.321Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.250
+[2026-09-21T05:25:49.380Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:49.380Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Still silent from f7e0a02b for 20 seconds
+[2026-09-21T05:25:49.395Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:49.395Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.125
+[2026-09-21T05:25:49.611Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:49.610Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:49.614Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:49.614Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:49.637Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:49.637Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Playback chunk finished. Remaining in queue: 0
+[2026-09-21T05:25:49.638Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:49.637Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Playback queue empty, stopping
+[2026-09-21T05:25:49.974Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:49.974Z] [DEBUG] [ElevenLabsRealtimeSTT] Audio chunks sent to ElevenLabs STT {"totalChunks":200,"chunkSizeBytes":4268}
+[2026-09-21T05:25:50.033Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:50.033Z] [DEBUG] [ElevenLabsRealtimeSTT] Audio chunks sent to ElevenLabs STT {"totalChunks":200,"chunkSizeBytes":4268}
+[2026-09-21T05:25:50.213Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:50.212Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:50.217Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:50.217Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:50.504Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:50.504Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:25:50.504Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:50.504Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:25:50.810Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:50.809Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:50.812Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:50.812Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:51.255Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:51.255Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.158
+[2026-09-21T05:25:51.322Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:51.321Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.396
+[2026-09-21T05:25:51.408Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:51.408Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:51.413Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:51.413Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:51.456Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:51.456Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.199
+[2026-09-21T05:25:51.522Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:51.522Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.315
+[2026-09-21T05:25:51.656Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:51.656Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.089
+[2026-09-21T05:25:51.721Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:51.721Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.223
+[2026-09-21T05:25:51.856Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:51.856Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.281
+[2026-09-21T05:25:51.921Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:51.921Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.089
+[2026-09-21T05:25:51.924Z] [WARN] [AgentManager] [newtests:en:stderr] [2026-09-21T05:25:51.924Z] [WARN] [ChromeLauncher] [Browser] 2026-09-21T05:25:51.923Z [WARN] [rtc:JitsiLocalTrack] LocalTrack[1,audio] 'bytes sent' <= 0:                         0
+[2026-09-21T05:25:52.009Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:52.009Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:52.013Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:52.013Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:52.256Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:52.256Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.028
+[2026-09-21T05:25:52.616Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:52.613Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:52.620Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:52.620Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:53.211Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:53.210Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:53.215Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:53.214Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:53.516Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:53.515Z] [INFO] [ElevenLabsRealtimeSTT] Committed transcript received {"text":"How is your health?"}
+[2026-09-21T05:25:53.516Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:53.516Z] [DEBUG] [TokenBucket] Tokens refilled {"added":"3.00","current":"6.00"}
+[2026-09-21T05:25:53.516Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:53.516Z] [DEBUG] [DeepLTranslation] Sending DeepL translation request {"targetLanguage":"hi","sourceLanguage":"en","textLength":19,"targetCode":"HI","sourceCode":"EN"}
+[2026-09-21T05:25:53.810Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:53.810Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:53.814Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:53.814Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:53.979Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:53.978Z] [INFO] [DeepLTranslation] DeepL translation completed {"latencyMs":461,"responseLength":18,"targetLanguage":"hi","detectedSourceLanguage":"en"}
+[2026-09-21T05:25:53.979Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:53.979Z] [DEBUG] [FallbackTranslation] Primary translation succeeded {"provider":"DeepL-Translation","targetLanguage":"hi"}
+[2026-09-21T05:25:53.979Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:53.979Z] [DEBUG] [ElevenLabsTTS] Sending TTS request {"url":"https://api.elevenlabs.io/v1/text-to-speech/EXAVITQu4vr4xnSDxMaL?output_format=mp3_44100_128","language":"hi","voiceId":"EXAVITQu4vr4xnSDxMaL","model":"eleven_flash_v2_5","textLength":18,"verified":true}
+[2026-09-21T05:25:53.980Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:53.980Z] [DEBUG] [AudioBridge] Audio frames received {"total":3000}
+[2026-09-21T05:25:54.037Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:54.037Z] [DEBUG] [AudioBridge] Audio frames received {"total":3000}
+[2026-09-21T05:25:54.143Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:54.142Z] [INFO] [ElevenLabsTTS] TTS request completed {"latencyMs":160,"audioSize":20942,"contentType":"audio/mpeg","voiceId":"EXAVITQu4vr4xnSDxMaL","model":"eleven_flash_v2_5"}
+[2026-09-21T05:25:54.143Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:54.142Z] [INFO] [TranslatorAgent] Playing translated audio {"chunkId":"sent_1789968353516_63","audioSize":20942}
+[2026-09-21T05:25:54.143Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:54.143Z] [DEBUG] [AudioManager] Sending audio URL to browser for playback {"audioUrl":"http://localhost:3011/tts/sent_1789968353516_63"}
+[2026-09-21T05:25:54.157Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:54.157Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] MP3 fetched and decoded from URL: JSHandle@object
+[2026-09-21T05:25:54.158Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:54.157Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Queued audio for playback. Queue length: 1
+[2026-09-21T05:25:54.158Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:54.157Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Playing translated audio chunk. Duration: 1.25s
+[2026-09-21T05:25:54.158Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:54.158Z] [INFO] [AudioManager] MP3 audio fetched and queued for playback {"duration":"1.25s"}
+[2026-09-21T05:25:54.158Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:54.158Z] [INFO] [TranslatorAgent] Translated audio playback started {"chunkId":"sent_1789968353516_63"}
+[2026-09-21T05:25:54.226Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:54.226Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:25:54.228Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:54.227Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:25:54.321Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:54.321Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.079
+[2026-09-21T05:25:54.395Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:54.395Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.039
+[2026-09-21T05:25:54.411Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:54.411Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:54.414Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:54.413Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:54.521Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:54.521Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.199
+[2026-09-21T05:25:54.595Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:54.595Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.439
+[2026-09-21T05:25:54.795Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:54.795Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.239
+[2026-09-21T05:25:54.921Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:54.921Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.079
+[2026-09-21T05:25:54.995Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:54.995Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.227
+[2026-09-21T05:25:55.012Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:55.012Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:55.015Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:55.014Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:55.122Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:55.122Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.445
+[2026-09-21T05:25:55.195Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:55.195Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.203
+[2026-09-21T05:25:55.407Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:55.407Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Playback chunk finished. Remaining in queue: 0
+[2026-09-21T05:25:55.408Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:55.408Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Playback queue empty, stopping
+[2026-09-21T05:25:55.612Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:55.612Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:55.616Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:55.616Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:56.026Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:56.026Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:25:56.026Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:56.026Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:25:56.211Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:56.211Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:56.216Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:56.216Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:56.722Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:56.721Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.125
+[2026-09-21T05:25:56.813Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:56.812Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:56.816Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:56.816Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:56.856Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:56.856Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.070
+[2026-09-21T05:25:56.921Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:56.921Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.070
+[2026-09-21T05:25:57.056Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:57.056Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.396
+[2026-09-21T05:25:57.121Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:57.121Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.353
+[2026-09-21T05:25:57.255Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:57.255Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.315
+[2026-09-21T05:25:57.322Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:57.321Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.281
+[2026-09-21T05:25:57.412Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:57.412Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:57.417Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:57.417Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:57.455Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:57.455Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.070
+[2026-09-21T05:25:57.522Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:57.522Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.315
+[2026-09-21T05:25:57.655Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:57.655Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.100
+[2026-09-21T05:25:57.721Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:57.721Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.112
+[2026-09-21T05:25:57.857Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:57.856Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.199
+[2026-09-21T05:25:57.921Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:57.921Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.028
+[2026-09-21T05:25:58.012Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:58.012Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:58.017Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:58.017Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:58.613Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:58.613Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:58.617Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:58.617Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:58.721Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:58.720Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:25:58.721Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:58.720Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:25:59.213Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:59.213Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:59.218Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:59.218Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:59.369Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:59.368Z] [INFO] [ElevenLabsRealtimeSTT] Committed transcript received {"text":"Let's end the meeting here."}
+[2026-09-21T05:25:59.369Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:59.369Z] [DEBUG] [TokenBucket] Tokens refilled {"added":"3.00","current":"6.00"}
+[2026-09-21T05:25:59.369Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:59.369Z] [DEBUG] [DeepLTranslation] Sending DeepL translation request {"targetLanguage":"hi","sourceLanguage":"en","textLength":27,"targetCode":"HI","sourceCode":"EN"}
+[2026-09-21T05:25:59.402Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:59.402Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Still silent from f7e0a02b for 30 seconds
+[2026-09-21T05:25:59.814Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:59.813Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:59.819Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:59.819Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:25:59.831Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:59.831Z] [INFO] [DeepLTranslation] DeepL translation completed {"latencyMs":461,"responseLength":30,"targetLanguage":"hi","detectedSourceLanguage":"en"}
+[2026-09-21T05:25:59.832Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:59.831Z] [DEBUG] [FallbackTranslation] Primary translation succeeded {"provider":"DeepL-Translation","targetLanguage":"hi"}
+[2026-09-21T05:25:59.832Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:59.831Z] [DEBUG] [ElevenLabsTTS] Sending TTS request {"url":"https://api.elevenlabs.io/v1/text-to-speech/EXAVITQu4vr4xnSDxMaL?output_format=mp3_44100_128","language":"hi","voiceId":"EXAVITQu4vr4xnSDxMaL","model":"eleven_flash_v2_5","textLength":30,"verified":true}
+[2026-09-21T05:25:59.970Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:25:59.970Z] [DEBUG] [ElevenLabsRealtimeSTT] Audio chunks sent to ElevenLabs STT {"totalChunks":300,"chunkSizeBytes":4268}
+[2026-09-21T05:25:59.998Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:59.998Z] [INFO] [ElevenLabsTTS] TTS request completed {"latencyMs":165,"audioSize":30137,"contentType":"audio/mpeg","voiceId":"EXAVITQu4vr4xnSDxMaL","model":"eleven_flash_v2_5"}
+[2026-09-21T05:25:59.999Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:59.998Z] [INFO] [TranslatorAgent] Playing translated audio {"chunkId":"sent_1789968359369_504","audioSize":30137}
+[2026-09-21T05:25:59.999Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:25:59.998Z] [DEBUG] [AudioManager] Sending audio URL to browser for playback {"audioUrl":"http://localhost:3011/tts/sent_1789968359369_504"}
+[2026-09-21T05:26:00.014Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:00.014Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] MP3 fetched and decoded from URL: JSHandle@object
+[2026-09-21T05:26:00.014Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:00.014Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Queued audio for playback. Queue length: 1
+[2026-09-21T05:26:00.014Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:00.014Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Playing translated audio chunk. Duration: 1.81s
+[2026-09-21T05:26:00.014Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:00.014Z] [INFO] [AudioManager] MP3 audio fetched and queued for playback {"duration":"1.81s"}
+[2026-09-21T05:26:00.014Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:00.014Z] [INFO] [TranslatorAgent] Translated audio playback started {"chunkId":"sent_1789968359369_504"}
+[2026-09-21T05:26:00.030Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:00.029Z] [DEBUG] [ElevenLabsRealtimeSTT] Audio chunks sent to ElevenLabs STT {"totalChunks":300,"chunkSizeBytes":4268}
+[2026-09-21T05:26:00.123Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:00.122Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.281
+[2026-09-21T05:26:00.195Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:00.195Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.408
+[2026-09-21T05:26:00.322Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:00.321Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.250
+[2026-09-21T05:26:00.395Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:00.395Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.789
+[2026-09-21T05:26:00.413Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:00.413Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:00.418Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:00.418Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:00.522Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:00.521Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.560
+[2026-09-21T05:26:00.596Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:00.595Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.589
+[2026-09-21T05:26:00.721Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:00.721Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.791
+[2026-09-21T05:26:00.795Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:00.795Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.586
+[2026-09-21T05:26:00.922Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:00.922Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.141
+[2026-09-21T05:26:00.995Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:00.995Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.508
+[2026-09-21T05:26:01.015Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:01.015Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:01.019Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:01.018Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:01.121Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:01.121Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.250
+[2026-09-21T05:26:01.195Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:01.195Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.308
+[2026-09-21T05:26:01.321Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:01.321Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.445
+[2026-09-21T05:26:01.395Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:01.395Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.108
+[2026-09-21T05:26:01.522Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:01.521Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.315
+[2026-09-21T05:26:01.596Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:01.595Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.109
+[2026-09-21T05:26:01.614Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:01.614Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:01.619Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:01.619Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:01.828Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:01.827Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Playback chunk finished. Remaining in queue: 0
+[2026-09-21T05:26:01.828Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:01.827Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Playback queue empty, stopping
+[2026-09-21T05:26:01.978Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:01.978Z] [DEBUG] [AudioBridge] Audio frames received {"total":4000}
+[2026-09-21T05:26:02.036Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:02.036Z] [DEBUG] [AudioBridge] Audio frames received {"total":4000}
+[2026-09-21T05:26:02.213Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:02.213Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:02.219Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:02.219Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:02.814Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:02.813Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:02.819Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:02.819Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:02.849Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:02.848Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:26:02.850Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:02.849Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:26:03.414Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:03.414Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:03.419Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:03.419Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:03.856Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:03.856Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.020
+[2026-09-21T05:26:03.921Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:03.921Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.125
+[2026-09-21T05:26:04.013Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:04.013Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:04.019Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:04.019Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:04.057Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:04.057Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.499
+[2026-09-21T05:26:04.122Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:04.121Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.445
+[2026-09-21T05:26:04.256Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:04.255Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.315
+[2026-09-21T05:26:04.322Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:04.321Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.353
+[2026-09-21T05:26:04.456Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:04.456Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.056
+[2026-09-21T05:26:04.521Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:04.521Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.396
+[2026-09-21T05:26:04.614Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:04.614Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:04.618Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:04.618Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:04.656Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:04.656Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.281
+[2026-09-21T05:26:04.722Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:04.721Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.315
+[2026-09-21T05:26:04.856Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:04.856Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.315
+[2026-09-21T05:26:04.921Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:04.921Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.223
+[2026-09-21T05:26:05.056Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:05.056Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.250
+[2026-09-21T05:26:05.121Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:05.121Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.089
+[2026-09-21T05:26:05.213Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:05.212Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:05.218Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:05.218Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:05.256Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:05.256Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.125
+[2026-09-21T05:26:05.322Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:05.322Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: a24545be level: 0.056
+[2026-09-21T05:26:05.692Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:05.692Z] [INFO] [ElevenLabsRealtimeSTT] Committed transcript received {"text":""}
+[2026-09-21T05:26:05.814Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:05.813Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:05.820Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:05.820Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:06.333Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:06.332Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:26:06.333Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:06.332Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:26:06.414Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:06.414Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:06.421Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:06.421Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:06.709Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:06.709Z] [INFO] [ElevenLabsRealtimeSTT] Committed transcript received {"text":"Is there any pain in your body?"}
+[2026-09-21T05:26:06.710Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:06.709Z] [DEBUG] [TokenBucket] Tokens refilled {"added":"3.00","current":"6.00"}
+[2026-09-21T05:26:06.710Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:06.710Z] [DEBUG] [DeepLTranslation] Sending DeepL translation request {"targetLanguage":"hi","sourceLanguage":"en","textLength":31,"targetCode":"HI","sourceCode":"EN"}
+[2026-09-21T05:26:07.016Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:07.016Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:07.021Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:07.021Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:07.187Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:07.185Z] [INFO] [DeepLTranslation] DeepL translation completed {"latencyMs":474,"responseLength":31,"targetLanguage":"hi","detectedSourceLanguage":"en"}
+[2026-09-21T05:26:07.187Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:07.185Z] [DEBUG] [FallbackTranslation] Primary translation succeeded {"provider":"DeepL-Translation","targetLanguage":"hi"}
+[2026-09-21T05:26:07.187Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:07.185Z] [DEBUG] [ElevenLabsTTS] Sending TTS request {"url":"https://api.elevenlabs.io/v1/text-to-speech/EXAVITQu4vr4xnSDxMaL?output_format=mp3_44100_128","language":"hi","voiceId":"EXAVITQu4vr4xnSDxMaL","model":"eleven_flash_v2_5","textLength":31,"verified":true}
+[2026-09-21T05:26:07.426Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:07.426Z] [INFO] [ElevenLabsTTS] TTS request completed {"latencyMs":238,"audioSize":28465,"contentType":"audio/mpeg","voiceId":"EXAVITQu4vr4xnSDxMaL","model":"eleven_flash_v2_5"}
+[2026-09-21T05:26:07.427Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:07.426Z] [INFO] [TranslatorAgent] Playing translated audio {"chunkId":"sent_1789968366709_209","audioSize":28465}
+[2026-09-21T05:26:07.427Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:07.426Z] [DEBUG] [AudioManager] Sending audio URL to browser for playback {"audioUrl":"http://localhost:3011/tts/sent_1789968366709_209"}
+[2026-09-21T05:26:07.440Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:07.439Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] MP3 fetched and decoded from URL: JSHandle@object
+[2026-09-21T05:26:07.440Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:07.440Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Queued audio for playback. Queue length: 1
+[2026-09-21T05:26:07.440Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:07.440Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Playing translated audio chunk. Duration: 1.72s
+[2026-09-21T05:26:07.440Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:07.440Z] [INFO] [AudioManager] MP3 audio fetched and queued for playback {"duration":"1.72s"}
+[2026-09-21T05:26:07.440Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:07.440Z] [INFO] [TranslatorAgent] Translated audio playback started {"chunkId":"sent_1789968366709_209"}
+[2026-09-21T05:26:07.521Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:07.521Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.050
+[2026-09-21T05:26:07.596Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:07.595Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.408
+[2026-09-21T05:26:07.617Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:07.616Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:07.621Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:07.621Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:07.721Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:07.721Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.499
+[2026-09-21T05:26:07.796Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:07.795Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.208
+[2026-09-21T05:26:07.922Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:07.922Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.353
+[2026-09-21T05:26:07.995Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:07.995Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.336
+[2026-09-21T05:26:08.121Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:08.121Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.499
+[2026-09-21T05:26:08.195Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:08.195Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.305
+[2026-09-21T05:26:08.217Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:08.217Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:08.221Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:08.221Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:08.321Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:08.321Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.315
+[2026-09-21T05:26:08.395Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:08.395Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.105
+[2026-09-21T05:26:08.521Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:08.521Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.560
+[2026-09-21T05:26:08.596Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:08.596Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.102
+[2026-09-21T05:26:08.722Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:08.721Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.315
+[2026-09-21T05:26:08.795Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:08.795Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.109
+[2026-09-21T05:26:08.817Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:08.817Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:08.822Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:08.821Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:08.922Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:08.922Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 315ba2b5 level: 0.100
+[2026-09-21T05:26:09.165Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:09.164Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Playback chunk finished. Remaining in queue: 0
+[2026-09-21T05:26:09.165Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:09.164Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Playback queue empty, stopping
+[2026-09-21T05:26:09.419Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:09.419Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:09.423Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:09.422Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:09.976Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:09.976Z] [DEBUG] [ElevenLabsRealtimeSTT] Audio chunks sent to ElevenLabs STT {"totalChunks":400,"chunkSizeBytes":4268}
+[2026-09-21T05:26:09.977Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:09.976Z] [DEBUG] [AudioBridge] Audio frames received {"total":5000}
+[2026-09-21T05:26:10.020Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:10.020Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:10.023Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:10.023Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:10.034Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:10.034Z] [DEBUG] [ElevenLabsRealtimeSTT] Audio chunks sent to ElevenLabs STT {"totalChunks":400,"chunkSizeBytes":4268}
+[2026-09-21T05:26:10.035Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:10.034Z] [DEBUG] [AudioBridge] Audio frames received {"total":5000}
+[2026-09-21T05:26:10.536Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:10.535Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:26:10.536Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:10.535Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:26:10.619Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:10.619Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:10.624Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:10.624Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:11.220Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:11.220Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:11.224Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:11.223Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:11.822Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:11.821Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:11.823Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:11.823Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:11.826Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:11.826Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] AUDIO DETECTED from f7e0a02b RMS: 0.1024
+[2026-09-21T05:26:11.856Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:11.856Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.396
+[2026-09-21T05:26:11.922Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:11.921Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.445
+[2026-09-21T05:26:12.056Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:12.055Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.499
+[2026-09-21T05:26:12.122Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:12.121Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.040
+[2026-09-21T05:26:12.255Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:12.255Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.089
+[2026-09-21T05:26:12.420Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:12.420Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:12.423Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:12.423Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:12.456Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:12.456Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.281
+[2026-09-21T05:26:12.656Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:12.655Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.499
+[2026-09-21T05:26:12.721Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:12.721Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.158
+[2026-09-21T05:26:12.922Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:12.922Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.025
+[2026-09-21T05:26:13.021Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:13.021Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:13.023Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:13.023Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:13.256Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:13.255Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.199
+[2026-09-21T05:26:13.322Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:13.321Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.177
+[2026-09-21T05:26:13.456Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:13.455Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.791
+[2026-09-21T05:26:13.526Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:13.526Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.315
+[2026-09-21T05:26:13.623Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:13.623Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:13.624Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:13.624Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:13.657Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:13.656Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.112
+[2026-09-21T05:26:13.721Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:13.721Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.499
+[2026-09-21T05:26:13.855Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:13.855Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.281
+[2026-09-21T05:26:13.922Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:13.921Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.112
+[2026-09-21T05:26:14.122Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:14.122Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.223
+[2026-09-21T05:26:14.223Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:14.222Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:14.225Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:14.224Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:14.256Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:14.255Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.100
+[2026-09-21T05:26:14.322Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:14.321Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.177
+[2026-09-21T05:26:14.824Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:14.824Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:14.825Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:14.825Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:15.056Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:15.056Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.035
+[2026-09-21T05:26:15.121Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:15.121Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.628
+[2026-09-21T05:26:15.256Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:15.255Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.791
+[2026-09-21T05:26:15.321Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:15.321Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.025
+[2026-09-21T05:26:15.393Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:15.392Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Still silent from a24545be for 10 seconds
+[2026-09-21T05:26:15.424Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:15.424Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:15.424Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:15.424Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:15.457Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:15.456Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.353
+[2026-09-21T05:26:15.521Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:15.521Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.177
+[2026-09-21T05:26:15.721Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:15.721Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.315
+[2026-09-21T05:26:15.856Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:15.855Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.315
+[2026-09-21T05:26:15.921Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:15.921Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.158
+[2026-09-21T05:26:16.024Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:16.024Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:16.025Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:16.025Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:16.256Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:16.256Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: f7e0a02b level: 0.025
+[2026-09-21T05:26:16.624Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:16.624Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:16.625Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:16.624Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:17.225Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:17.225Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:17.225Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:17.225Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:17.348Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:17.347Z] [INFO] [ElevenLabsRealtimeSTT] Committed transcript received {"text":"मेरी तबीयत ठीक है। यहाँ का मौसम भी बहुत अच्छा है। ठीक है, कल मिलेंगे।"}
+[2026-09-21T05:26:17.348Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:17.348Z] [DEBUG] [TokenBucket] Tokens refilled {"added":"0.00","current":"6.00"}
+[2026-09-21T05:26:17.349Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:17.349Z] [DEBUG] [DeepLTranslation] Sending DeepL translation request {"targetLanguage":"en","sourceLanguage":"hi","textLength":69,"targetCode":"EN","sourceCode":"HI"}
+[2026-09-21T05:26:17.353Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:17.353Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:26:17.365Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:17.365Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:26:17.825Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:17.825Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:17.826Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:17.825Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:17.921Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:17.920Z] [INFO] [DeepLTranslation] DeepL translation completed {"latencyMs":565,"responseLength":82,"targetLanguage":"en","detectedSourceLanguage":"hi"}
+[2026-09-21T05:26:17.921Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:17.920Z] [DEBUG] [FallbackTranslation] Primary translation succeeded {"provider":"DeepL-Translation","targetLanguage":"en"}
+[2026-09-21T05:26:17.921Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:17.920Z] [DEBUG] [ElevenLabsTTS] Sending TTS request {"url":"https://api.elevenlabs.io/v1/text-to-speech/JBFqnCBsd6RMkjVDRZzb?output_format=mp3_44100_128","language":"en","voiceId":"JBFqnCBsd6RMkjVDRZzb","model":"eleven_flash_v2_5","textLength":82,"verified":true}
+[2026-09-21T05:26:17.975Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:17.975Z] [DEBUG] [AudioBridge] Audio frames received {"total":6000}
+[2026-09-21T05:26:18.033Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:18.033Z] [DEBUG] [AudioBridge] Audio frames received {"total":6000}
+[2026-09-21T05:26:18.280Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:18.279Z] [INFO] [ElevenLabsTTS] TTS request completed {"latencyMs":313,"audioSize":86561,"contentType":"audio/mpeg","voiceId":"JBFqnCBsd6RMkjVDRZzb","model":"eleven_flash_v2_5"}
+[2026-09-21T05:26:18.280Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:18.279Z] [INFO] [TranslatorAgent] Playing translated audio {"chunkId":"sent_1789968377348_547","audioSize":86561}
+[2026-09-21T05:26:18.280Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:18.280Z] [DEBUG] [AudioManager] Sending audio URL to browser for playback {"audioUrl":"http://localhost:3010/tts/sent_1789968377348_547"}
+[2026-09-21T05:26:18.310Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:18.309Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] MP3 fetched and decoded from URL: JSHandle@object
+[2026-09-21T05:26:18.311Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:18.311Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Queued audio for playback. Queue length: 1
+[2026-09-21T05:26:18.311Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:18.311Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Playing translated audio chunk. Duration: 5.34s
+[2026-09-21T05:26:18.311Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:18.311Z] [INFO] [AudioManager] MP3 audio fetched and queued for playback {"duration":"5.34s"}
+[2026-09-21T05:26:18.311Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:18.311Z] [INFO] [TranslatorAgent] Translated audio playback started {"chunkId":"sent_1789968377348_547"}
+[2026-09-21T05:26:18.427Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:18.426Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:18.427Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:18.426Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:18.442Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:18.442Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.250
+[2026-09-21T05:26:18.641Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:18.641Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.555
+[2026-09-21T05:26:18.841Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:18.841Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.355
+[2026-09-21T05:26:18.857Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:18.856Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.199
+[2026-09-21T05:26:19.026Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:19.025Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:19.026Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:19.025Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:19.041Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:19.041Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.289
+[2026-09-21T05:26:19.056Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:19.056Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.223
+[2026-09-21T05:26:19.244Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:19.243Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.109
+[2026-09-21T05:26:19.256Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:19.255Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.125
+[2026-09-21T05:26:19.626Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:19.626Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:19.626Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:19.626Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:19.841Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:19.841Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.408
+[2026-09-21T05:26:19.856Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:19.856Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.353
+[2026-09-21T05:26:19.972Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:19.972Z] [DEBUG] [ElevenLabsRealtimeSTT] Audio chunks sent to ElevenLabs STT {"totalChunks":500,"chunkSizeBytes":4268}
+[2026-09-21T05:26:20.029Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:20.029Z] [DEBUG] [ElevenLabsRealtimeSTT] Audio chunks sent to ElevenLabs STT {"totalChunks":500,"chunkSizeBytes":4268}
+[2026-09-21T05:26:20.042Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:20.041Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.208
+[2026-09-21T05:26:20.056Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:20.055Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.100
+[2026-09-21T05:26:20.227Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:20.226Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:20.227Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:20.227Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:20.241Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:20.241Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.180
+[2026-09-21T05:26:20.256Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:20.256Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.199
+[2026-09-21T05:26:20.441Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:20.441Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.164
+[2026-09-21T05:26:20.456Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:20.455Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.250
+[2026-09-21T05:26:20.641Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:20.641Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.266
+[2026-09-21T05:26:20.657Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:20.657Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.223
+[2026-09-21T05:26:20.826Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:20.825Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:20.828Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:20.828Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:20.842Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:20.841Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.164
+[2026-09-21T05:26:20.855Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:20.855Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.158
+[2026-09-21T05:26:21.041Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:21.041Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.133
+[2026-09-21T05:26:21.056Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:21.055Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.199
+[2026-09-21T05:26:21.241Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:21.241Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.070
+[2026-09-21T05:26:21.256Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:21.256Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.063
+[2026-09-21T05:26:21.425Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:21.425Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:21.428Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:21.428Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:22.027Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:22.026Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:22.029Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:22.029Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:22.241Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:22.241Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.219
+[2026-09-21T05:26:22.256Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:22.256Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.250
+[2026-09-21T05:26:22.442Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:22.441Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.063
+[2026-09-21T05:26:22.456Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:22.456Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.040
+[2026-09-21T05:26:22.625Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:22.625Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:22.630Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:22.630Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:22.841Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:22.841Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.211
+[2026-09-21T05:26:22.856Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:22.856Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.199
+[2026-09-21T05:26:23.041Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:23.041Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.141
+[2026-09-21T05:26:23.056Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:23.056Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.141
+[2026-09-21T05:26:23.225Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:23.225Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:23.230Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:23.230Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:23.241Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:23.241Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.156
+[2026-09-21T05:26:23.256Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:23.256Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.158
+[2026-09-21T05:26:23.441Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:23.441Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 37620574 level: 0.031
+[2026-09-21T05:26:23.640Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:23.640Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Playback chunk finished. Remaining in queue: 0
+[2026-09-21T05:26:23.640Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:23.640Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Playback queue empty, stopping
+[2026-09-21T05:26:23.827Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:23.826Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:23.830Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:23.830Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:24.426Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:24.426Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:24.431Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:24.431Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:25.026Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:25.026Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:25.030Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.030Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:25.414Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:25.414Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Still silent from a24545be for 20 seconds
+[2026-09-21T05:26:25.627Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:25.626Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:25.631Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.631Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:26:25.921Z] [INFO] [WebhookServer] Webhook: room destroyed {"roomName":"newtests"}
+[2026-09-21T05:26:25.922Z] [INFO] [ConferenceTracker] Room destroyed {"roomName":"newtests"}
+[2026-09-21T05:26:25.922Z] [INFO] [SpawnController] Room destroyed, killing all agents {"roomName":"newtests"}
+[2026-09-21T05:26:25.923Z] [INFO] [AgentManager] Sending SIGTERM to agent {"agentId":"newtests:en","pid":1095686}
+[2026-09-21T05:26:25.924Z] [INFO] [AgentManager] Sending SIGTERM to agent {"agentId":"newtests:hi","pid":1095687}
+[2026-09-21T05:26:25.935Z] [INFO] [WebhookServer] Webhook: occupant left {"roomName":"newtests","occupantJid":"f7e0a02b-af57-4f42-afa2-42858fc4f253@meet.jitsi/NJBHjRutmNN1"}
+[2026-09-21T05:26:25.935Z] [WARN] [ConferenceTracker] Room not found for occupant leave {"roomName":"newtests"}
+[2026-09-21T05:26:25.941Z] [INFO] [WebhookServer] Webhook: occupant left {"roomName":"newtests","occupantJid":"315ba2b5-889b-415e-951a-1a9faab0a0c9@meet.jitsi/A3cB6Fo4Eofz"}
+[2026-09-21T05:26:25.941Z] [WARN] [ConferenceTracker] Room not found for occupant leave {"roomName":"newtests"}
+[2026-09-21T05:26:25.943Z] [INFO] [WebhookServer] Webhook: occupant left {"roomName":"newtests","occupantJid":"a24545be-3687-43c6-8a01-cabc0acb5ce6@meet.jitsi/HgQ-t3J6LH3x"}
+[2026-09-21T05:26:25.943Z] [WARN] [ConferenceTracker] Room not found for occupant leave {"roomName":"newtests"}
+[2026-09-21T05:26:25.945Z] [INFO] [WebhookServer] Webhook: occupant left {"roomName":"newtests","occupantJid":"37620574-c2d0-4c8a-91a7-ce9ded589213@meet.jitsi/1vfLoeoQAmz4"}
+[2026-09-21T05:26:25.945Z] [WARN] [ConferenceTracker] Room not found for occupant leave {"roomName":"newtests"}
+[2026-09-21T05:26:25.945Z] [WARN] [AgentManager] [newtests:hi:stderr] [2026-09-21T05:26:25.924Z] [ERROR] [ChromeLauncher] [Browser] [Bot] Conference failed: conference.destroyed
+[2026-09-21T05:26:25.946Z] [WARN] [AgentManager] [newtests:hi:stderr] [2026-09-21T05:26:25.936Z] [ERROR] [ChromeLauncher] [Browser] 2026-09-21T05:26:25.932Z [ERROR] [rtc:BridgeChannel] <e.onerror>:  Channel error: undefined
+[2026-09-21T05:26:25.946Z] [WARN] [AgentManager] [newtests:hi:stderr] [2026-09-21T05:26:25.937Z] [ERROR] [ChromeLauncher] [Browser] 2026-09-21T05:26:25.932Z [ERROR] [rtc:BridgeChannel] <e.onclose>:  Channel closed: undefined undefined
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:25.924Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Conference failed: conference.destroyed
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:25.925Z] [INFO] [Main] Received SIGTERM, shutting down gracefully
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:25.927Z] [INFO] [HealthServer] Health server stopped
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:25.927Z] [INFO] [TranslatorAgent] Stopping translator agent
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:25.929Z] [INFO] [ElevenLabsRealtimeSTT] STT disconnected intentionally {"totalAudioChunksSent":558}
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:25.930Z] [INFO] [ConversationContext] ConversationContext reset {"previousSize":0}
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:25.930Z] [INFO] [AudioBridge] Stopping AudioBridge
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:25.931Z] [INFO] [AudioBridge] AudioBridge stopped {"totalFramesReceived":6986}
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:25.931Z] [INFO] [HeartbeatMonitor] Stopping heartbeat monitor
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:25.931Z] [INFO] [HeartbeatMonitor] Heartbeat monitor stopped
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:25.931Z] [INFO] [AudioManager] Cleaning up audio infrastructure
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:25.943Z] [INFO] [AudioManager] Audio infrastructure cleaned up
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:25.944Z] [INFO] [JitsiConnection] Disconnecting from meeting
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.926Z] [INFO] [Main] Received SIGTERM, shutting down gracefully
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.927Z] [INFO] [HealthServer] Health server stopped
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.929Z] [INFO] [TranslatorAgent] Stopping translator agent
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.929Z] [INFO] [ElevenLabsRealtimeSTT] STT disconnected intentionally {"totalAudioChunksSent":559}
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.930Z] [INFO] [ConversationContext] ConversationContext reset {"previousSize":0}
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.930Z] [INFO] [AudioBridge] Stopping AudioBridge
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.932Z] [INFO] [AudioBridge] AudioBridge stopped {"totalFramesReceived":6993}
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.933Z] [INFO] [HeartbeatMonitor] Stopping heartbeat monitor
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.933Z] [INFO] [HeartbeatMonitor] Heartbeat monitor stopped
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.934Z] [INFO] [AudioManager] Cleaning up audio infrastructure
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.936Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Conference failed: conference.destroyed
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.939Z] [INFO] [AudioManager] Audio infrastructure cleaned up
+[2026-09-21T05:26:25.946Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.939Z] [INFO] [JitsiConnection] Disconnecting from meeting
+[2026-09-21T05:26:25.951Z] [WARN] [AgentManager] [newtests:en:stderr] [2026-09-21T05:26:25.936Z] [ERROR] [ChromeLauncher] [Browser] [Bot] Conference failed: conference.destroyed
+[2026-09-21T05:26:25.951Z] [WARN] [AgentManager] [newtests:en:stderr] [2026-09-21T05:26:25.938Z] [ERROR] [ChromeLauncher] [Browser] 2026-09-21T05:26:25.933Z [ERROR] [rtc:BridgeChannel] <e.onerror>:  Channel error: undefined
+[2026-09-21T05:26:25.951Z] [WARN] [AgentManager] [newtests:en:stderr] [2026-09-21T05:26:25.938Z] [ERROR] [ChromeLauncher] [Browser] 2026-09-21T05:26:25.934Z [ERROR] [rtc:BridgeChannel] <e.onclose>:  Channel closed: undefined undefined
+[2026-09-21T05:26:25.951Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.950Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track removed: audio from
+[2026-09-21T05:26:25.955Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:25.955Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track removed: audio from
+[2026-09-21T05:26:25.959Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.958Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track removed: audio from f7e0a02b
+[2026-09-21T05:26:25.960Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.960Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Disconnected audio source for: f7e0a02b
+[2026-09-21T05:26:25.960Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.960Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Removed audio element for: f7e0a02b
+[2026-09-21T05:26:25.961Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.960Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track removed: video from f7e0a02b
+[2026-09-21T05:26:25.962Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.962Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track removed: audio from a24545be
+[2026-09-21T05:26:25.968Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:25.967Z] [INFO] [ElevenLabsRealtimeSTT] ElevenLabs STT connection closed {"audioChunksSent":558,"timeSinceLastAudioMs":133,"intentional":true}
+[2026-09-21T05:26:25.968Z] [WARN] [AgentManager] [newtests:hi:stderr] [2026-09-21T05:26:25.968Z] [WARN] [TranslationPipeline] STT connection closed permanently {"processed":5,"failed":0}
+[2026-09-21T05:26:25.969Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:25.969Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track removed: audio from f7e0a02b
+[2026-09-21T05:26:25.970Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:25.970Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track removed: video from f7e0a02b
+[2026-09-21T05:26:25.974Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.974Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track removed: audio from 315ba2b5
+[2026-09-21T05:26:25.975Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.975Z] [INFO] [ElevenLabsRealtimeSTT] ElevenLabs STT connection closed {"audioChunksSent":559,"timeSinceLastAudioMs":95,"intentional":true}
+[2026-09-21T05:26:25.976Z] [WARN] [AgentManager] [newtests:en:stderr] [2026-09-21T05:26:25.975Z] [WARN] [TranslationPipeline] STT connection closed permanently {"processed":1,"failed":0}
+[2026-09-21T05:26:25.976Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:25.975Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track removed: audio from a24545be
+[2026-09-21T05:26:25.982Z] [WARN] [AgentManager] [newtests:en:stderr] [2026-09-21T05:26:25.982Z] [WARN] [JitsiConnection] Error during disconnect (will force close) {"error":"TargetCloseError: Protocol error (Runtime.callFunctionOn): Target closed"}
+[2026-09-21T05:26:25.983Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.982Z] [INFO] [JitsiConnection] Disconnected from meeting
+[2026-09-21T05:26:25.985Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:25.982Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Disconnected audio source for: a24545be
+[2026-09-21T05:26:25.986Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:25.983Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Removed audio element for: a24545be
+[2026-09-21T05:26:25.986Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:25.984Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track removed: audio from 37620574
+[2026-09-21T05:26:25.987Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.987Z] [INFO] [ChromeLauncher] Closing Chrome browser
+[2026-09-21T05:26:25.988Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.988Z] [INFO] [ChromeLauncher] Chrome browser closed successfully
+[2026-09-21T05:26:25.988Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.988Z] [INFO] [BotPageServer] Bot page server stopped
+[2026-09-21T05:26:25.989Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.988Z] [INFO] [TranslatorAgent] Translator agent stopped
+[2026-09-21T05:26:25.989Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:26:25.988Z] [INFO] [Main] Shutdown complete
+[2026-09-21T05:26:26.020Z] [WARN] [AgentManager] [newtests:hi:stderr] [2026-09-21T05:26:26.020Z] [WARN] [JitsiConnection] Error during disconnect (will force close) {"error":"TargetCloseError: Protocol error (Runtime.callFunctionOn): Target closed"}
+[2026-09-21T05:26:26.021Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:26.020Z] [INFO] [JitsiConnection] Disconnected from meeting
+[2026-09-21T05:26:26.021Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:26.020Z] [INFO] [ChromeLauncher] Closing Chrome browser
+[2026-09-21T05:26:26.028Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:26.028Z] [INFO] [ChromeLauncher] Chrome browser closed successfully
+[2026-09-21T05:26:26.028Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:26.028Z] [INFO] [BotPageServer] Bot page server stopped
+[2026-09-21T05:26:26.029Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:26.028Z] [INFO] [TranslatorAgent] Translator agent stopped
+[2026-09-21T05:26:26.029Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:26:26.029Z] [INFO] [Main] Shutdown complete
+[2026-09-21T05:26:26.047Z] [INFO] [AgentManager] Agent process exited {"agentId":"newtests:en","code":0,"signal":null}
+[2026-09-21T05:26:26.048Z] [INFO] [PortAllocator] Ports released {"botPagePort":3010,"healthPort":8090}
+[2026-09-21T05:26:26.067Z] [INFO] [AgentManager] Agent process exited {"agentId":"newtests:hi","code":0,"signal":null}
+[2026-09-21T05:26:26.067Z] [INFO] [PortAllocator] Ports released {"botPagePort":3011,"healthPort":8091}

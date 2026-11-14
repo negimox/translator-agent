@@ -1,0 +1,414 @@
+[2026-09-21T05:10:13.060Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:13.060Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:10:13.326Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:13.326Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:13.359Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:13.358Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:13.430Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:13.429Z] [INFO] [ElevenLabsRealtimeSTT] Committed transcript received {"text":"How is the weather there? Is my voice clear?"}
+[2026-09-21T05:10:13.430Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:13.430Z] [DEBUG] [TokenBucket] Tokens refilled {"added":"3.00","current":"6.00"}
+[2026-09-21T05:10:13.430Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:13.430Z] [DEBUG] [DeepLTranslation] Sending DeepL translation request {"targetLanguage":"hi","sourceLanguage":"en","textLength":44,"targetCode":"HI","sourceCode":"EN"}
+[2026-09-21T05:10:13.927Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:13.927Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:13.928Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:13.927Z] [INFO] [DeepLTranslation] DeepL translation completed {"latencyMs":496,"responseLength":46,"targetLanguage":"hi","detectedSourceLanguage":"en"}
+[2026-09-21T05:10:13.928Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:13.927Z] [DEBUG] [FallbackTranslation] Primary translation succeeded {"provider":"DeepL-Translation","targetLanguage":"hi"}
+[2026-09-21T05:10:13.928Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:13.927Z] [DEBUG] [ElevenLabsTTS] Sending TTS request {"url":"https://api.elevenlabs.io/v1/text-to-speech/EXAVITQu4vr4xnSDxMaL?output_format=mp3_44100_128","language":"hi","voiceId":"EXAVITQu4vr4xnSDxMaL","model":"eleven_flash_v2_5","textLength":46,"verified":true}
+[2026-09-21T05:10:13.959Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:13.959Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:14.194Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:14.194Z] [INFO] [ElevenLabsTTS] TTS request completed {"latencyMs":249,"audioSize":41004,"contentType":"audio/mpeg","voiceId":"EXAVITQu4vr4xnSDxMaL","model":"eleven_flash_v2_5"}
+[2026-09-21T05:10:14.194Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:14.194Z] [INFO] [TranslatorAgent] Playing translated audio {"chunkId":"sent_1789967413430_609","audioSize":41004}
+[2026-09-21T05:10:14.194Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:14.194Z] [DEBUG] [AudioManager] Sending audio URL to browser for playback {"audioUrl":"http://localhost:3010/tts/sent_1789967413430_609"}
+[2026-09-21T05:10:14.210Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:14.210Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] MP3 fetched and decoded from URL: JSHandle@object
+[2026-09-21T05:10:14.211Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:14.210Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Queued audio for playback. Queue length: 1
+[2026-09-21T05:10:14.211Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:14.211Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Playing translated audio chunk. Duration: 2.51s
+[2026-09-21T05:10:14.211Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:14.211Z] [INFO] [AudioManager] MP3 audio fetched and queued for playback {"duration":"2.51s"}
+[2026-09-21T05:10:14.211Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:14.211Z] [INFO] [TranslatorAgent] Translated audio playback started {"chunkId":"sent_1789967413430_609"}
+[2026-09-21T05:10:14.268Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:14.268Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 1b1c1aba level: 0.199
+[2026-09-21T05:10:14.407Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:14.407Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 1b1c1aba level: 0.408
+[2026-09-21T05:10:14.473Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:14.472Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 1b1c1aba level: 0.056
+[2026-09-21T05:10:14.527Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:14.527Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:14.550Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:14.550Z] [DEBUG] [AudioBridge] Audio frames received {"total":2000}
+[2026-09-21T05:10:14.558Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:14.558Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:14.597Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:14.597Z] [DEBUG] [AudioBridge] Audio frames received {"total":2000}
+[2026-09-21T05:10:14.607Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:14.606Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 1b1c1aba level: 0.516
+[2026-09-21T05:10:14.668Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:14.668Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 1b1c1aba level: 0.791
+[2026-09-21T05:10:14.807Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:14.807Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 1b1c1aba level: 0.414
+[2026-09-21T05:10:14.868Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:14.868Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 1b1c1aba level: 0.353
+[2026-09-21T05:10:15.007Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:15.006Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 1b1c1aba level: 0.430
+[2026-09-21T05:10:15.069Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:15.068Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 1b1c1aba level: 0.125
+[2026-09-21T05:10:15.126Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:15.126Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:15.160Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:15.159Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:15.206Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:15.206Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 1b1c1aba level: 0.375
+[2026-09-21T05:10:15.269Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:15.269Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 1b1c1aba level: 0.177
+[2026-09-21T05:10:15.406Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:15.406Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 1b1c1aba level: 0.175
+[2026-09-21T05:10:15.469Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:15.469Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 1b1c1aba level: 0.044
+[2026-09-21T05:10:15.607Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:15.607Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 1b1c1aba level: 0.414
+[2026-09-21T05:10:15.668Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:15.668Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 1b1c1aba level: 0.887
+[2026-09-21T05:10:15.726Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:15.726Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:15.759Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:15.759Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:15.806Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:15.806Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 1b1c1aba level: 0.781
+[2026-09-21T05:10:15.868Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:15.868Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 1b1c1aba level: 1.117
+[2026-09-21T05:10:16.007Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:16.006Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 1b1c1aba level: 0.906
+[2026-09-21T05:10:16.068Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:16.068Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 1b1c1aba level: 0.705
+[2026-09-21T05:10:16.206Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:16.206Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 1b1c1aba level: 0.706
+[2026-09-21T05:10:16.327Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:16.327Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:16.359Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:16.358Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:16.407Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:16.407Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 1b1c1aba level: 0.506
+[2026-09-21T05:10:16.468Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:16.468Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 1b1c1aba level: 0.396
+[2026-09-21T05:10:16.606Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:16.606Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 1b1c1aba level: 0.306
+[2026-09-21T05:10:16.710Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:16.710Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Playback chunk finished. Remaining in queue: 0
+[2026-09-21T05:10:16.710Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:16.710Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Playback queue empty, stopping
+[2026-09-21T05:10:16.806Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:16.806Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 1b1c1aba level: 0.106
+[2026-09-21T05:10:16.927Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:16.926Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:16.959Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:16.959Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:17.527Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:17.527Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:17.560Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:17.560Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:17.912Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:17.912Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Still silent from 68e7a098 for 20 seconds
+[2026-09-21T05:10:18.129Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:18.129Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:18.162Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:18.161Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:18.543Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:18.543Z] [DEBUG] [ElevenLabsRealtimeSTT] Audio chunks sent to ElevenLabs STT {"totalChunks":200,"chunkSizeBytes":4268}
+[2026-09-21T05:10:18.590Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:18.589Z] [DEBUG] [ElevenLabsRealtimeSTT] Audio chunks sent to ElevenLabs STT {"totalChunks":200,"chunkSizeBytes":4268}
+[2026-09-21T05:10:18.729Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:18.728Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:18.760Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:18.760Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:19.328Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:19.328Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:19.361Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:19.360Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:19.928Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:19.928Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:19.962Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:19.962Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:20.470Z] [WARN] [AgentManager] [newtests:en:stderr] [2026-09-21T05:10:20.470Z] [WARN] [ChromeLauncher] [Browser] 2026-09-21T05:10:20.469Z [WARN] [rtc:JitsiLocalTrack] LocalTrack[1,audio] 'bytes sent' <= 0:                         0
+[2026-09-21T05:10:20.528Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:20.528Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:20.561Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:20.561Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:21.128Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:21.128Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:21.162Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:21.161Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:21.728Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:21.727Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:21.761Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:21.761Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:21.959Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:21.958Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Still silent from ee48b3aa for 10 seconds
+[2026-09-21T05:10:22.328Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:22.328Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:22.362Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:22.362Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:22.548Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:22.548Z] [DEBUG] [AudioBridge] Audio frames received {"total":3000}
+[2026-09-21T05:10:22.579Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:22.578Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:10:22.580Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:22.579Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:10:22.595Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:22.594Z] [DEBUG] [AudioBridge] Audio frames received {"total":3000}
+[2026-09-21T05:10:22.928Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:22.928Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:22.961Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:22.961Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:23.468Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:23.468Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.016
+[2026-09-21T05:10:23.468Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:23.468Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.016
+[2026-09-21T05:10:23.527Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:23.527Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:23.561Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:23.561Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:24.069Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:24.069Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.499
+[2026-09-21T05:10:24.069Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:24.069Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.499
+[2026-09-21T05:10:24.126Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:24.125Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] AUDIO DETECTED from 68e7a098 RMS: 0.1969
+[2026-09-21T05:10:24.128Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:24.128Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:24.163Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:24.163Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:24.268Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:24.268Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.177
+[2026-09-21T05:10:24.269Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:24.269Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.177
+[2026-09-21T05:10:24.468Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:24.468Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.250
+[2026-09-21T05:10:24.468Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:24.468Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.250
+[2026-09-21T05:10:24.728Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:24.728Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:24.762Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:24.762Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:25.068Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:25.068Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.353
+[2026-09-21T05:10:25.070Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:25.069Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.353
+[2026-09-21T05:10:25.268Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:25.268Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.112
+[2026-09-21T05:10:25.268Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:25.268Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.050
+[2026-09-21T05:10:25.328Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:25.328Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:25.361Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:25.361Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:25.468Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:25.468Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.022
+[2026-09-21T05:10:25.468Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:25.468Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.022
+[2026-09-21T05:10:25.669Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:25.668Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.112
+[2026-09-21T05:10:25.669Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:25.669Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.112
+[2026-09-21T05:10:25.928Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:25.928Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:25.962Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:25.962Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:26.468Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:26.468Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.628
+[2026-09-21T05:10:26.469Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:26.468Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.628
+[2026-09-21T05:10:26.529Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:26.529Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:26.561Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:26.561Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:26.669Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:26.669Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.250
+[2026-09-21T05:10:26.670Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:26.669Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.250
+[2026-09-21T05:10:26.869Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:26.868Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.050
+[2026-09-21T05:10:26.870Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:26.870Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.050
+[2026-09-21T05:10:27.068Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:27.068Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.396
+[2026-09-21T05:10:27.069Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:27.068Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.396
+[2026-09-21T05:10:27.129Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:27.129Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:27.161Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:27.161Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:27.269Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:27.268Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.079
+[2026-09-21T05:10:27.269Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:27.269Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.079
+[2026-09-21T05:10:27.468Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:27.468Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.070
+[2026-09-21T05:10:27.469Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:27.468Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.070
+[2026-09-21T05:10:27.730Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:27.730Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:27.762Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:27.762Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:28.331Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:28.331Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:28.361Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:28.361Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:28.539Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:28.539Z] [DEBUG] [ElevenLabsRealtimeSTT] Audio chunks sent to ElevenLabs STT {"totalChunks":300,"chunkSizeBytes":4268}
+[2026-09-21T05:10:28.586Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:28.585Z] [DEBUG] [ElevenLabsRealtimeSTT] Audio chunks sent to ElevenLabs STT {"totalChunks":300,"chunkSizeBytes":4268}
+[2026-09-21T05:10:28.931Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:28.930Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:28.962Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:28.962Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:29.028Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:29.027Z] [INFO] [ElevenLabsRealtimeSTT] Committed transcript received {"text":"नमस्ते, आपकी आवाज़ साफ़ है। यहाँ का मौसम भी बहुत अच्छा है।"}
+[2026-09-21T05:10:29.029Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:29.028Z] [DEBUG] [TokenBucket] Tokens refilled {"added":"0.00","current":"6.00"}
+[2026-09-21T05:10:29.029Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:29.029Z] [DEBUG] [FallbackTranslation] Primary does not support language pair, using secondary {"primary":"DeepL-Translation","sourceLanguage":"en","targetLanguage":"en"}
+[2026-09-21T05:10:29.030Z] [WARN] [AgentManager] [newtests:en:stderr] [2026-09-21T05:10:29.029Z] [ERROR] [TranslationPipeline] Error processing committed transcript {"error":"ProviderError: Neither DeepL-Translation nor Mizan-Translation supports en→en"}
+[2026-09-21T05:10:29.407Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:29.407Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:10:29.407Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:29.407Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:10:29.531Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:29.530Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:29.563Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:29.563Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:30.131Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:30.131Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:30.162Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:30.162Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:30.547Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:30.547Z] [DEBUG] [AudioBridge] Audio frames received {"total":4000}
+[2026-09-21T05:10:30.593Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:30.593Z] [DEBUG] [AudioBridge] Audio frames received {"total":4000}
+[2026-09-21T05:10:30.730Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:30.730Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:30.763Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:30.763Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:31.331Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:31.330Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:31.363Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:31.363Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:31.930Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:31.930Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:31.965Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:31.965Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:31.982Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:31.982Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Still silent from ee48b3aa for 20 seconds
+[2026-09-21T05:10:32.533Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:32.532Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:32.564Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:32.564Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:33.131Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:33.131Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:33.165Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:33.165Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:33.732Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:33.731Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:33.765Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:33.765Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:34.332Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:34.332Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:34.366Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:34.366Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:34.932Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:34.931Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:34.965Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:34.965Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:35.531Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:35.531Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:35.565Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:35.565Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:36.132Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:36.132Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:36.167Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:36.166Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:36.733Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:36.732Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:36.767Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:36.766Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:37.332Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:37.332Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:37.367Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:37.367Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:37.653Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:37.653Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Still silent from 68e7a098 for 10 seconds
+[2026-09-21T05:10:37.932Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:37.932Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:37.967Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:37.967Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:38.534Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:38.533Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:38.546Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:38.546Z] [DEBUG] [ElevenLabsRealtimeSTT] Audio chunks sent to ElevenLabs STT {"totalChunks":400,"chunkSizeBytes":4268}
+[2026-09-21T05:10:38.546Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:38.546Z] [DEBUG] [AudioBridge] Audio frames received {"total":5000}
+[2026-09-21T05:10:38.569Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:38.569Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:38.593Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:38.592Z] [DEBUG] [ElevenLabsRealtimeSTT] Audio chunks sent to ElevenLabs STT {"totalChunks":400,"chunkSizeBytes":4268}
+[2026-09-21T05:10:38.593Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:38.592Z] [DEBUG] [AudioBridge] Audio frames received {"total":5000}
+[2026-09-21T05:10:39.134Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:39.134Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:39.168Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:39.168Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:39.734Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:39.734Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:39.769Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:39.768Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:40.334Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:40.334Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:40.369Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:40.369Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:40.934Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:40.934Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:40.969Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:40.968Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:41.534Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:41.534Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:41.569Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:41.569Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:42.003Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:42.003Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Still silent from ee48b3aa for 30 seconds
+[2026-09-21T05:10:42.136Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:42.135Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:42.169Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:42.169Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:42.736Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:42.735Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:42.769Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:42.769Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:43.335Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:43.335Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:43.369Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:43.368Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:43.935Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:43.935Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:43.969Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:43.969Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:44.537Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:44.537Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:44.569Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:44.569Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:45.138Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:45.137Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:45.169Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:45.169Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:45.737Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:45.737Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:45.769Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:45.768Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:46.337Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:46.337Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:46.369Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:46.368Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:46.544Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:46.544Z] [DEBUG] [AudioBridge] Audio frames received {"total":6000}
+[2026-09-21T05:10:46.590Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:46.590Z] [DEBUG] [AudioBridge] Audio frames received {"total":6000}
+[2026-09-21T05:10:46.937Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:46.937Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:46.968Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:46.968Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:47.538Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:47.538Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:47.568Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:47.568Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:47.674Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:47.674Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Still silent from 68e7a098 for 20 seconds
+[2026-09-21T05:10:48.138Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:48.138Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:48.171Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:48.171Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:48.384Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:48.383Z] [INFO] [ElevenLabsRealtimeSTT] Committed transcript received {"text":""}
+[2026-09-21T05:10:48.541Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:48.540Z] [DEBUG] [ElevenLabsRealtimeSTT] Audio chunks sent to ElevenLabs STT {"totalChunks":500,"chunkSizeBytes":4268}
+[2026-09-21T05:10:48.587Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:48.587Z] [DEBUG] [ElevenLabsRealtimeSTT] Audio chunks sent to ElevenLabs STT {"totalChunks":500,"chunkSizeBytes":4268}
+[2026-09-21T05:10:48.739Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:48.738Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:48.770Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:48.770Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:49.339Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:49.339Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:49.371Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:49.370Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:49.940Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:49.940Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:49.970Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:49.970Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:50.545Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:50.545Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:50.571Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:50.571Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:51.018Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:51.017Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:10:51.019Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:51.018Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track mute changed: JSHandle@object
+[2026-09-21T05:10:51.147Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:51.147Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:51.171Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:51.171Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:51.468Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:51.468Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.044
+[2026-09-21T05:10:51.468Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:51.468Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.044
+[2026-09-21T05:10:51.668Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:51.668Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.022
+[2026-09-21T05:10:51.668Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:51.668Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.031
+[2026-09-21T05:10:51.743Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:51.742Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:51.771Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:51.770Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:52.342Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:52.342Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:52.372Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:52.372Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:52.668Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:52.668Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.112
+[2026-09-21T05:10:52.668Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:52.668Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.112
+[2026-09-21T05:10:52.868Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:52.868Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.100
+[2026-09-21T05:10:52.869Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:52.868Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.100
+[2026-09-21T05:10:52.942Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:52.942Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:52.972Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:52.972Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:53.544Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:53.543Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:53.571Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:53.571Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:54.069Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:54.068Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.022
+[2026-09-21T05:10:54.069Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:54.069Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.022
+[2026-09-21T05:10:54.142Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:54.142Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:54.172Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:54.171Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:54.268Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:54.268Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.445
+[2026-09-21T05:10:54.269Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:54.268Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.445
+[2026-09-21T05:10:54.468Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:54.468Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.070
+[2026-09-21T05:10:54.468Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:54.468Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.070
+[2026-09-21T05:10:54.543Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:54.543Z] [DEBUG] [AudioBridge] Audio frames received {"total":7000}
+[2026-09-21T05:10:54.590Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:54.589Z] [DEBUG] [AudioBridge] Audio frames received {"total":7000}
+[2026-09-21T05:10:54.668Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:54.668Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.089
+[2026-09-21T05:10:54.669Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:54.669Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.044
+[2026-09-21T05:10:54.742Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:54.742Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:54.771Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:54.771Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:54.869Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:54.868Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.177
+[2026-09-21T05:10:54.869Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:54.869Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.141
+[2026-09-21T05:10:55.342Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:55.342Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:55.371Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:55.371Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:55.942Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:55.942Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:55.978Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:55.978Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:56.342Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:56.342Z] [INFO] [ElevenLabsRealtimeSTT] Committed transcript received {"text":"नमस्ते, आपकी आवाज़ साफ़ है।"}
+[2026-09-21T05:10:56.343Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:56.342Z] [DEBUG] [TokenBucket] Tokens refilled {"added":"3.00","current":"6.00"}
+[2026-09-21T05:10:56.343Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:56.343Z] [DEBUG] [FallbackTranslation] Primary does not support language pair, using secondary {"primary":"DeepL-Translation","sourceLanguage":"en","targetLanguage":"en"}
+[2026-09-21T05:10:56.343Z] [WARN] [AgentManager] [newtests:en:stderr] [2026-09-21T05:10:56.343Z] [ERROR] [TranslationPipeline] Error processing committed transcript {"error":"ProviderError: Neither DeepL-Translation nor Mizan-Translation supports en→en"}
+[2026-09-21T05:10:56.543Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:56.543Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:56.574Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:56.574Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:56.669Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:56.668Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.056
+[2026-09-21T05:10:56.869Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:56.868Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.560
+[2026-09-21T05:10:56.869Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:56.868Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.560
+[2026-09-21T05:10:57.068Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:57.068Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.628
+[2026-09-21T05:10:57.069Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:57.069Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.199
+[2026-09-21T05:10:57.146Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:57.145Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:57.173Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:57.173Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:57.268Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:57.268Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.125
+[2026-09-21T05:10:57.270Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:57.269Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.063
+[2026-09-21T05:10:57.469Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:57.469Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.125
+[2026-09-21T05:10:57.469Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:57.469Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.353
+[2026-09-21T05:10:57.668Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:57.668Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.070
+[2026-09-21T05:10:57.668Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:57.668Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.040
+[2026-09-21T05:10:57.744Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:57.743Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:57.773Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:57.773Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:57.868Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:57.868Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.079
+[2026-09-21T05:10:57.868Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:57.868Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.250
+[2026-09-21T05:10:58.343Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:58.343Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:58.374Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:58.374Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:58.537Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:58.537Z] [DEBUG] [ElevenLabsRealtimeSTT] Audio chunks sent to ElevenLabs STT {"totalChunks":600,"chunkSizeBytes":4268}
+[2026-09-21T05:10:58.583Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:58.583Z] [DEBUG] [ElevenLabsRealtimeSTT] Audio chunks sent to ElevenLabs STT {"totalChunks":600,"chunkSizeBytes":4268}
+[2026-09-21T05:10:58.944Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:58.944Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:58.973Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:58.973Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:59.370Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:59.370Z] [INFO] [ElevenLabsRealtimeSTT] Committed transcript received {"text":"और यहाँ का मौसम भी बहुत अच्छा है।"}
+[2026-09-21T05:10:59.370Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:59.370Z] [DEBUG] [TokenBucket] Tokens refilled {"added":"3.00","current":"6.00"}
+[2026-09-21T05:10:59.370Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:59.370Z] [DEBUG] [FallbackTranslation] Primary does not support language pair, using secondary {"primary":"DeepL-Translation","sourceLanguage":"en","targetLanguage":"en"}
+[2026-09-21T05:10:59.371Z] [WARN] [AgentManager] [newtests:en:stderr] [2026-09-21T05:10:59.370Z] [ERROR] [TranslationPipeline] Error processing committed transcript {"error":"ProviderError: Neither DeepL-Translation nor Mizan-Translation supports en→en"}
+[2026-09-21T05:10:59.544Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:10:59.544Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:10:59.573Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:10:59.573Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:00.148Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:00.148Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:00.174Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:00.174Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:00.743Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:00.743Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:00.774Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:00.773Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:01.343Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:01.343Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:01.373Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:01.373Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:01.944Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:01.944Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:01.973Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:01.973Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:02.542Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:02.541Z] [DEBUG] [AudioBridge] Audio frames received {"total":8000}
+[2026-09-21T05:11:02.544Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:02.543Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:02.573Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:02.573Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:02.588Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:02.587Z] [DEBUG] [AudioBridge] Audio frames received {"total":8000}
+[2026-09-21T05:11:03.145Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:03.144Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:03.173Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:03.173Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:03.675Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:03.675Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.281
+[2026-09-21T05:11:03.675Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:03.675Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.281
+[2026-09-21T05:11:03.744Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:03.744Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:03.774Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:03.773Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:03.868Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:03.868Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.705
+[2026-09-21T05:11:03.868Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:03.868Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.705
+[2026-09-21T05:11:04.268Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:04.268Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.396
+[2026-09-21T05:11:04.268Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:04.268Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.396
+[2026-09-21T05:11:04.344Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:04.344Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:04.374Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:04.374Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:04.468Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:04.468Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.100
+[2026-09-21T05:11:04.469Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:04.468Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.100
+[2026-09-21T05:11:04.946Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:04.946Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:04.974Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:04.974Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:05.546Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:05.545Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:05.574Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:05.574Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:05.730Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:05.730Z] [INFO] [ElevenLabsRealtimeSTT] Committed transcript received {"text":"मैं देख रहा था जारी है।"}
+[2026-09-21T05:11:05.730Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:05.730Z] [DEBUG] [TokenBucket] Tokens refilled {"added":"3.00","current":"6.00"}
+[2026-09-21T05:11:05.730Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:05.730Z] [DEBUG] [FallbackTranslation] Primary does not support language pair, using secondary {"primary":"DeepL-Translation","sourceLanguage":"en","targetLanguage":"en"}
+[2026-09-21T05:11:05.730Z] [WARN] [AgentManager] [newtests:en:stderr] [2026-09-21T05:11:05.730Z] [ERROR] [TranslationPipeline] Error processing committed transcript {"error":"ProviderError: Neither DeepL-Translation nor Mizan-Translation supports en→en"}
+[2026-09-21T05:11:06.145Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:06.145Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:06.175Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:06.175Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:06.746Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:06.746Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:06.776Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:06.775Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:07.348Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:07.347Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:07.375Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:07.375Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:07.947Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:07.947Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:07.976Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:07.975Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:08.543Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:08.543Z] [DEBUG] [ElevenLabsRealtimeSTT] Audio chunks sent to ElevenLabs STT {"totalChunks":700,"chunkSizeBytes":4268}
+[2026-09-21T05:11:08.547Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:08.547Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:08.576Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:08.576Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:08.589Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:08.589Z] [DEBUG] [ElevenLabsRealtimeSTT] Audio chunks sent to ElevenLabs STT {"totalChunks":700,"chunkSizeBytes":4268}
+[2026-09-21T05:11:09.148Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:09.148Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:09.176Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:09.176Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:09.748Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:09.747Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:09.777Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:09.777Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:10.347Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:10.347Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:10.377Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:10.377Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:10.540Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:10.539Z] [DEBUG] [AudioBridge] Audio frames received {"total":9000}
+[2026-09-21T05:11:10.587Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:10.586Z] [DEBUG] [AudioBridge] Audio frames received {"total":9000}
+[2026-09-21T05:11:10.948Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:10.947Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:10.976Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:10.976Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:11.076Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:11.075Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.199
+[2026-09-21T05:11:11.076Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:11.076Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.199
+[2026-09-21T05:11:11.268Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:11.268Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.499
+[2026-09-21T05:11:11.269Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:11.268Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.499
+[2026-09-21T05:11:11.469Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:11.469Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.315
+[2026-09-21T05:11:11.469Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:11.469Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.315
+[2026-09-21T05:11:11.548Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:11.547Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:11.576Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:11.576Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:11.668Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:11.668Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.281
+[2026-09-21T05:11:11.668Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:11.668Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio level from participant: 68e7a098 level: 0.281
+[2026-09-21T05:11:12.148Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:12.148Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:12.178Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:12.177Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:12.749Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:12.748Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:12.778Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:12.778Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:13.228Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:13.228Z] [INFO] [ElevenLabsRealtimeSTT] Committed transcript received {"text":"ये आवाज़ आ रही है।"}
+[2026-09-21T05:11:13.228Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:13.228Z] [DEBUG] [TokenBucket] Tokens refilled {"added":"3.00","current":"6.00"}
+[2026-09-21T05:11:13.228Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:13.228Z] [DEBUG] [FallbackTranslation] Primary does not support language pair, using secondary {"primary":"DeepL-Translation","sourceLanguage":"en","targetLanguage":"en"}
+[2026-09-21T05:11:13.229Z] [WARN] [AgentManager] [newtests:en:stderr] [2026-09-21T05:11:13.229Z] [ERROR] [TranslationPipeline] Error processing committed transcript {"error":"ProviderError: Neither DeepL-Translation nor Mizan-Translation supports en→en"}
+[2026-09-21T05:11:13.350Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:13.349Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:13.378Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:13.378Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:13.949Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:13.949Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:13.978Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:13.978Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:14.549Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:14.549Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:14.578Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:14.578Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:15.149Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:15.149Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:15.178Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:15.178Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:15.749Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:15.748Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:15.779Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:15.779Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:16.349Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:16.349Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:16.380Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:16.380Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:16.567Z] [INFO] [WebhookServer] Webhook: occupant left {"roomName":"newtests","occupantJid":"ee48b3aa-6cf5-454f-b374-e99f9c25f6e4@meet.jitsi/_K-NQCAHGclH"}
+[2026-09-21T05:11:16.567Z] [INFO] [ConferenceTracker] Occupant left {"roomName":"newtests","occupantJid":"ee48b3aa-6cf5-454f-b374-e99f9c25f6e4@meet.jitsi/_K-NQCAHGclH","participantCount":3}
+[2026-09-21T05:11:16.568Z] [DEBUG] [SpawnController] Evaluating termination {"roomName":"newtests","languages":["hi"],"realParticipants":1,"existingAgents":2}
+[2026-09-21T05:11:16.569Z] [INFO] [SpawnController] Scheduling agent termination {"agentId":"newtests:hi","graceMs":60000}
+[2026-09-21T05:11:16.569Z] [INFO] [SpawnController] Scheduling agent termination {"agentId":"newtests:en","graceMs":60000}
+[2026-09-21T05:11:16.582Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:16.581Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track removed: audio from ee48b3aa
+[2026-09-21T05:11:16.584Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:16.583Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Disconnected audio source for: ee48b3aa
+[2026-09-21T05:11:16.585Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:16.583Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Removed audio element for: ee48b3aa
+[2026-09-21T05:11:16.585Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:16.583Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] User left: ee48b3aa
+[2026-09-21T05:11:16.586Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:16.584Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio subscription update details: JSHandle@object
+[2026-09-21T05:11:16.586Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:16.584Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Updating audio subscription: mode=Exclude, 2 source(s): JSHandle@array
+[2026-09-21T05:11:16.590Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:16.589Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Track removed: audio from ee48b3aa
+[2026-09-21T05:11:16.590Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:16.589Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] User left: ee48b3aa
+[2026-09-21T05:11:16.590Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:16.589Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Audio subscription update details: JSHandle@object
+[2026-09-21T05:11:16.590Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:16.589Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Updating audio subscription: mode=Exclude, 1 source(s): JSHandle@array
+[2026-09-21T05:11:16.608Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:16.608Z] [DEBUG] [ChromeLauncher] [Browser] [Bot] Stopping audio monitor for disconnected participant: ee48b3aa
+[2026-09-21T05:11:16.950Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:16.950Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:16.981Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:16.981Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:17.550Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:17.549Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:17.581Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:17.581Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:18.150Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:11:18.149Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:18.182Z] [DEBUG] [AgentManager] [newtests:hi] [2026-09-21T05:11:18.182Z] [DEBUG] [HeartbeatMonitor] Heartbeat received
+[2026-09-21T05:11:18.582Z] [DEBUG] [AgentManager] [newtests:en] [2026-09-21T05:1

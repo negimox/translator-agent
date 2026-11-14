@@ -255,6 +255,20 @@ function initRoom() {
           }
         }
 
+        // Per-speaker capture: keep Node informed of the speaker's declared language.
+        // Only for speakers that still have a capture node (a disconnected one just
+        // sent speaker-close; a (re)connected one announces it in speaker-open).
+        if (
+          window.__speakerNodes &&
+          window.__speakerNodes.has(participantId)
+        ) {
+          sendSpeakerControl({
+            type: "speaker-language",
+            speakerId: participantId,
+            language: newValue || "",
+          });
+        }
+
         updateBotAudioSubscription();
       }
     },
@@ -702,6 +716,10 @@ window.getAudioDebugInfo = function () {
     hasAudioInfra: !!audio,
     audioContextState: audio?.audioContext?.state,
     hasCaptureWorklet: !!audio?.captureWorklet,
+    perSpeakerCapture: !!audio?.perSpeakerCapture,
+    speakerNodes: window.__speakerNodes ? Array.from(window.__speakerNodes.keys()) : [],
+    mediaConnected: !!(audio?.media && audio.media.readyState === 1),
+    outputContextState: audio?.outputContext?.state,
     connectedSources: window.__audioSources?.size || 0,
     excludedParticipants: window.__excludedParticipants?.size || 0,
     botTargetLanguage: botTargetLanguage,
@@ -786,9 +804,109 @@ function connectParticipantAudio(participant) {
 }
 
 /**
+ * Sends a JSON control message on the /media socket (see AudioManager).
+ * Returns false (message dropped) when the socket is not open; speakers are
+ * re-announced by the socket's onopen handler, so a dropped message is safe.
+ */
+function sendSpeakerControl(msg) {
+  const audio = window.__translatorAudio;
+  if (!audio || typeof audio.sendControl !== "function") return false;
+  try {
+    return audio.sendControl(msg);
+  } catch (e) {
+    console.warn("[Bot] sendControl failed:", e);
+    return false;
+  }
+}
+
+/**
+ * Per-speaker capture: creates the worklet node for one participant, wires
+ * source -> node, registers it and announces the speaker to Node.
+ * The node batches 100 ms Int16 blocks, gates silence, and posts
+ * {type:"pcm", buffer}; we forward each as a binary capture frame.
+ */
+function connectSpeakerNode(audio, source, participantId) {
+  if (!window.__speakerNodes) {
+    window.__speakerNodes = new Map();
+  }
+
+  const node = new AudioWorkletNode(
+    audio.audioContext,
+    "translator-audio-processor",
+    {
+      processorOptions: {
+        speakerId: participantId,
+        rmsThreshold: audio.vadRmsThreshold,
+      },
+    },
+  );
+
+  node.port.onmessage = (e) => {
+    const data = e.data;
+    if (!data || data.type !== "pcm") return;
+    // Ignore frames from a node that has been replaced or closed.
+    if (window.__speakerNodes.get(participantId) !== node) return;
+    const live = window.__translatorAudio;
+    if (live && typeof live.sendCapture === "function") {
+      live.sendCapture(participantId, data.buffer); // dropped while disconnected
+    }
+  };
+
+  try {
+    source.connect(node);
+    // The node has no audible output; the silent sink just keeps it pulled.
+    if (audio.silentSink) {
+      node.connect(audio.silentSink);
+    }
+  } catch (e) {
+    node.port.onmessage = null;
+    try {
+      source.disconnect(node);
+    } catch (_) {
+      // not connected
+    }
+    try {
+      node.disconnect();
+    } catch (_) {
+      // not connected
+    }
+    throw e;
+  }
+  window.__speakerNodes.set(participantId, node);
+
+  sendSpeakerControl({
+    type: "speaker-open",
+    speakerId: participantId,
+    language:
+      (window.__participantLanguages &&
+        window.__participantLanguages.get(participantId)) ||
+      "",
+  });
+  console.log("[Bot] Per-speaker capture node created for:", participantId);
+  return node;
+}
+
+/**
  * Disconnects a participant's audio
  */
 function disconnectParticipantAudio(participantId) {
+  // Per-speaker capture node (if any): stop it and tell Node the speaker is gone.
+  const speakerNodes = window.__speakerNodes;
+  if (speakerNodes) {
+    const node = speakerNodes.get(participantId);
+    if (node) {
+      speakerNodes.delete(participantId); // first, so in-flight frames are ignored
+      try {
+        node.port.onmessage = null;
+        node.disconnect();
+      } catch (e) {
+        console.warn("[Bot] Error disconnecting speaker node:", e);
+      }
+      sendSpeakerControl({ type: "speaker-close", speakerId: participantId });
+      console.log("[Bot] Closed speaker node for:", participantId);
+    }
+  }
+
   const sources = window.__audioSources;
   if (sources) {
     const source = sources.get(participantId);
@@ -967,9 +1085,15 @@ function handleAudioTrackAdded(track, participantId) {
         // This captures the decoded audio that's now being pulled by the audio element
         const source = audio.audioContext.createMediaStreamSource(stream);
 
-        // Connect to our capture worklet
-        source.connect(audio.captureWorklet);
-        console.log("[Bot] Connected to capture worklet");
+        if (audio.perSpeakerCapture) {
+          // Per-speaker worklet node + speaker-open over the media socket
+          connectSpeakerNode(audio, source, participantId);
+          console.log("[Bot] Connected to per-speaker capture node");
+        } else {
+          // Legacy: connect to the shared capture worklet
+          source.connect(audio.captureWorklet);
+          console.log("[Bot] Connected to capture worklet");
+        }
 
         // Also connect to analyser for monitoring
         if (audio.analyser) {
@@ -1392,23 +1516,56 @@ window.playTranslatedAudioFromUrl = async function (audioUrl) {
     return { success: false, error: "Audio infrastructure not ready" };
   }
 
+  // New output path: decode in the 48 kHz output context (decodeAudioData resamples
+  // to the context rate) and push the samples into the shared playback ring.
+  // Fallback (no output context): the old AudioBufferSourceNode queue.
+  const useRing = !!(
+    audio.outputContext &&
+    audio.playbackWorklet &&
+    typeof audio.pushPlayback === "function"
+  );
+  const decodeContext = useRing ? audio.outputContext : audio.audioContext;
+
   try {
     const response = await fetch(audioUrl);
     if (!response.ok) {
       return { success: false, error: "Fetch failed: " + response.status };
     }
     const arrayBuffer = await response.arrayBuffer();
-    const audioBuffer = await audio.audioContext.decodeAudioData(arrayBuffer);
+    const audioBuffer = await decodeContext.decodeAudioData(arrayBuffer);
 
     console.log("[Bot] MP3 fetched and decoded from URL:", {
       url: audioUrl,
       duration: audioBuffer.duration.toFixed(2) + "s",
       sampleRate: audioBuffer.sampleRate,
       channels: audioBuffer.numberOfChannels,
+      path: useRing ? "ring" : "legacy-queue",
     });
 
+    if (useRing) {
+      const frames = audioBuffer.length;
+      const channels = audioBuffer.numberOfChannels;
+      const mono = new Float32Array(frames);
+      for (let c = 0; c < channels; c++) {
+        const data = audioBuffer.getChannelData(c);
+        for (let i = 0; i < frames; i++) {
+          mono[i] += data[i] / channels;
+        }
+      }
+      audio.pushPlayback(mono); // transfers mono.buffer
+      return {
+        success: true,
+        duration: audioBuffer.duration,
+        path: "ring",
+      };
+    }
+
     queueAudioPlayback(audioBuffer);
-    return { success: true, duration: audioBuffer.duration };
+    return {
+      success: true,
+      duration: audioBuffer.duration,
+      path: "legacy-queue",
+    };
   } catch (error) {
     console.error("[Bot] Failed to fetch/decode translated audio:", error);
     return { success: false, error: error.message || String(error) };
@@ -1503,12 +1660,30 @@ window.getPlaybackHealth = function () {
       ? audio.mediaStreamDestination.stream
       : null;
 
-  return {
+  const health = {
     trackPublished: localAudioTrack !== null,
     trackMuted: localAudioTrack ? localAudioTrack.isMuted() : true,
     destinationActive: destStream ? destStream.active : false,
     destinationTrackCount: destStream ? destStream.getAudioTracks().length : 0,
-    queueLength: playbackQueue.length,
-    isPlaying: isPlaying,
   };
+
+  if (audio && audio.playbackWorklet && audio.playbackStats) {
+    // Ring mode: levels are reported by the playback worklet every 250 ms;
+    // treat stale numbers (worklet stopped, context suspended) as empty.
+    const st = audio.playbackStats;
+    const fresh = st.lastLevelAt > 0 && Date.now() - st.lastLevelAt < 2000;
+    const queuedMs = fresh ? Math.round(st.queuedMs) : 0;
+    health.queuedMs = queuedMs;
+    health.queueLength = queuedMs > 0 ? 1 : 0; // compatibility with older consumers
+    health.isPlaying = queuedMs > 0;
+    health.underruns = st.underruns;
+    health.mediaConnected = !!(audio.media && audio.media.readyState === 1);
+    return health;
+  }
+
+  // Fallback (no 48 kHz output context): old AudioBufferSourceNode queue
+  health.queueLength = playbackQueue.length;
+  health.queuedMs = 0;
+  health.isPlaying = isPlaying;
+  return health;
 };

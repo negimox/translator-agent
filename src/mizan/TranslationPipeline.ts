@@ -11,6 +11,7 @@ import { TokenBucket, MIZAN_TOKEN_COSTS } from "./TokenBucket";
 import { TokenWaitQueue } from "./TokenWaitQueue";
 import { CircuitBreaker, CircuitState } from "./CircuitBreaker";
 import { ConversationContext } from "./ConversationContext";
+import type { SegmentTimeline } from "../engine/types";
 import {
   IRealtimeSTTProvider,
   ITranslationProvider,
@@ -49,6 +50,23 @@ export interface TranslationPipelineConfig {
    * was causing output to include prior conversation turns.
    */
   useConversationContext: boolean;
+  /**
+   * Include source/target text in the per-segment log line (LOG_TRANSCRIPTS).
+   * Turn off for production medical conversations. Defaults to true.
+   */
+  logTranscripts?: boolean;
+}
+
+/** Payload of the `segment_translated` event / "Segment translated" log line. */
+export interface SegmentTranslatedInfo {
+  segmentId: string;
+  speakerId?: string;
+  sourceLang: string;
+  /** Present only when logTranscripts is enabled. */
+  source?: string;
+  /** Present only when logTranscripts is enabled. */
+  target?: string;
+  provider: string;
 }
 
 export const DEFAULT_PIPELINE_CONFIG: TranslationPipelineConfig = {
@@ -69,6 +87,7 @@ export const DEFAULT_PIPELINE_CONFIG: TranslationPipelineConfig = {
   contextWindowSize: 5,
   contextStalenessMs: 30000,
   useConversationContext: false,
+  logTranscripts: true,
 };
 
 export class TranslationPipeline extends EventEmitter {
@@ -295,6 +314,8 @@ export class TranslationPipeline extends EventEmitter {
     }
 
     const sentenceId = `sent_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+    // Legacy path has no per-speaker audio start: speech start == commit time.
+    const sttCommitMs = Date.now();
 
     try {
       if (!this.circuitBreaker.allowRequest()) {
@@ -364,6 +385,18 @@ export class TranslationPipeline extends EventEmitter {
         return;
       }
 
+      const firstTargetTokenMs = Date.now();
+      this.logSegmentTranslated({
+        segmentId: sentenceId,
+        sourceLang:
+          translationResult.detectedSourceLanguage ||
+          resolvedSourceLanguage ||
+          "auto",
+        source: text,
+        target: translationResult.text,
+        provider: this.translationProvider?.name ?? "unknown",
+      });
+
       this.conversationContext.addTurn(text, translationResult.text);
 
       let audioBuffer;
@@ -379,6 +412,19 @@ export class TranslationPipeline extends EventEmitter {
       this.circuitBreaker.recordSuccess();
       this.totalSentencesProcessed++;
 
+      if (audioBuffer) {
+        const timeline: SegmentTimeline = {
+          segmentId: sentenceId,
+          speechStartMs: sttCommitMs,
+          sttCommitMs,
+          firstTargetTokenMs,
+          firstAudioByteMs: Date.now(),
+          audioDurationMs: 0, // unknown on the legacy path
+        };
+        logger.info("Segment timeline", { ...timeline });
+        this.emit("segment_timeline", timeline);
+      }
+
       if (this.onAudioReady && audioBuffer) {
         this.onAudioReady(audioBuffer, sentenceId);
       }
@@ -389,6 +435,22 @@ export class TranslationPipeline extends EventEmitter {
         error: String(err),
       });
     }
+  }
+
+  private logSegmentTranslated(info: {
+    segmentId: string;
+    speakerId?: string;
+    sourceLang: string;
+    source: string;
+    target: string;
+    provider: string;
+  }): void {
+    const { source, target, ...rest } = info;
+    const payload: SegmentTranslatedInfo = this.config.logTranscripts === false
+      ? rest
+      : { ...rest, source, target };
+    logger.info("Segment translated", { ...payload });
+    this.emit("segment_translated", payload);
   }
 
   private mapLanguageCode(code: string): string {

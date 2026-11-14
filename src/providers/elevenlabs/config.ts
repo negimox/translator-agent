@@ -8,6 +8,16 @@
 import { VoiceConfig } from "../types";
 
 /**
+ * Converts the REST base URL (e.g. https://api.elevenlabs.io/v1) plus a path
+ * into a WebSocket URL. ws:// and wss:// bases pass through, so tests can point
+ * at a local server.
+ */
+export function toWebSocketUrl(baseUrl: string, path: string): string {
+  const base = baseUrl.replace(/\/+$/, "").replace(/^http/i, "ws");
+  return `${base}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+/**
  * ElevenLabs API endpoints.
  */
 export const ELEVENLABS_API = {
@@ -30,6 +40,17 @@ export const ELEVENLABS_MODELS = {
   ELEVEN_MULTILINGUAL_V2: "eleven_multilingual_v2",
   /** Fast turbo model */
   ELEVEN_TURBO_V2_5: "eleven_turbo_v2_5",
+  /**
+   * Most expressive real-time model (~100 ms median, 90+ languages incl. Hindi,
+   * Arabic, Urdu). Served over the Text-to-Dialogue WebSocket, one voice per
+   * connection. Availability on the account is verified by the Task 0A probe.
+   */
+  ELEVEN_V4_TURBO: "eleven_v4_turbo",
+  /**
+   * Conversational variant of v3 for the Text-to-Dialogue WebSocket
+   * (exactly one voice per connection). Alternative if v4 turbo is unavailable.
+   */
+  ELEVEN_V3_CONVERSATIONAL: "eleven_v3_conversational",
 } as const;
 
 /**
@@ -40,74 +61,163 @@ export const ELEVENLABS_STT_MODELS = {
   SCRIBE_V2: "scribe_v2",
   /** Realtime WebSocket STT - ~150ms latency */
   SCRIBE_V2_REALTIME: "scribe_v2_realtime",
+  /** Realtime STT with turn prediction and multilang mode (raw WebSocket only) */
+  SCRIBE_V3_LIVE: "scribe_v3_live",
 } as const;
 
 /**
- * Voice configurations per language.
- * Based on elevenlabs_voices.json analysis (April 2026).
+ * Voice pools per language (voice IDs from the April 2026 elevenlabs_voices.json analysis).
  *
- * Key findings:
- * - Sarah (EXAVITQu4vr4xnSDxMaL): Only voice verified for Arabic, also has Hindi
- * - Nichalia (acCWxmzPBgXdHwA63uzP): Best multi-language voice (18 langs), Hindi verified
- * - Roger (CwhRBWXzGAHq8TQ4Fs17): Male English voice with flash support
+ * Each language maps to a POOL: `pickVoice(lang, speakerId)` hashes the speaker
+ * id into it so a speaker keeps one voice for the whole meeting and two speakers
+ * of the same language get different voices once a pool has 2+ entries.
+ * `getVoiceConfig(lang)` returns the first entry (legacy engine behaviour).
+ *
+ * To add a voice, append a VoiceConfig to the language's array, or set the
+ * ELEVENLABS_VOICES env var to JSON, e.g.
+ *   {"ar":[{"voiceId":"...","name":"X","gender":"male"},{"voiceId":"..."}]}
+ * (an env entry replaces that language's pool; `model` defaults to the
+ * language's first built-in entry or eleven_v3).
+ *
+ * Notes:
+ * - Sarah (EXAVITQu4vr4xnSDxMaL): verified for Arabic, also has Hindi; used as the fallback voice
+ * - Nichalia (acCWxmzPBgXdHwA63uzP): multi-language voice (18 langs), Hindi verified
  * - No Urdu-verified voices - must use eleven_v3 model
  */
-export const ELEVENLABS_VOICES: Record<string, VoiceConfig> = {
-  // Arabic - George for warm, captivating storytelling tone
-  ar: {
-    voiceId: "JBFqnCBsd6RMkjVDRZzb",
-    model: ELEVENLABS_MODELS.ELEVEN_MULTILINGUAL_V2,
-    verified: false,
-    name: "George",
-    gender: "male",
-  },
+const DEFAULT_VOICE_POOLS: Record<string, VoiceConfig[]> = {
+  // Arabic - Ahmed (deep, calm, modern standard Arabic; professional voice)
+  ar: [
+    {
+      voiceId: "6cFz1T5FQxQS8Xk88qQi",
+      model: ELEVENLABS_MODELS.ELEVEN_MULTILINGUAL_V2,
+      verified: false,
+      name: "Ahmed",
+      gender: "male",
+    },
+  ],
 
-  // Urdu - Reva (gentle, warm narration)
-  ur: {
-    voiceId: "UT6USLtoAlXHj5k4sOLY",
-    model: ELEVENLABS_MODELS.ELEVEN_V3,
-    verified: false,
-    name: "Reva",
-    gender: "female",
-  },
+  // Urdu - Kamran M (young, standard Urdu; professional voice)
+  ur: [
+    {
+      voiceId: "GnmcdQ5D9NktfEwK2h3j",
+      model: ELEVENLABS_MODELS.ELEVEN_V3,
+      verified: false,
+      name: "Kamran M",
+      gender: "male",
+    },
+  ],
 
-  // English - River (relaxed, calm, informative)
-  en: {
-    voiceId: "CwhRBWXzGAHq8TQ4Fs17",
-    model: ELEVENLABS_MODELS.ELEVEN_FLASH_V2_5,
-    verified: true,
-    name: "Roger",
-    gender: "male",
-  },
+  // English - Patrick (American, professional narrator voice)
+  en: [
+    {
+      voiceId: "zs057lc0shdaAFXkm2Fm",
+      model: ELEVENLABS_MODELS.ELEVEN_FLASH_V2_5,
+      verified: true,
+      name: "Patrick",
+      gender: "male",
+    },
+  ],
 
-  // Hindi
-  hi: {
-    voiceId: "UT6USLtoAlXHj5k4sOLY",
-    model: ELEVENLABS_MODELS.ELEVEN_FLASH_V2_5,
-    verified: true,
-    name: "Reva",
-    gender: "female",
-  },
+  // Hindi - Ahmed (standard Hindi, confident; professional voice)
+  hi: [
+    {
+      voiceId: "k7nOSUCadIEwB6fdJmbw",
+      model: ELEVENLABS_MODELS.ELEVEN_FLASH_V2_5,
+      verified: true,
+      name: "Ahmed",
+      gender: "male",
+    },
+  ],
 };
 
 /**
- * Gets the voice configuration for a language.
+ * Parses an `ELEVENLABS_VOICES` JSON override into pools merged over `base`.
+ * Accepts `{ lang: VoiceConfig | VoiceConfig[] }`; entries need only `voiceId`.
+ * Invalid JSON or invalid entries are ignored (returns `base` untouched for
+ * invalid JSON) so a typo never prevents startup.
+ */
+export function parseVoicesOverride(
+  json: string | undefined,
+  base: Record<string, VoiceConfig[]> = DEFAULT_VOICE_POOLS,
+): Record<string, VoiceConfig[]> {
+  const result: Record<string, VoiceConfig[]> = { ...base };
+  if (!json || !json.trim()) return result;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(json);
+  } catch {
+    return result;
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return result;
+
+  for (const [lang, raw] of Object.entries(parsed as Record<string, unknown>)) {
+    const defaultModel = base[lang]?.[0]?.model ?? ELEVENLABS_MODELS.ELEVEN_V3;
+    const entries = Array.isArray(raw) ? raw : [raw];
+    const pool: VoiceConfig[] = [];
+    for (const e of entries) {
+      if (!e || typeof e !== "object") continue;
+      const v = e as Partial<VoiceConfig>;
+      if (typeof v.voiceId !== "string" || !v.voiceId) continue;
+      pool.push({
+        voiceId: v.voiceId,
+        model: typeof v.model === "string" && v.model ? v.model : defaultModel,
+        verified: v.verified === true,
+        ...(typeof v.name === "string" ? { name: v.name } : {}),
+        ...(v.gender === "male" || v.gender === "female" || v.gender === "neutral"
+          ? { gender: v.gender }
+          : {}),
+      });
+    }
+    if (pool.length > 0) result[lang] = pool;
+  }
+  return result;
+}
+
+/** Voice pools per language, with the optional `ELEVENLABS_VOICES` env override applied. */
+export const ELEVENLABS_VOICES: Record<string, VoiceConfig[]> = parseVoicesOverride(
+  process.env.ELEVENLABS_VOICES,
+);
+
+/** Fallback for languages without a pool: Sarah on eleven_v3 (broadest language support). */
+const FALLBACK_VOICE: VoiceConfig = {
+  voiceId: "EXAVITQu4vr4xnSDxMaL",
+  model: ELEVENLABS_MODELS.ELEVEN_V3,
+  verified: false,
+  name: "Sarah (fallback)",
+  gender: "female",
+};
+
+/**
+ * Gets the primary (first pool entry) voice configuration for a language.
  * Falls back to eleven_v3 with Sarah voice for unsupported languages.
  */
 export function getVoiceConfig(language: string): VoiceConfig {
-  const config = ELEVENLABS_VOICES[language];
-  if (config) {
-    return config;
-  }
+  return ELEVENLABS_VOICES[language]?.[0] ?? FALLBACK_VOICE;
+}
 
-  // Fallback: Use Sarah with eleven_v3 (broadest language support)
-  return {
-    voiceId: "EXAVITQu4vr4xnSDxMaL",
-    model: ELEVENLABS_MODELS.ELEVEN_V3,
-    verified: false,
-    name: "Sarah (fallback)",
-    gender: "female",
-  };
+/** FNV-1a 32-bit hash: stable across runs and platforms. */
+function hashString(s: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h >>> 0;
+}
+
+/**
+ * Picks a voice for a speaker from the language's pool. The same
+ * (language, speakerId) always yields the same voice; different speakers
+ * spread across the pool.
+ */
+export function pickVoice(
+  language: string,
+  speakerId: string,
+  pools: Record<string, VoiceConfig[]> = ELEVENLABS_VOICES,
+): VoiceConfig {
+  const pool = pools[language];
+  if (!pool || pool.length === 0) return FALLBACK_VOICE;
+  return pool[hashString(speakerId) % pool.length];
 }
 
 /**
@@ -198,8 +308,10 @@ export const ELEVENLABS_RATE_LIMITS = {
   TTS_CONCURRENCY_V2_V3: 5,
   /** TTS concurrent requests (Flash model) */
   TTS_CONCURRENCY_FLASH: 10,
-  /** STT concurrent requests */
+  /** STT concurrent requests (batch) */
   STT_CONCURRENCY: 20,
+  /** Realtime (WebSocket) STT concurrent sessions */
+  STT_REALTIME_CONCURRENCY: 15,
   /** Monthly credits */
   MONTHLY_CREDITS: 100_000,
 };

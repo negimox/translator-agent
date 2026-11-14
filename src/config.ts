@@ -87,7 +87,40 @@ export interface AgentConfig {
    * - 'mizan'                     → Mizan LLM only (legacy)
    * - 'deepl-with-mizan-fallback' → DeepL primary, Mizan fallback (default)
    */
-  translationProvider: "deepl" | "mizan" | "deepl-with-mizan-fallback";
+  translationProvider:
+    | "deepl"
+    | "mizan"
+    | "deepl-with-mizan-fallback"
+    | "mizan-with-deepl-fallback";
+
+  // ============================================================================
+  // Phase 7.2: natural voice, context-aware translation, streaming
+  // ============================================================================
+  /** 'legacy' = Phase 7.1 mixed-stream pipeline; 'cascade' = per-speaker streaming engine. */
+  engine: "legacy" | "cascade";
+  logTranscripts: boolean;
+  maxSpeakerSessions: number;
+  speakerIdleCloseMs: number;
+  maxOutputBacklogMs: number;
+  engineFailWindowMs: number;
+  maxPendingSegments: number;
+  sttModel: string;
+  sttCommitStrategy: "turn_prediction" | "vad";
+  sttKeyterms: string[];
+  mizanModelName: string;
+  mizanFallbackModelName: string;
+  mizanPromptVariant: "think" | "direct";
+  mizanStreaming: boolean;
+  contextTurns: number;
+  contextMaxAgeMs: number;
+  glossaryPath: string;
+  ttsModel: string;
+  /** e.g. pcm_24000 | pcm_48000 | mp3_44100_128 */
+  ttsOutputFormat: string;
+  stablePartials: number;
+  minClauseWords: number;
+  minSegmentWords: number;
+  fragmentHoldMs: number;
 
   // Translation settings (Phase 4)
   translationTemplatePattern: string; // e.g., 'translator_{source}_to_{target}'
@@ -206,10 +239,37 @@ export function loadConfig(): AgentConfig {
 
     // Translation provider selection
     translationProvider: (process.env.TRANSLATION_PROVIDER ||
-      "deepl-with-mizan-fallback") as
-      | "deepl"
-      | "mizan"
-      | "deepl-with-mizan-fallback",
+      "deepl-with-mizan-fallback") as AgentConfig["translationProvider"],
+
+    // Phase 7.2
+    engine: process.env.ENGINE === "cascade" ? "cascade" : "legacy",
+    logTranscripts: parseBoolEnv(process.env.LOG_TRANSCRIPTS, true),
+    maxSpeakerSessions: parseIntEnv(process.env.MAX_SPEAKER_SESSIONS, 4),
+    speakerIdleCloseMs: parseIntEnv(process.env.SPEAKER_IDLE_CLOSE_MS, 30000),
+    maxOutputBacklogMs: parseIntEnv(process.env.MAX_OUTPUT_BACKLOG_MS, 8000),
+    engineFailWindowMs: parseIntEnv(process.env.ENGINE_FAIL_WINDOW_MS, 30000),
+    maxPendingSegments: parseIntEnv(process.env.MAX_PENDING_SEGMENTS, 4),
+    sttModel: process.env.STT_MODEL || "scribe_v3_live",
+    sttCommitStrategy:
+      process.env.STT_COMMIT_STRATEGY === "vad" ? "vad" : "turn_prediction",
+    sttKeyterms: (process.env.STT_KEYTERMS || "")
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean),
+    mizanModelName: process.env.MIZAN_MODEL || "Qwen/Qwen2.5-7B-Instruct",
+    mizanFallbackModelName: process.env.MIZAN_FALLBACK_MODEL || "",
+    mizanPromptVariant:
+      process.env.MIZAN_PROMPT_VARIANT === "direct" ? "direct" : "think",
+    mizanStreaming: parseBoolEnv(process.env.MIZAN_STREAMING, false),
+    contextTurns: parseIntEnv(process.env.CONTEXT_TURNS, 3),
+    contextMaxAgeMs: parseIntEnv(process.env.CONTEXT_MAX_AGE_MS, 120000),
+    glossaryPath: process.env.GLOSSARY_PATH || "",
+    ttsModel: process.env.TTS_MODEL || "eleven_v4_turbo",
+    ttsOutputFormat: process.env.TTS_OUTPUT_FORMAT || "pcm_24000",
+    stablePartials: parseIntEnv(process.env.STABLE_PARTIALS, 3),
+    minClauseWords: parseIntEnv(process.env.MIN_CLAUSE_WORDS, 6),
+    minSegmentWords: parseIntEnv(process.env.MIN_SEGMENT_WORDS, 3),
+    fragmentHoldMs: parseIntEnv(process.env.FRAGMENT_HOLD_MS, 700),
 
     // Translation settings (Phase 4)
     translationTemplatePattern:

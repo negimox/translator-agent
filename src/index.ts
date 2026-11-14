@@ -86,6 +86,11 @@ async function main(): Promise<void> {
         baseUrl: config.mizanBaseUrl,
         timeoutMs: config.mizanTimeoutMs,
         templatePattern: config.translationTemplatePattern,
+        modelName: config.mizanModelName,
+        fallbackModelName: config.mizanFallbackModelName || undefined,
+        promptVariant: config.mizanPromptVariant,
+        streaming: config.mizanStreaming,
+        contextTurns: config.contextTurns,
       },
       deepl: {
         apiKey: config.deepLApiKey,

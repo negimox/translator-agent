@@ -1,15 +1,20 @@
 /**
  * Fallback Translation Provider
  *
- * Composite ITranslationProvider that tries a primary provider (DeepL)
- * and falls back to a secondary provider (Mizan LLM) when:
+ * Composite ITranslationProvider that tries a primary provider (DeepL by
+ * default; Mizan when TRANSLATION_PROVIDER=mizan-with-deepl-fallback) and
+ * falls back to the secondary provider when:
  *   - The primary is unavailable (network error, auth failure)
  *   - The primary doesn't support the requested language pair
  *   - The primary returns a non-retryable error
  *
  * This pattern means:
- *   - DeepL handles the vast majority of requests (fast, accurate, no context leaking)
- *   - Mizan LLM handles edge cases (outage, unsupported pairs)
+ *   - The primary handles the vast majority of requests
+ *   - The secondary handles edge cases (outage, unsupported pairs)
+ *
+ * The order is whatever the constructor receives (see ProviderFactory).
+ *
+ * translateStream() ALWAYS exists on this class (see its doc comment).
  */
 
 import { createLogger } from "../logger";
@@ -19,6 +24,7 @@ import {
   TranslationResponse,
   ProviderError,
 } from "./types";
+import { translateToStream } from "./translateStream";
 
 const logger = createLogger("FallbackTranslation");
 
@@ -69,9 +75,9 @@ export class FallbackTranslation implements ITranslationProvider {
    *   2. Primary throws any other error (network, timeout)
    *   3. Primary doesn't support the language pair
    *
-   * IMPORTANT: conversationContext is intentionally NOT forwarded to the primary
-   * (DeepL) — DeepL doesn't need it. It IS forwarded to the secondary (Mizan LLM)
-   * when falling back, so the LLM still has context if available.
+   * The full request, including `context` (Phase 7.2) and the legacy
+   * `conversationContext`, goes to both providers; each uses what it supports
+   * (DeepL: `context` field; Mizan: prompt context block).
    */
   async translate(request: TranslationRequest): Promise<TranslationResponse> {
     // Check if primary supports this language pair
@@ -82,14 +88,7 @@ export class FallbackTranslation implements ITranslationProvider {
 
     if (primarySupports) {
       try {
-        // For the primary (DeepL), strip conversation context — DeepL doesn't
-        // use it and passing it would be wasted bandwidth.
-        const primaryRequest: TranslationRequest = {
-          ...request,
-          conversationContext: undefined,
-        };
-
-        const result = await this.primary.translate(primaryRequest);
+        const result = await this.primary.translate(request);
         this.primarySuccessCount++;
 
         logger.debug("Primary translation succeeded", {
@@ -146,6 +145,99 @@ export class FallbackTranslation implements ITranslationProvider {
       this.secondaryFailureCount++;
       const errMsg = error instanceof Error ? error.message : String(error);
       logger.error("Both primary and secondary translation failed", {
+        primary: this.primary.name,
+        secondary: this.secondary.name,
+        error: errMsg,
+      });
+      throw error;
+    }
+  }
+
+  /**
+   * Streaming translation with fallback. ALWAYS defined (even if neither side
+   * can stream): sides without translateStream yield their single translate()
+   * result, so callers may use it unconditionally (or via translateToStream()).
+   *
+   * - Primary fails before yielding any text -> switch to the secondary.
+   * - Primary fails after yielding text -> end the segment with what was
+   *   produced (already spoken, cannot be retracted) and log it.
+   * - Secondary failing before any text rethrows; after text, it ends the segment.
+   * - Primary finishing with no text and no error is returned as-is (matches
+   *   translate(), which returns an empty translation unchanged).
+   */
+  async *translateStream(
+    request: TranslationRequest,
+  ): AsyncGenerator<string, void, undefined> {
+    const primarySupports = this.primary.supportsLanguagePair(
+      request.sourceLanguage,
+      request.targetLanguage,
+    );
+
+    if (primarySupports) {
+      let yielded = false;
+      try {
+        for await (const piece of translateToStream(this.primary, request)) {
+          if (!piece) continue;
+          yielded = true;
+          yield piece;
+        }
+        this.primarySuccessCount++;
+        return;
+      } catch (error) {
+        this.primaryFailureCount++;
+        const errMsg = error instanceof Error ? error.message : String(error);
+        if (yielded) {
+          logger.error("Primary stream failed mid-segment, ending with partial text", {
+            primary: this.primary.name,
+            error: errMsg,
+            targetLanguage: request.targetLanguage,
+          });
+          return;
+        }
+        logger.warn("Primary stream failed before first text, falling back to secondary", {
+          primary: this.primary.name,
+          secondary: this.secondary.name,
+          error: errMsg,
+          targetLanguage: request.targetLanguage,
+        });
+      }
+    } else {
+      logger.debug("Primary does not support language pair, streaming from secondary", {
+        primary: this.primary.name,
+        sourceLanguage: request.sourceLanguage,
+        targetLanguage: request.targetLanguage,
+      });
+    }
+
+    if (!this.secondary.supportsLanguagePair(request.sourceLanguage, request.targetLanguage)) {
+      throw new ProviderError(
+        `Neither ${this.primary.name} nor ${this.secondary.name} supports ` +
+          `${request.sourceLanguage}→${request.targetLanguage}`,
+        this.name,
+        0,
+        false,
+      );
+    }
+
+    let yielded = false;
+    try {
+      for await (const piece of translateToStream(this.secondary, request)) {
+        if (!piece) continue;
+        yielded = true;
+        yield piece;
+      }
+      this.secondarySuccessCount++;
+    } catch (error) {
+      this.secondaryFailureCount++;
+      const errMsg = error instanceof Error ? error.message : String(error);
+      if (yielded) {
+        logger.error("Secondary stream failed mid-segment, ending with partial text", {
+          secondary: this.secondary.name,
+          error: errMsg,
+        });
+        return;
+      }
+      logger.error("Both primary and secondary streaming translation failed", {
         primary: this.primary.name,
         secondary: this.secondary.name,
         error: errMsg,

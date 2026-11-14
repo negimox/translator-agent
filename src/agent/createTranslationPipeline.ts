@@ -41,6 +41,7 @@ export function createTranslationPipeline(
       tokenBucketCapacity: config.tokenBucketCapacity,
       tokenBucketRefillRate: config.tokenBucketRefillRate,
       maxPendingSentences: config.maxQueueLength,
+      logTranscripts: config.logTranscripts,
       circuitBreakerErrorThreshold: config.circuitBreakerErrorThreshold,
       circuitBreakerWindowMs: config.circuitBreakerWindowMs,
       circuitBreakerOpenTimeoutMs: config.circuitBreakerOpenTimeoutMs,

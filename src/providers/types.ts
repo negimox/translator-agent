@@ -43,6 +43,20 @@ export interface TranslationRequest {
   targetLanguage: string;
   /** Optional conversation context for continuity across chunks */
   conversationContext?: string;
+  /** Structured conversation context (Phase 7.2). */
+  context?: TranslationContext;
+}
+
+/**
+ * Conversation context handed to the translator (Phase 7.2).
+ */
+export interface TranslationContext {
+  /** Recent turns from all speakers, oldest first. */
+  history: Array<{ speaker: string; source: string; target?: string }>;
+  /** Target text already spoken for the current turn (early clauses). */
+  alreadySpoken?: string;
+  /** Terms to keep exactly (drug and clinic names). */
+  glossary?: Record<string, string>;
 }
 
 /**
@@ -111,11 +125,12 @@ export interface IRealtimeSTTProvider {
   readonly name: string;
 
   connect(): Promise<void>;
-  sendAudio(base64Audio: string): void;
+  /** Accepts base64 (legacy) or raw 16 kHz mono Int16 PCM. */
+  sendAudio(audio: string | Buffer): void;
   disconnect(): void;
   
   on(event: 'partial', listener: (data: { text: string; language: string }) => void): this;
-  on(event: 'committed', listener: (data: { text: string; language: string }) => void): this;
+  on(event: 'committed', listener: (data: { text: string; language: string; startMs?: number; endMs?: number }) => void): this;
   on(event: 'error', listener: (error: any) => void): this;
   on(event: 'close', listener: () => void): this;
   on(event: 'reconnected', listener: () => void): this;
@@ -139,6 +154,12 @@ export interface ITranslationProvider {
   translate(request: TranslationRequest): Promise<TranslationResponse>;
 
   /**
+   * Optional (Phase 7.2): yields target-language text as it is produced.
+   * Absent when the provider cannot stream; callers then use translate().
+   */
+  translateStream?(request: TranslationRequest): AsyncIterable<string>;
+
+  /**
    * Checks if a language pair is supported.
    * @param source Source language code
    * @param target Target language code
@@ -149,6 +170,23 @@ export interface ITranslationProvider {
    * Gets provider health status.
    */
   checkHealth(): Promise<{ healthy: boolean; latencyMs?: number }>;
+}
+
+/**
+ * Streaming TTS session (Phase 7.2). One per source speaker so prosody
+ * carries across clauses of a turn.
+ */
+export interface ITTSStream {
+  /** Send text as it arrives from the translator. */
+  write(text: string): void;
+  /** End of the current segment: force out buffered audio. */
+  flush(opts?: { endOfTurn?: boolean }): void;
+  close(): void;
+  /** pcm is 16-bit little-endian mono at sampleRate. */
+  on(e: "audio", l: (pcm: Buffer, sampleRate: number) => void): this;
+  /** All audio for the last flush has been delivered. */
+  on(e: "drained", l: () => void): this;
+  on(e: "error", l: (err: Error) => void): this;
 }
 
 /**
@@ -176,6 +214,12 @@ export interface ITTSProvider {
   synthesizeStream(
     request: TTSRequest,
   ): AsyncGenerator<Uint8Array, void, undefined>;
+
+  /** Optional (Phase 7.2): open a streaming session. */
+  openStream?(opts: {
+    language: string;
+    voiceId: string;
+  }): Promise<ITTSStream>;
 
   /**
    * Checks if a language is supported.

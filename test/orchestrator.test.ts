@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "events";
-import { ConferenceTracker } from "../src/orchestrator/ConferenceTracker";
+import { ConferenceTracker, prosodyTimeMs } from "../src/orchestrator/ConferenceTracker";
 import { SpawnController } from "../src/orchestrator/SpawnController";
 import type { OrchestratorConfig } from "../src/orchestrator/OrchestratorConfig";
 import type {
@@ -265,4 +265,31 @@ test("a planned stop is not respawned, and a crash loop gives up", async () => {
   assert.equal(hiSpawns, 3, "initial + 2 respawns, then it stops trying");
   assert.deepEqual(controller.getDiagnostics().crashLooping, [`${ROOM}:hi`]);
   controller.stop();
+});
+
+test("tracker converts event_sync's os.time() seconds to milliseconds", () => {
+  const tracker = new ConferenceTracker();
+  const seen: Array<[string, number]> = [];
+  tracker.on("recorder-joined", (e: { joinedAt: number }) => seen.push(["joined", e.joinedAt]));
+  tracker.on("recorder-left", (e: { leftAt: number }) => seen.push(["left", e.leftAt]));
+  const base = { room_name: ROOM, room_jid: `${ROOM}@muc.meet.jitsi`, is_breakout: false };
+  const recorder = jid("recorder", "hidden.meet.jitsi");
+  tracker.onRoomCreated({ ...base, event_name: "muc-room-created", created_at: 1795897200 });
+  tracker.onOccupantJoined({
+    ...base,
+    event_name: "muc-occupant-joined",
+    active_occupants_count: 1,
+    occupant: { occupant_jid: recorder, joined_at: 1795897294 },
+  });
+  tracker.onOccupantLeft({
+    ...base,
+    event_name: "muc-occupant-left",
+    active_occupants_count: 0,
+    occupant: { occupant_jid: recorder, joined_at: 1795897294, left_at: 1795897520 },
+  });
+  assert.equal(tracker.getRoom(ROOM)?.createdAt, 1795897200000);
+  assert.deepEqual(seen, [["joined", 1795897294000], ["left", 1795897520000]]);
+  assert.equal(prosodyTimeMs(1795897294123), 1795897294123, "milliseconds pass through");
+  assert.equal(prosodyTimeMs(0), undefined);
+  assert.equal(prosodyTimeMs(undefined), undefined);
 });

@@ -20,6 +20,16 @@ import {
 
 const logger = createLogger("ConferenceTracker");
 
+/**
+ * event_sync sends Prosody's os.time(): whole seconds since the epoch. The
+ * orchestrator works in milliseconds. Values that are already milliseconds
+ * (above 1e11, i.e. after 1973) are kept.
+ */
+export function prosodyTimeMs(t: number | null | undefined): number | undefined {
+  if (typeof t !== "number" || !Number.isFinite(t) || t <= 0) return undefined;
+  return t < 1e11 ? t * 1000 : t;
+}
+
 export interface ConferenceTrackerOptions {
   /** Display-name prefix of our translator bots (default "translator-"). */
   agentDisplayNamePrefix?: string;
@@ -85,7 +95,7 @@ export class ConferenceTracker extends EventEmitter {
       roomName: room_name,
       roomJid: room_jid,
       isBreakout: is_breakout || false,
-      createdAt: created_at || Date.now(),
+      createdAt: prosodyTimeMs(created_at) ?? Date.now(),
       participants: new Map(),
     };
 
@@ -126,7 +136,7 @@ export class ConferenceTracker extends EventEmitter {
       displayName,
       spokenLanguage:
         occupant.spoken_language || existing?.spokenLanguage || null,
-      joinedAt: occupant.joined_at || existing?.joinedAt || Date.now(),
+      joinedAt: prosodyTimeMs(occupant.joined_at) ?? existing?.joinedAt ?? Date.now(),
       kind: this.classify(occupant.occupant_jid, displayName),
     };
 
@@ -168,7 +178,7 @@ export class ConferenceTracker extends EventEmitter {
       this.emit("recorder-left", {
         roomName: room_name,
         occupantJid: occupant.occupant_jid,
-        leftAt: occupant.left_at || Date.now(),
+        leftAt: prosodyTimeMs(occupant.left_at) ?? Date.now(),
       });
     }
     logger.info("Occupant left", {

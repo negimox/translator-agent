@@ -24,7 +24,10 @@ import { AudioBridge } from "../audio/AudioBridge";
 import { MediaAudioBridge } from "../audio/MediaAudioBridge";
 import { OutputMixer } from "../audio/OutputMixer";
 import { ConversationLog } from "../engine/ConversationLog";
-import { SpeakerSessionManager } from "../engine/SpeakerSessionManager";
+import {
+  SpeakerSessionManager,
+  ManagerTranscriptEvent,
+} from "../engine/SpeakerSessionManager";
 import { JitsiConnection } from "../meeting/JitsiConnection";
 import { BotPageServer } from "../server/BotPageServer";
 import { HealthStatus, AgentHealthState } from "../health/HealthChecks";
@@ -68,6 +71,8 @@ export class TranslatorAgent {
   private translationPipeline: TranslationPipeline | null = null;
   // Phase 7.2: cascade engine (per-speaker sessions fed by the media socket)
   private speakerSessions: SpeakerSessionManager | null = null;
+  private transcriptListeners: Array<(t: ManagerTranscriptEvent) => void> =
+    [];
   private mediaBridge: MediaAudioBridge | null = null;
   private outputMixer: OutputMixer | null = null;
   // Phase 4: Audio output callback
@@ -81,6 +86,14 @@ export class TranslatorAgent {
       displayName: getDisplayName(config),
       meetingUrl: getMeetingUrl(config),
     });
+  }
+
+  /**
+   * Registers a listener for translated segments (source text, translation,
+   * speaker, timestamps). Used to build meeting transcripts (C-lite).
+   */
+  onTranscript(listener: (t: ManagerTranscriptEvent) => void): void {
+    this.transcriptListeners.push(listener);
   }
 
   /**
@@ -282,6 +295,15 @@ export class TranslatorAgent {
       mixer.push(a.segmentId, a.speakerId, a.pcm, a.sampleRate),
     );
     sessions.on("segment-end", (e) => mixer.end(e.segmentId));
+    sessions.on("transcript", (t: ManagerTranscriptEvent) => {
+      for (const listener of this.transcriptListeners) {
+        try {
+          listener(t);
+        } catch (err) {
+          logger.warn("Transcript listener failed", { error: String(err) });
+        }
+      }
+    });
     sessions.on("failed", (e) =>
       logger.warn("Speaker engine failed", {
         speakerId: e.speakerId,

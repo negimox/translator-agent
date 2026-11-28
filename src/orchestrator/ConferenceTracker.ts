@@ -8,6 +8,7 @@
 import { EventEmitter } from "events";
 import { createLogger } from "../logger";
 import {
+  ParticipantKind,
   TrackedRoom,
   TrackedParticipant,
   RoomCreatedEvent,
@@ -19,12 +20,51 @@ import {
 
 const logger = createLogger("ConferenceTracker");
 
+export interface ConferenceTrackerOptions {
+  /** Display-name prefix of our translator bots (default "translator-"). */
+  agentDisplayNamePrefix?: string;
+  /**
+   * JID domain prefixes of service clients that are not people: Jibri joins
+   * from the recorder/hidden domain, Jigasi transcribers from the hidden one.
+   */
+  serviceDomainPrefixes?: string[];
+}
+
+const DEFAULT_SERVICE_DOMAIN_PREFIXES = ["recorder.", "hidden."];
+
+/** Domain part of a JID ("node@domain/resource" -> "domain"). */
+function jidDomain(jid: string): string {
+  const at = jid.indexOf("@");
+  const rest = at >= 0 ? jid.slice(at + 1) : jid;
+  const slash = rest.indexOf("/");
+  return slash >= 0 ? rest.slice(0, slash) : rest;
+}
+
 export class ConferenceTracker extends EventEmitter {
   private rooms: Map<string, TrackedRoom> = new Map();
+  private agentPrefix: string;
+  private servicePrefixes: string[];
 
-  constructor() {
+  constructor(options: ConferenceTrackerOptions = {}) {
     super();
+    this.agentPrefix = options.agentDisplayNamePrefix || "translator-";
+    this.servicePrefixes =
+      options.serviceDomainPrefixes && options.serviceDomainPrefixes.length > 0
+        ? options.serviceDomainPrefixes
+        : DEFAULT_SERVICE_DOMAIN_PREFIXES;
     logger.info("ConferenceTracker initialized");
+  }
+
+  /** Classifies an occupant from its real JID and display name. */
+  classify(occupantJid: string, displayName?: string): ParticipantKind {
+    const domain = jidDomain(occupantJid);
+    if (this.servicePrefixes.some((p) => domain.startsWith(p))) {
+      return "recorder";
+    }
+    if (displayName && displayName.startsWith(this.agentPrefix)) {
+      return "agent";
+    }
+    return "participant";
   }
 
   /**
@@ -75,19 +115,37 @@ export class ConferenceTracker extends EventEmitter {
       event.is_breakout || false,
     );
 
+    // Prosody broadcasts the join presence (which carries spokenLanguage)
+    // before it fires muc-occupant-joined, and event_sync posts each event as
+    // its own HTTP request, so the language event often arrives first. Merge
+    // into what we already know instead of overwriting it.
+    const existing = room.participants.get(occupant.occupant_jid);
+    const displayName = occupant.nick || occupant.name || existing?.displayName;
     const participant: TrackedParticipant = {
       occupantJid: occupant.occupant_jid,
-      displayName: occupant.name,
-      spokenLanguage: null,
-      joinedAt: occupant.joined_at || Date.now(),
+      displayName,
+      spokenLanguage:
+        occupant.spoken_language || existing?.spokenLanguage || null,
+      joinedAt: occupant.joined_at || existing?.joinedAt || Date.now(),
+      kind: this.classify(occupant.occupant_jid, displayName),
     };
 
     room.participants.set(occupant.occupant_jid, participant);
     logger.info("Occupant joined", {
       roomName: room_name,
       occupantJid: occupant.occupant_jid,
+      kind: participant.kind,
+      spokenLanguage: participant.spokenLanguage,
       participantCount: room.participants.size,
     });
+
+    if (participant.kind === "recorder") {
+      this.emit("recorder-joined", {
+        roomName: room_name,
+        occupantJid: occupant.occupant_jid,
+        joinedAt: participant.joinedAt,
+      });
+    }
 
     this.emit("spawn-evaluation-needed", { roomName: room_name });
   }
@@ -104,7 +162,15 @@ export class ConferenceTracker extends EventEmitter {
       return;
     }
 
+    const leaving = room.participants.get(occupant.occupant_jid);
     room.participants.delete(occupant.occupant_jid);
+    if (leaving?.kind === "recorder") {
+      this.emit("recorder-left", {
+        roomName: room_name,
+        occupantJid: occupant.occupant_jid,
+        leftAt: occupant.left_at || Date.now(),
+      });
+    }
     logger.info("Occupant left", {
       roomName: room_name,
       occupantJid: occupant.occupant_jid,
@@ -129,11 +195,14 @@ export class ConferenceTracker extends EventEmitter {
     let participant = room.participants.get(occupant.occupant_jid);
     if (!participant) {
       // Participant not yet tracked (missed join event)
+      // The language event can arrive before the join event (see
+      // onOccupantJoined); the join will merge into this entry.
       participant = {
         occupantJid: occupant.occupant_jid,
         displayName: occupant.name,
         spokenLanguage: null,
         joinedAt: Date.now(),
+        kind: this.classify(occupant.occupant_jid, occupant.name),
       };
       room.participants.set(occupant.occupant_jid, participant);
     }
@@ -142,6 +211,7 @@ export class ConferenceTracker extends EventEmitter {
     participant.spokenLanguage = occupant.spoken_language;
     if (occupant.name) {
       participant.displayName = occupant.name;
+      participant.kind = this.classify(occupant.occupant_jid, occupant.name);
     }
 
     logger.info("Occupant language changed", {
@@ -199,11 +269,58 @@ export class ConferenceTracker extends EventEmitter {
 
     const languages = new Set<string>();
     for (const participant of room.participants.values()) {
-      if (participant.spokenLanguage) {
+      if (participant.kind === "participant" && participant.spokenLanguage) {
         languages.add(participant.spokenLanguage);
       }
     }
     return languages;
+  }
+
+  /**
+   * Number of people in the room who have picked a spoken language. These
+   * are the only occupants a translator can serve; bots, recorders and people
+   * still on the language dialog are left out. Use this instead of
+   * "participants minus agents", which counts an agent before it has joined.
+   */
+  getLanguageSpeakerCount(roomName: string): number {
+    const room = this.rooms.get(roomName);
+    if (!room) return 0;
+    let count = 0;
+    for (const participant of room.participants.values()) {
+      if (participant.kind === "participant" && participant.spokenLanguage) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  /** The recorder (Jibri) occupant in the room, if one is there. */
+  getRecorder(roomName: string): TrackedParticipant | undefined {
+    const room = this.rooms.get(roomName);
+    if (!room) return undefined;
+    for (const participant of room.participants.values()) {
+      if (participant.kind === "recorder") return participant;
+    }
+    return undefined;
+  }
+
+  /**
+   * Display name and language of the participant with this endpoint ID.
+   * Anonymous lib-jitsi-meet clients use the first 8 characters of their
+   * JID's node as the endpoint ID, which is what agents report as speakerId.
+   */
+  findByEndpointId(
+    roomName: string,
+    endpointId: string,
+  ): TrackedParticipant | undefined {
+    const room = this.rooms.get(roomName);
+    if (!room || !endpointId) return undefined;
+    const id = endpointId.toLowerCase();
+    for (const participant of room.participants.values()) {
+      const node = participant.occupantJid.split("@")[0].toLowerCase();
+      if (node.slice(0, 8) === id || node === id) return participant;
+    }
+    return undefined;
   }
 
   /**

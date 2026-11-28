@@ -8,6 +8,7 @@
 
 import express, { Express, Request, Response, NextFunction } from "express";
 import { Server } from "http";
+import { availableMemoryMb } from "./systemMemory";
 import { createLogger } from "../logger";
 import { OrchestratorConfig } from "./OrchestratorConfig";
 import { ConferenceTracker } from "./ConferenceTracker";
@@ -52,7 +53,14 @@ function validateLanguageEvent(body: unknown): body is {
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
+/** Optional status providers shown on /api/status. */
+export interface WebhookServerExtras {
+  spawnDiagnostics?: () => Record<string, unknown>;
+  transcripts?: () => Record<string, unknown>;
+}
+
 export class WebhookServer {
+  private extras: WebhookServerExtras;
   private config: OrchestratorConfig;
   private tracker: ConferenceTracker;
   private agentManager: AgentManager;
@@ -64,10 +72,12 @@ export class WebhookServer {
     config: OrchestratorConfig,
     tracker: ConferenceTracker,
     agentManager: AgentManager,
+    extras: WebhookServerExtras = {},
   ) {
     this.config = config;
     this.tracker = tracker;
     this.agentManager = agentManager;
+    this.extras = extras;
     this.app = express();
     this.app.use(express.json());
     this.setupAuthMiddleware();
@@ -217,9 +227,13 @@ export class WebhookServer {
   private setupRestApiRoutes(): void {
     // System health
     this.app.get("/api/health", (_req: Request, res: Response) => {
+      const agents = this.agentManager.getAllAgents();
       res.json({
         healthy: true,
         uptime: Date.now() - this.startedAt,
+        memoryAvailableMb: availableMemoryMb(),
+        totalAgents: agents.length,
+        runningAgents: agents.filter((a) => a.state === "running").length,
         timestamp: new Date().toISOString(),
       });
     });
@@ -233,6 +247,9 @@ export class WebhookServer {
         totalAgents: agents.length,
         activeAgents: agents.filter((a) => a.state === "running").length,
         totalRooms: rooms.length,
+        memoryAvailableMb: availableMemoryMb(),
+        spawn: this.extras.spawnDiagnostics?.(),
+        transcripts: this.extras.transcripts?.(),
         rooms,
         agents,
         timestamp: new Date().toISOString(),

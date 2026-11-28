@@ -17,6 +17,7 @@ export class AgentWatchdog {
   private config: OrchestratorConfig;
   private agentManager: AgentManager;
   private checkInterval: NodeJS.Timeout | null = null;
+  private restartTimes: Map<string, number[]> = new Map(); // agentId → restart timestamps
 
   constructor(config: OrchestratorConfig, agentManager: AgentManager) {
     this.config = config;
@@ -106,16 +107,33 @@ export class AgentWatchdog {
       return; // Not enough failures yet
     }
 
-    // Check restart limits
-    if (this.isRestartLimitExceeded(agent)) {
-      logger.error("Agent restart limit exceeded, marking as failed", {
+    // Check restart limits (sliding window, so old restarts stop counting)
+    const now = Date.now();
+    const recent = (this.restartTimes.get(agent.id) || []).filter(
+      (t) => now - t < this.config.restartWindowMs,
+    );
+    if (recent.length >= this.config.maxRestartsPerWindow) {
+      this.restartTimes.set(agent.id, recent);
+      logger.error("Agent restart limit exceeded, stopping it", {
         agentId: agent.id,
-        restartCount: agent.restartCount,
+        restartsInWindow: recent.length,
         maxRestarts: this.config.maxRestartsPerWindow,
+        windowMs: this.config.restartWindowMs,
       });
-      agent.state = "failed";
+      // Stop the process (it used to be left running as "failed"); the
+      // SpawnController decides whether a fresh agent is worth another try.
+      try {
+        await this.agentManager.killAgent(agent.id, "unhealthy");
+      } catch (error) {
+        logger.error("Failed to stop unhealthy agent", {
+          agentId: agent.id,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
       return;
     }
+    recent.push(now);
+    this.restartTimes.set(agent.id, recent);
 
     // Restart the agent
     logger.info("Restarting unhealthy agent", {
@@ -132,21 +150,6 @@ export class AgentWatchdog {
         error: errMsg,
       });
     }
-  }
-
-  /**
-   * Check if agent has exceeded restart limits within the window.
-   */
-  private isRestartLimitExceeded(agent: TrackedAgent): boolean {
-    const windowStart = Date.now() - this.config.restartWindowMs;
-    // Simple check: if spawnedAt is within the window and restartCount >= max
-    if (
-      agent.spawnedAt > windowStart &&
-      agent.restartCount >= this.config.maxRestartsPerWindow
-    ) {
-      return true;
-    }
-    return false;
   }
 
   /**

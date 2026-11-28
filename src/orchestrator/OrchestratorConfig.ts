@@ -18,6 +18,29 @@ export interface OrchestratorConfig {
   spawnCooldownMs: number;
   terminationGraceMs: number;
 
+  /**
+   * Admission control: an agent is spawned only if MemAvailable minus
+   * agentMemoryEstimateMb stays at or above minFreeMemoryMb. Measured on the
+   * production VM (2026-11-28): ~270 MB PSS per agent, 318 MB at startup.
+   */
+  minFreeMemoryMb: number;
+  agentMemoryEstimateMb: number;
+
+  /** Backoff for respawning an agent that exited without being asked to. */
+  respawnBaseDelayMs: number;
+  respawnMaxDelayMs: number;
+
+  /**
+   * Meeting transcripts (C-lite): "recorded" keeps them only while Jibri is
+   * recording the room, "always" for every translated meeting, "off" never.
+   */
+  transcriptsMode: "off" | "recorded" | "always";
+  transcriptDir: string;
+  transcriptRetentionDays: number;
+  transcriptFinalizeGraceMs: number;
+  /** Optional multipart upload target (field "file"); empty disables it. */
+  transcriptUploadUrl: string;
+
   botPagePortBase: number;
   healthPortBase: number;
 
@@ -56,6 +79,25 @@ export function loadOrchestratorConfig(): OrchestratorConfig {
     maxTotalAgents: parseIntEnv(process.env.MAX_TOTAL_AGENTS, 20),
     spawnCooldownMs: parseIntEnv(process.env.SPAWN_COOLDOWN_MS, 3000),
     terminationGraceMs: parseIntEnv(process.env.TERMINATION_GRACE_MS, 60000),
+
+    minFreeMemoryMb: parseIntEnv(process.env.MIN_FREE_MEMORY_MB, 400),
+    agentMemoryEstimateMb: parseIntEnv(process.env.AGENT_MEMORY_ESTIMATE_MB, 330),
+
+    respawnBaseDelayMs: parseIntEnv(process.env.RESPAWN_BASE_DELAY_MS, 2000),
+    respawnMaxDelayMs: parseIntEnv(process.env.RESPAWN_MAX_DELAY_MS, 30000),
+
+    transcriptsMode: parseTranscriptsMode(process.env.TRANSCRIPTS),
+    transcriptDir:
+      process.env.TRANSCRIPT_DIR || path.resolve(__dirname, "../../transcripts"),
+    transcriptRetentionDays: parseIntEnv(
+      process.env.TRANSCRIPT_RETENTION_DAYS,
+      14,
+    ),
+    transcriptFinalizeGraceMs: parseIntEnv(
+      process.env.TRANSCRIPT_FINALIZE_GRACE_MS,
+      15000,
+    ),
+    transcriptUploadUrl: process.env.TRANSCRIPT_UPLOAD_URL || "",
 
     botPagePortBase: parseIntEnv(process.env.BOT_PAGE_PORT_BASE, 3010),
     healthPortBase: parseIntEnv(process.env.HEALTH_PORT_BASE, 8090),
@@ -107,4 +149,11 @@ export function loadOrchestratorConfig(): OrchestratorConfig {
     logLevel:
       (process.env.LOG_LEVEL as OrchestratorConfig["logLevel"]) || "info",
   };
+}
+
+function parseTranscriptsMode(
+  value: string | undefined,
+): OrchestratorConfig["transcriptsMode"] {
+  const v = (value || "").trim().toLowerCase();
+  return v === "off" || v === "always" ? v : "recorded";
 }

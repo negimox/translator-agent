@@ -154,6 +154,32 @@ async function main(): Promise<void> {
     });
   }
 
+  // C-lite transcripts: forward each translated segment to the orchestrator,
+  // which keeps them only for recorded meetings. Text never goes to logs.
+  if (process.send) {
+    agent.onTranscript((t) => {
+      if (!process.connected) return;
+      try {
+        process.send!({
+          type: "transcript-segment",
+          targetLanguage: config.targetLanguage,
+          speakerId: t.speakerId,
+          segmentId: t.segmentId,
+          sourceLanguage: t.sourceLanguage ?? null,
+          source: t.source,
+          target: t.target,
+          speechStartMs: t.speechStartMs ?? null,
+          sttCommitMs: t.sttCommitMs ?? null,
+          sentAt: Date.now(),
+        });
+      } catch (err) {
+        logger.warn("Failed to send transcript segment", {
+          error: String(err),
+        });
+      }
+    });
+  }
+
   // Create and start health server
   healthServer = new HealthServer(config, agent);
 

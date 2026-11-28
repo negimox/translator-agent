@@ -292,7 +292,10 @@ export class ElevenLabsRealtimeSTT extends EventEmitter {
     });
 
     this.connection.on(RealtimeEvents.COMMITTED_TRANSCRIPT, (data) => {
-      logger.info("Committed transcript received", { text: data.text });
+      // Length only: these are medical conversations (text stays out of logs).
+      logger.debug("Committed transcript received", {
+        chars: data.text ? data.text.length : 0,
+      });
       if (!data.text) return;
       // Cache for previousText context on reconnect
       this.lastCommittedText = data.text;

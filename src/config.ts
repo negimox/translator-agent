@@ -258,7 +258,9 @@ export function loadConfig(): AgentConfig {
 
     // Phase 7.2
     engine: process.env.ENGINE === "cascade" ? "cascade" : "legacy",
-    logTranscripts: parseBoolEnv(process.env.LOG_TRANSCRIPTS, true),
+    // Off by default: transcripts are medical conversations. Set
+    // LOG_TRANSCRIPTS=true only for local debugging.
+    logTranscripts: parseBoolEnv(process.env.LOG_TRANSCRIPTS, false),
     maxSpeakerSessions: parseIntEnv(process.env.MAX_SPEAKER_SESSIONS, 4),
     speakerIdleCloseMs: parseIntEnv(process.env.SPEAKER_IDLE_CLOSE_MS, 30000),
     maxOutputBacklogMs: parseIntEnv(process.env.MAX_OUTPUT_BACKLOG_MS, 8000),

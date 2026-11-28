@@ -478,6 +478,9 @@ export class CascadeEngine
       segmentId: seg.segmentId,
       source: seg.text,
       target,
+      speechStartMs: seg.speechStartMs,
+      sttCommitMs: seg.commitMs ?? timeline.sttCommitMs,
+      sourceLanguage: sourceLanguage || this.detectedLanguage || undefined,
     };
     this.emit("transcript", transcript);
     logger.info(

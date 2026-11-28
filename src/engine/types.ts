@@ -26,6 +26,12 @@ export interface EngineTranscript {
   segmentId: string;
   source: string;
   target: string;
+  /** Epoch ms when the speech for this segment started (engine clock). */
+  speechStartMs?: number;
+  /** Epoch ms when STT committed the segment's text. */
+  sttCommitMs?: number;
+  /** Language the source text was spoken in, if known. */
+  sourceLanguage?: string;
 }
 
 export interface SpeechTranslationEngine {

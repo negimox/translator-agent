@@ -14,6 +14,7 @@ import { AgentManager } from "./AgentManager";
 import { SpawnController } from "./SpawnController";
 import { AgentWatchdog } from "./AgentWatchdog";
 import { WebhookServer } from "./WebhookServer";
+import { TranscriptCollector } from "./TranscriptCollector";
 
 const logger = createLogger("OrchestratorService");
 
@@ -25,6 +26,7 @@ export class OrchestratorService {
   private spawnController: SpawnController;
   private watchdog: AgentWatchdog;
   private webhookServer: WebhookServer;
+  private transcripts: TranscriptCollector;
 
   constructor(config: OrchestratorConfig) {
     this.config = config;
@@ -34,7 +36,9 @@ export class OrchestratorService {
       config.botPagePortBase,
       config.healthPortBase,
     );
-    this.tracker = new ConferenceTracker();
+    this.tracker = new ConferenceTracker({
+      agentDisplayNamePrefix: config.agentDisplayNamePrefix,
+    });
     this.agentManager = new AgentManager(config, this.portAllocator);
     // Wire tracker reference into AgentManager for room language lookups
     // (used during agent restarts to compute per-agent SOURCE_LANGUAGE)
@@ -45,10 +49,25 @@ export class OrchestratorService {
       this.agentManager,
     );
     this.watchdog = new AgentWatchdog(config, this.agentManager);
+    this.transcripts = new TranscriptCollector(
+      {
+        mode: config.transcriptsMode,
+        dir: config.transcriptDir,
+        retentionDays: config.transcriptRetentionDays,
+        finalizeGraceMs: config.transcriptFinalizeGraceMs,
+        uploadUrl: config.transcriptUploadUrl,
+      },
+      this.tracker,
+      this.agentManager,
+    );
     this.webhookServer = new WebhookServer(
       config,
       this.tracker,
       this.agentManager,
+      {
+        spawnDiagnostics: () => this.spawnController.getDiagnostics(),
+        transcripts: () => this.transcripts.getStatus(),
+      },
     );
 
     logger.info("OrchestratorService created");
@@ -65,6 +84,13 @@ export class OrchestratorService {
 
     // Start the spawn controller (listens to tracker events)
     this.spawnController.start();
+
+    // Start transcript collection (recording option C-lite)
+    try {
+      this.transcripts.start();
+    } catch (error) {
+      logger.error("Transcripts unavailable", { error: String(error) });
+    }
 
     // Start the watchdog (health monitoring)
     this.watchdog.start();
@@ -90,6 +116,9 @@ export class OrchestratorService {
 
     // Kill all running agents
     await this.agentManager.killAllAgents();
+
+    // Write out transcripts still open
+    await this.transcripts.stop();
 
     // Stop webhook server last
     await this.webhookServer.stop();

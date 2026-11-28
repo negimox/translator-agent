@@ -5,3 +5,4 @@ dist
 debug_chunks/
 logs/
 docs/probe/voices/*.wav
+transcripts/

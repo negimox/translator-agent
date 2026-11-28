@@ -10,12 +10,21 @@ export type AgentState =
   | "stopped"
   | "failed";
 
+/**
+ * What an occupant is, judged from its JID and display name.
+ * - participant: a person (or anything we can't tell apart from one)
+ * - agent: one of our translator bots
+ * - recorder: Jibri or another hidden service client (recorder./hidden. domains)
+ */
+export type ParticipantKind = "participant" | "agent" | "recorder";
+
 /** Tracked participant in a conference room */
 export interface TrackedParticipant {
   occupantJid: string;
   displayName?: string;
   spokenLanguage: string | null;
   joinedAt: number;
+  kind: ParticipantKind;
 }
 
 /** Tracked conference room */
@@ -40,6 +49,34 @@ export interface TrackedAgent {
   restartCount: number;
   lastHealthCheck: number | null;
   consecutiveHealthFailures: number;
+  /**
+   * Why the orchestrator stopped this agent, set before it is killed.
+   * Unset when the process exits on its own (a crash or a dropped meeting).
+   */
+  stopReason?: AgentStopReason;
+}
+
+/**
+ * Why the orchestrator stopped an agent. Only "requested" (not needed any
+ * more) and "restart" (the watchdog replaces it) are planned exits; the others
+ * mean the room still needs a translator, so the agent is spawned again.
+ */
+export type AgentStopReason =
+  | "requested"
+  | "restart"
+  | "startup-timeout"
+  | "unhealthy";
+
+/** Payload of AgentManager's "agent-exited" event. */
+export interface AgentExitedEvent {
+  agentId: string;
+  roomName: string;
+  language: string;
+  code: number | null;
+  signal: string | null;
+  /** True when the orchestrator meant to stop it and no replacement is due. */
+  planned: boolean;
+  stopReason?: AgentStopReason;
 }
 
 /** Webhook event payloads from Prosody event_sync */
@@ -80,6 +117,10 @@ export interface OccupantJoinedEvent {
     email?: string;
     id?: string;
     joined_at: number;
+    /** Display name from the join presence (newer event_sync only). */
+    nick?: string;
+    /** spokenLanguage from the join presence (newer event_sync only). */
+    spoken_language?: string | null;
   };
 }
 
@@ -134,7 +175,30 @@ export interface AgentReadyMessage {
   type: "agent-ready";
 }
 
+/** A translated segment, sent by an agent for the meeting transcript. */
+export interface TranscriptSegmentMessage {
+  type: "transcript-segment";
+  targetLanguage: string;
+  /** Endpoint ID of the speaker (first 8 chars of an anonymous JID node). */
+  speakerId: string;
+  segmentId: string;
+  sourceLanguage: string | null;
+  source: string;
+  target: string;
+  speechStartMs: number | null;
+  sttCommitMs: number | null;
+  sentAt: number;
+}
+
+/** AgentManager "agent-transcript" event: the IPC message plus its agent. */
+export interface AgentTranscriptEvent
+  extends Omit<TranscriptSegmentMessage, "type"> {
+  agentId: string;
+  roomName: string;
+}
+
 export type IPCMessage =
   | RateLimitUpdateMessage
   | MetricsMessage
-  | AgentReadyMessage;
+  | AgentReadyMessage
+  | TranscriptSegmentMessage;

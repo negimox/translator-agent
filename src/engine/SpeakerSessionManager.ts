@@ -85,6 +85,11 @@ export interface ManagerTranscriptEvent {
   segmentId: string;
   source: string;
   target: string;
+  /** Epoch ms the speech started / STT committed, when the engine knows. */
+  speechStartMs?: number;
+  sttCommitMs?: number;
+  /** Speaker's language: detected by the engine, else from the page. */
+  sourceLanguage?: string;
 }
 export interface ManagerFailedEvent {
   speakerId: string;
@@ -360,6 +365,9 @@ export class SpeakerSessionManager extends EventEmitter {
         segmentId: `${s.speakerId}:${t.segmentId}`,
         source: t.source,
         target: t.target,
+        speechStartMs: t.speechStartMs,
+        sttCommitMs: t.sttCommitMs,
+        sourceLanguage: t.sourceLanguage || s.language || undefined,
       };
       this.emit("transcript", ev);
     });

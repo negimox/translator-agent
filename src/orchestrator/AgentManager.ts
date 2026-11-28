@@ -8,14 +8,41 @@
 import { EventEmitter } from "events";
 import { ChildProcess, fork } from "child_process";
 import * as path from "path";
+import * as readline from "readline";
 import { createLogger } from "../logger";
-import { TrackedAgent, AgentState, RateLimitUpdateMessage } from "./types";
+import {
+  TrackedAgent,
+  AgentState,
+  AgentExitedEvent,
+  AgentStopReason,
+  AgentTranscriptEvent,
+  RateLimitUpdateMessage,
+  TranscriptSegmentMessage,
+} from "./types";
 import { OrchestratorConfig } from "./OrchestratorConfig";
 import { PortAllocator } from "./PortAllocator";
 import { ConferenceTracker } from "./ConferenceTracker";
 import { computePerAgentRateLimit } from "./rateLimit";
 
 const logger = createLogger("AgentManager");
+
+const CHILD_LEVEL = /\] \[(DEBUG|INFO|WARN|ERROR)\] /;
+
+/** Re-logs one line of agent output at the level the agent used. */
+function relayChildLine(
+  agentId: string,
+  line: string,
+  fallback: "debug" | "warn",
+  suffix = "",
+): void {
+  if (!line.trim()) return;
+  const level = (CHILD_LEVEL.exec(line)?.[1].toLowerCase() ?? fallback) as
+    | "debug"
+    | "info"
+    | "warn"
+    | "error";
+  logger[level](`[${agentId}${suffix}] ${line}`);
+}
 
 export class AgentManager extends EventEmitter {
   private config: OrchestratorConfig;
@@ -118,38 +145,43 @@ export class AgentManager extends EventEmitter {
         env: childEnv,
         stdio: ["pipe", "pipe", "pipe", "ipc"],
         silent: true,
+        // Own process group, so a force kill also takes down the agent's
+        // Chrome processes instead of leaving them running.
+        detached: process.platform !== "win32",
       });
 
       agent.pid = child.pid || null;
       this.processes.set(agentId, child);
 
-      // Pipe child stdout/stderr with agent prefix
+      // Pipe child stdout/stderr with agent prefix, at the level each line
+      // was logged with (stdout used to be relayed at debug, which hid the
+      // agents' info lines whenever the orchestrator ran at LOG_LEVEL=info).
       if (child.stdout) {
-        child.stdout.on("data", (data: Buffer) => {
-          const lines = data.toString().trim().split("\n");
-          for (const line of lines) {
-            logger.debug(`[${agentId}] ${line}`);
-          }
-        });
+        readline
+          .createInterface({ input: child.stdout })
+          .on("line", (line) => relayChildLine(agentId, line, "debug"));
       }
       if (child.stderr) {
-        child.stderr.on("data", (data: Buffer) => {
-          const lines = data.toString().trim().split("\n");
-          for (const line of lines) {
-            logger.warn(`[${agentId}:stderr] ${line}`);
-          }
-        });
+        readline
+          .createInterface({ input: child.stderr })
+          .on("line", (line) => relayChildLine(agentId, line, "warn", ":stderr"));
       }
 
-      // Handle child exit
+      // Handle child exit ("error" and "exit" can both fire; handle once)
+      let gone = false;
+      const onGone = (code: number | null, signal: string | null) => {
+        if (gone) return;
+        gone = true;
+        this.handleAgentExit(agentId, child, code, signal);
+      };
       child.on("exit", (code, signal) => {
         logger.info("Agent process exited", { agentId, code, signal });
-        this.handleAgentExit(agentId, code, signal);
+        onGone(code, signal);
       });
 
       child.on("error", (err) => {
         logger.error("Agent process error", { agentId, error: err.message });
-        this.handleAgentExit(agentId, 1, null);
+        onGone(1, null);
       });
 
       // Handle IPC messages from child
@@ -163,7 +195,7 @@ export class AgentManager extends EventEmitter {
         const currentAgent = this.agents.get(agentId);
         if (currentAgent && currentAgent.state === "spawning") {
           logger.error("Agent startup timeout", { agentId });
-          this.killAgent(agentId).catch((err) =>
+          this.killAgent(agentId, "startup-timeout").catch((err) =>
             logger.error("Failed to kill timed-out agent", {
               agentId,
               error: String(err),
@@ -190,9 +222,14 @@ export class AgentManager extends EventEmitter {
   }
 
   /**
-   * Kills a running agent.
+   * Kills a running agent and waits for its process to exit.
+   * @param reason Why it is stopped. "requested" and "restart" are planned;
+   *   any other reason lets SpawnController start a replacement.
    */
-  async killAgent(agentId: string): Promise<void> {
+  async killAgent(
+    agentId: string,
+    reason: AgentStopReason = "requested",
+  ): Promise<void> {
     const agent = this.agents.get(agentId);
     if (!agent) {
       logger.warn("Agent not found for kill", { agentId });
@@ -204,40 +241,65 @@ export class AgentManager extends EventEmitter {
     }
 
     agent.state = "stopping";
+    agent.stopReason = agent.stopReason ?? reason;
     const child = this.processes.get(agentId);
+    const isAlive = (c: ChildProcess) =>
+      c.exitCode === null && c.signalCode === null;
 
-    if (child && child.connected) {
-      logger.info("Sending SIGTERM to agent", { agentId, pid: agent.pid });
-      child.kill("SIGTERM");
-
-      // Force kill after 10 seconds
-      const forceKillTimer = setTimeout(() => {
-        if (agent.state === "stopping") {
-          logger.warn("Force killing agent", { agentId });
-          try {
-            child.kill("SIGKILL");
-          } catch {
-            /* already dead */
-          }
-        }
-      }, 10000);
-
-      // Wait for exit
-      await new Promise<void>((resolve) => {
-        const onExit = () => {
-          clearTimeout(forceKillTimer);
-          resolve();
-        };
-        child.once("exit", onExit);
-        // Also resolve if already dead
-        if (!child.connected) {
-          clearTimeout(forceKillTimer);
-          resolve();
-        }
-      });
-    } else {
-      // No process or already disconnected
+    if (!child || !isAlive(child)) {
+      // Nothing left to stop.
       this.cleanupAgent(agentId);
+      return;
+    }
+
+    logger.info("Sending SIGTERM to agent", {
+      agentId,
+      pid: agent.pid,
+      reason: agent.stopReason,
+    });
+    try {
+      child.kill("SIGTERM");
+    } catch {
+      /* already dead */
+    }
+
+    // Force kill (whole process group, Chrome included) after 10 seconds
+    const forceKillTimer = setTimeout(() => {
+      if (isAlive(child)) {
+        logger.warn("Force killing agent", { agentId, pid: child.pid });
+        this.killProcessGroup(child, "SIGKILL");
+      }
+    }, 10000);
+
+    await new Promise<void>((resolve) => {
+      if (!isAlive(child)) {
+        resolve();
+        return;
+      }
+      child.once("exit", () => resolve());
+    });
+    clearTimeout(forceKillTimer);
+  }
+
+  /**
+   * Sends a signal to the agent's whole process group (it is forked
+   * detached, so its Chrome processes share the group), falling back to the
+   * agent process alone. Errors are ignored: the group may already be gone.
+   */
+  private killProcessGroup(child: ChildProcess, signal: NodeJS.Signals): void {
+    if (!child.pid) return;
+    try {
+      if (process.platform !== "win32") {
+        process.kill(-child.pid, signal);
+        return;
+      }
+    } catch {
+      /* group gone or not a group leader; fall back */
+    }
+    try {
+      child.kill(signal);
+    } catch {
+      /* already dead */
     }
   }
 
@@ -347,7 +409,7 @@ export class AgentManager extends EventEmitter {
       restartCount,
     });
 
-    await this.killAgent(agentId);
+    await this.killAgent(agentId, "restart");
 
     // Look up current room languages from ConferenceTracker for correct
     // SOURCE_LANGUAGE computation on restart.
@@ -432,11 +494,31 @@ export class AgentManager extends EventEmitter {
    */
   private handleAgentExit(
     agentId: string,
+    child: ChildProcess,
     code: number | null,
     signal: string | null,
   ): void {
+    // Any Chrome left behind by the agent is in its process group.
+    this.killProcessGroup(child, "SIGKILL");
+
+    // A late exit from a process that has already been replaced.
+    if (this.processes.get(agentId) !== child) return;
+
+    const agent = this.agents.get(agentId);
     this.cleanupAgent(agentId);
-    this.emit("agent-exited", { agentId, code, signal });
+    if (agent) {
+      const stopReason = agent.stopReason;
+      const event: AgentExitedEvent = {
+        agentId,
+        roomName: agent.roomName,
+        language: agent.language,
+        code,
+        signal,
+        planned: stopReason === "requested" || stopReason === "restart",
+        stopReason,
+      };
+      this.emit("agent-exited", event);
+    }
 
     // Broadcast updated rate limits after an agent exits
     this.broadcastRateLimitUpdate();
@@ -485,6 +567,25 @@ export class AgentManager extends EventEmitter {
       }
     } else if (message.type === "metrics") {
       this.emit("agent-metrics", { agentId, metrics: message.pipelineMetrics });
+    } else if (message.type === "transcript-segment") {
+      const agent = this.agents.get(agentId);
+      if (
+        !agent ||
+        typeof message.source !== "string" ||
+        typeof message.target !== "string" ||
+        typeof message.speakerId !== "string"
+      ) {
+        return;
+      }
+      const { type: _type, ...segment } =
+        message as unknown as TranscriptSegmentMessage;
+      const event: AgentTranscriptEvent = {
+        ...segment,
+        agentId,
+        roomName: agent.roomName,
+        targetLanguage: agent.language,
+      };
+      this.emit("agent-transcript", event);
     }
   }
 }

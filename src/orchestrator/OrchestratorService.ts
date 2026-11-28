@@ -79,6 +79,10 @@ export class OrchestratorService {
   async start(): Promise<void> {
     logger.info("Starting OrchestratorService");
 
+    // Agents or Chrome left by an orchestrator that was killed would stay in
+    // their meetings as extra translators.
+    this.agentManager.reapOrphansFromPreviousRun();
+
     // Start the webhook server (receives Prosody events)
     await this.webhookServer.start();
 

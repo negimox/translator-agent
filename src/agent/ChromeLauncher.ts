@@ -92,6 +92,14 @@ export async function launchChrome(
     args: REQUIRED_CHROME_FLAGS,
     // Ignore HTTPS errors (useful for self-signed certs in dev)
     ignoreHTTPSErrors: true,
+    // The agent's own signal handler leaves the meeting and then closes
+    // Chrome. Puppeteer's handlers would close Chrome at once, before the
+    // leave, and Prosody would keep the translator in the room for its
+    // session hibernation time (15-60 s). Puppeteer still kills Chrome when
+    // the agent process exits.
+    handleSIGINT: false,
+    handleSIGTERM: false,
+    handleSIGHUP: false,
     // Default viewport for the agent
     defaultViewport: {
       width: 1280,

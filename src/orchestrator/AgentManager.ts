@@ -23,6 +23,12 @@ import { OrchestratorConfig } from "./OrchestratorConfig";
 import { PortAllocator } from "./PortAllocator";
 import { ConferenceTracker } from "./ConferenceTracker";
 import { computePerAgentRateLimit } from "./rateLimit";
+import {
+  AGENT_INSTANCE_ENV,
+  ORCHESTRATOR_PID_ENV,
+  isProcessAlive,
+  reapMarkedProcesses,
+} from "./processReaper";
 
 const logger = createLogger("AgentManager");
 
@@ -57,6 +63,26 @@ export class AgentManager extends EventEmitter {
     this.config = config;
     this.portAllocator = portAllocator;
     logger.info("AgentManager initialized");
+  }
+
+  /**
+   * Kills agents and Chrome processes left by an orchestrator that is no
+   * longer running (for example after it was SIGKILLed). Call once at
+   * startup, before any agent is spawned.
+   */
+  reapOrphansFromPreviousRun(): number[] {
+    const pids = reapMarkedProcesses(
+      (p) =>
+        p.orchestratorPid !== process.pid &&
+        (p.orchestratorPid === null || !isProcessAlive(p.orchestratorPid)),
+    );
+    if (pids.length > 0) {
+      logger.warn("Killed agent processes left by a previous orchestrator", {
+        count: pids.length,
+        pids,
+      });
+    }
+    return pids;
   }
 
   /**
@@ -130,6 +156,11 @@ export class AgentManager extends EventEmitter {
       healthPort,
       roomLanguages,
     );
+    // Chrome inherits these, so whatever the agent leaves behind can be
+    // found and killed after it exits (see processReaper).
+    const instanceId = `${agentId}#${Date.now()}#${Math.random().toString(36).slice(2, 10)}`;
+    childEnv[AGENT_INSTANCE_ENV] = instanceId;
+    childEnv[ORCHESTRATOR_PID_ENV] = String(process.pid);
 
     // Fork the child process
     const agentEntryPoint = path.resolve(__dirname, "../../dist/index.js");
@@ -145,8 +176,10 @@ export class AgentManager extends EventEmitter {
         env: childEnv,
         stdio: ["pipe", "pipe", "pipe", "ipc"],
         silent: true,
-        // Own process group, so a force kill also takes down the agent's
-        // Chrome processes instead of leaving them running.
+        // Own process group, so signals meant for the orchestrator's group
+        // (Ctrl-C in a terminal) reach the orchestrator, which stops agents
+        // in order. Chrome is NOT in this group: Puppeteer starts it detached
+        // in a group of its own, and processReaper cleans it up.
         detached: process.platform !== "win32",
       });
 
@@ -172,7 +205,7 @@ export class AgentManager extends EventEmitter {
       const onGone = (code: number | null, signal: string | null) => {
         if (gone) return;
         gone = true;
-        this.handleAgentExit(agentId, child, code, signal);
+        this.handleAgentExit(agentId, child, code, signal, instanceId);
       };
       child.on("exit", (code, signal) => {
         logger.info("Agent process exited", { agentId, code, signal });
@@ -267,6 +300,7 @@ export class AgentManager extends EventEmitter {
     const forceKillTimer = setTimeout(() => {
       if (isAlive(child)) {
         logger.warn("Force killing agent", { agentId, pid: child.pid });
+        // Chrome is cleaned up in handleAgentExit once the agent is gone.
         this.killProcessGroup(child, "SIGKILL");
       }
     }, 10000);
@@ -282,9 +316,10 @@ export class AgentManager extends EventEmitter {
   }
 
   /**
-   * Sends a signal to the agent's whole process group (it is forked
-   * detached, so its Chrome processes share the group), falling back to the
-   * agent process alone. Errors are ignored: the group may already be gone.
+   * Sends a signal to the agent's own process group (it is forked
+   * detached), falling back to the agent process alone. Chrome is not in
+   * this group; see processReaper. Errors are ignored: the group may
+   * already be gone.
    */
   private killProcessGroup(child: ChildProcess, signal: NodeJS.Signals): void {
     if (!child.pid) return;
@@ -497,9 +532,20 @@ export class AgentManager extends EventEmitter {
     child: ChildProcess,
     code: number | null,
     signal: string | null,
+    instanceId: string,
   ): void {
-    // Any Chrome left behind by the agent is in its process group.
+    // Anything still running in the agent's own process group.
     this.killProcessGroup(child, "SIGKILL");
+    // Chrome, in its own process group. After a normal shutdown the agent has
+    // already closed it and nothing is found; after a SIGKILL it would stay
+    // in the meeting as a second, silent translator.
+    const leftBehind = reapMarkedProcesses((p) => p.instance === instanceId);
+    if (leftBehind.length > 0) {
+      logger.warn("Killed processes the agent left behind", {
+        agentId,
+        pids: leftBehind,
+      });
+    }
 
     // A late exit from a process that has already been replaced.
     if (this.processes.get(agentId) !== child) return;

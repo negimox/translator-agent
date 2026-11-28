@@ -6,7 +6,9 @@ import * as os from "os";
 import * as path from "path";
 import {
   TranscriptCollector,
+  buildTranscript,
   buildUtterances,
+  renderTranscriptText,
   fileTimestamp,
   safeFileStem,
   StoredSegment,
@@ -163,4 +165,20 @@ test("a transcript left by a crash is recovered as incomplete on start", async (
   assert.equal(doc.utterances.length, 1);
   await c.stop();
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("legacy-engine segments are told apart by language, never merged across languages", () => {
+  const segments = [
+    // Hindi speech, translated to English by the en agent
+    seg({ speakerId: "mixed:hi", speakerName: null, speechStartMs: T0 + 3000, sttCommitMs: T0 + 3000 }),
+    // English speech at almost the same time, translated to Hindi by the hi agent
+    seg({ agentId: `${ROOM}:hi`, targetLanguage: "hi", speakerId: "mixed:en", speakerName: null, sourceLanguage: "en", source: "I have a fever", target: "मुझे बुखार है", speechStartMs: T0 + 3400, sttCommitMs: T0 + 3400 }),
+  ];
+  const u = buildUtterances(segments, T0);
+  assert.equal(u.length, 2);
+  assert.deepEqual(u.map((x) => Object.keys(x.translations)), [["en"], ["hi"]]);
+  const text = renderTranscriptText(buildTranscript(ROOM, T0, T0 + 10_000, "recording", segments, true));
+  assert.match(text, /\[00:03\] Speaker \(hi\): नमस्ते/);
+  assert.match(text, /\[00:03\] Speaker \(en\): I have a fever/);
+  assert.ok(!text.includes("mixed:"));
 });

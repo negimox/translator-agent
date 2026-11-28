@@ -32,6 +32,8 @@ import { JitsiConnection } from "../meeting/JitsiConnection";
 import { BotPageServer } from "../server/BotPageServer";
 import { HealthStatus, AgentHealthState } from "../health/HealthChecks";
 import { TranslationPipeline } from "../mizan";
+import type { SegmentTranscriptInfo } from "../mizan/TranslationPipeline";
+import { MIXED_SPEAKER_PREFIX } from "../orchestrator/types";
 import { getProviderFactory } from "../providers";
 import { createEngineFactory } from "./createEngineFactory";
 
@@ -94,6 +96,16 @@ export class TranslatorAgent {
    */
   onTranscript(listener: (t: ManagerTranscriptEvent) => void): void {
     this.transcriptListeners.push(listener);
+  }
+
+  private notifyTranscript(t: ManagerTranscriptEvent): void {
+    for (const listener of this.transcriptListeners) {
+      try {
+        listener(t);
+      } catch (err) {
+        logger.warn("Transcript listener failed", { error: String(err) });
+      }
+    }
   }
 
   /**
@@ -295,15 +307,7 @@ export class TranslatorAgent {
       mixer.push(a.segmentId, a.speakerId, a.pcm, a.sampleRate),
     );
     sessions.on("segment-end", (e) => mixer.end(e.segmentId));
-    sessions.on("transcript", (t: ManagerTranscriptEvent) => {
-      for (const listener of this.transcriptListeners) {
-        try {
-          listener(t);
-        } catch (err) {
-          logger.warn("Transcript listener failed", { error: String(err) });
-        }
-      }
-    });
+    sessions.on("transcript", (t: ManagerTranscriptEvent) => this.notifyTranscript(t));
     sessions.on("failed", (e) =>
       logger.warn("Speaker engine failed", {
         speakerId: e.speakerId,
@@ -373,6 +377,20 @@ export class TranslatorAgent {
       throw new Error("Translation pipeline unavailable: unexpected engine kind");
     }
     this.translationPipeline = result.pipeline;
+
+    // C-lite transcripts. This engine hears everyone mixed into one stream,
+    // so a segment has no speaker, only its language.
+    this.translationPipeline.on("segment_transcript", (t: SegmentTranscriptInfo) =>
+      this.notifyTranscript({
+        speakerId: MIXED_SPEAKER_PREFIX + (t.sourceLanguage ?? "unknown"),
+        segmentId: t.segmentId,
+        source: t.source,
+        target: t.target,
+        speechStartMs: t.sttCommitMs,
+        sttCommitMs: t.sttCommitMs,
+        sourceLanguage: t.sourceLanguage ?? undefined,
+      }),
+    );
 
     // Set audio output callback (Phase 5: Play translated audio)
     this.translationPipeline.setOnAudioReady(async (audio, chunkId) => {

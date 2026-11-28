@@ -175,11 +175,21 @@ export interface AgentReadyMessage {
   type: "agent-ready";
 }
 
+/**
+ * speakerId prefix for segments of the legacy engine, which hears everyone
+ * mixed into one stream: "mixed:<source language>". Speakers are told apart
+ * only by language, so utterances in different languages are never merged.
+ */
+export const MIXED_SPEAKER_PREFIX = "mixed:";
+
 /** A translated segment, sent by an agent for the meeting transcript. */
 export interface TranscriptSegmentMessage {
   type: "transcript-segment";
   targetLanguage: string;
-  /** Endpoint ID of the speaker (first 8 chars of an anonymous JID node). */
+  /**
+   * Endpoint ID of the speaker (first 8 chars of an anonymous JID node), or
+   * MIXED_SPEAKER_PREFIX + language on the legacy engine.
+   */
   speakerId: string;
   segmentId: string;
   sourceLanguage: string | null;

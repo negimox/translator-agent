@@ -69,6 +69,21 @@ export interface SegmentTranslatedInfo {
   provider: string;
 }
 
+/**
+ * Payload of the `segment_transcript` event: one translated segment for the
+ * meeting transcript (recording option C-lite). Unlike `segment_translated`
+ * it always carries the text, whatever logTranscripts says, and it is never
+ * logged.
+ */
+export interface SegmentTranscriptInfo {
+  segmentId: string;
+  /** Language STT heard, else the one the provider detected. */
+  sourceLanguage: string | null;
+  source: string;
+  target: string;
+  sttCommitMs: number;
+}
+
 export const DEFAULT_PIPELINE_CONFIG: TranslationPipelineConfig = {
   targetLanguage: "hi",
   translationTemplatePattern: "translator_{target}",
@@ -396,6 +411,18 @@ export class TranslationPipeline extends EventEmitter {
         target: translationResult.text,
         provider: this.translationProvider?.name ?? "unknown",
       });
+      const transcript: SegmentTranscriptInfo = {
+        segmentId: sentenceId,
+        sourceLanguage:
+          mappedLang ||
+          (translationResult.detectedSourceLanguage
+            ? this.mapLanguageCode(translationResult.detectedSourceLanguage)
+            : null),
+        source: text,
+        target: translationResult.text,
+        sttCommitMs,
+      };
+      this.emit("segment_transcript", transcript);
 
       this.conversationContext.addTurn(text, translationResult.text);
 

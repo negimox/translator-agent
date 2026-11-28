@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   TranslationPipeline,
   SegmentTranslatedInfo,
+  SegmentTranscriptInfo,
 } from "../src/mizan/TranslationPipeline";
 import type { SegmentTimeline } from "../src/engine/types";
 import { makeFakeFactory, flush } from "./helpers/fakes";
@@ -108,10 +109,36 @@ test("filtered and empty-translation sentences produce no log events", async () 
   const events: string[] = [];
   p.on("segment_translated", () => events.push("t"));
   p.on("segment_timeline", () => events.push("l"));
+  p.on("segment_transcript", () => events.push("s"));
   await p.start();
   stt.emit("committed", { text: "yeah", language: "eng" });
   stt.emit("committed", { text: "This is a test", language: "eng" });
   await flush();
   assert.deepEqual(events, []);
+  p.stop();
+});
+
+test("segment_transcript carries the text for the transcript even with logTranscripts=false", async () => {
+  const { p, stt } = setup({ logTranscripts: false });
+  const transcripts: SegmentTranscriptInfo[] = [];
+  p.on("segment_transcript", (e: SegmentTranscriptInfo) => transcripts.push(e));
+  await p.start();
+  const before = Date.now();
+  const lines = await captureLogs(async () => {
+    stt.emit("committed", { text: "Patient has a headache", language: "eng" });
+    stt.emit("committed", { text: "No language from STT" });
+    await flush();
+  });
+  assert.equal(transcripts.length, 2);
+  const [t, u] = transcripts;
+  assert.match(t.segmentId, /^sent_/);
+  assert.equal(t.source, "Patient has a headache");
+  assert.equal(t.target, "यह एक परीक्षण है");
+  assert.equal(t.sourceLanguage, "en", "STT's eng, normalised");
+  assert.ok(t.sttCommitMs >= before);
+  assert.equal(u.sourceLanguage, "en", "provider-detected EN when STT gives none");
+  const all = lines.join("\n");
+  assert.ok(!all.includes("headache"), "source text must not leak into logs");
+  assert.ok(!all.includes("परीक्षण"), "target text must not leak into logs");
   p.stop();
 });

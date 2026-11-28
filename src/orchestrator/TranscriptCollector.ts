@@ -22,7 +22,7 @@
 import * as fs from "fs";
 import * as path from "path";
 import { createLogger } from "../logger";
-import { AgentTranscriptEvent } from "./types";
+import { AgentTranscriptEvent, MIXED_SPEAKER_PREFIX } from "./types";
 
 const logger = createLogger("TranscriptCollector");
 
@@ -290,7 +290,9 @@ export function renderTranscriptText(doc: TranscriptDocument): string {
   lines.push(doc.notice);
   lines.push("");
   for (const u of doc.utterances) {
-    const who = u.speaker || u.speakerId;
+    const who =
+      u.speaker ||
+      (u.speakerId.startsWith(MIXED_SPEAKER_PREFIX) ? "Speaker" : u.speakerId);
     lines.push(`[${clock(u.start)}] ${who}${u.language ? ` (${u.language})` : ""}: ${u.text}`);
     for (const [lang, text] of Object.entries(u.translations).sort()) {
       lines.push(`        -> ${lang}: ${text}`);

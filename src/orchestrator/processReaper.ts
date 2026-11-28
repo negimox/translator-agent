@@ -1,146 +1,172 @@
 /**
- * Finds and kills processes an agent left behind.
+ * Finds and kills processes that translator agents left behind.
  *
  * Puppeteer starts Chrome detached, as the leader of its own process group,
  * so signalling the agent's process group does not reach it. When an agent
  * is SIGKILLed (force kill after a hung shutdown, the kernel OOM killer,
- * kill -9), its Chrome keeps running and stays in the meeting as a second,
- * silent translator (seen on the VM on 2026-11-28).
+ * kill -9), its Chrome keeps running, is re-parented to init (or a
+ * subreaper) and stays in the meeting as a second, silent translator (seen
+ * on the VM on 2026-11-28).
  *
- * Every agent is forked with two marker variables. Chrome inherits the
- * agent's environment, so its processes carry them too and can be found
- * through /proc/<pid>/environ even after the agent is gone. This only works
- * on Linux; elsewhere nothing is found and nothing is killed.
+ * Chrome on Linux zeroes its environment block when it sets its process
+ * title, so environment markers cannot identify it. Its command line
+ * survives. An orphaned agent Chrome is a process group leader owned by this
+ * user, started with a Puppeteer temporary profile, whose parent is not a
+ * node process any more (init or a subreaper adopted it). Agents themselves
+ * are node processes, which keep their environment, so they carry
+ * AGENT_MARKER_ENV. This needs /proc (Linux); elsewhere nothing is found and
+ * nothing is killed.
  */
 
 import * as fs from "fs";
 
-/** Unique per spawn: `<agentId>#<spawn time>#<random>`. */
-export const AGENT_INSTANCE_ENV = "TRANSLATOR_AGENT_INSTANCE";
-/** PID of the orchestrator that spawned the agent. */
-export const ORCHESTRATOR_PID_ENV = "TRANSLATOR_ORCHESTRATOR_PID";
-
-export interface MarkedProcess {
-  pid: number;
-  pgid: number | null;
-  instance: string;
-  orchestratorPid: number | null;
-}
+/** Puppeteer's temporary profile, used when no userDataDir is given. */
+const PUPPETEER_PROFILE = "puppeteer_dev_chrome_profile-";
+/** Set in the environment of every agent the orchestrator forks. */
+export const AGENT_MARKER_ENV = "TRANSLATOR_ORCHESTRATED";
+const ORCHESTRATOR_ENTRY = /orchestrator-main\.(?:js|ts)(?:\s|$)/;
+const NODE_BINARY = /^(?:\S*\/)?node(?:\d+)?$/;
 
 export interface ReaperOptions {
   procRoot?: string;
+  /** Only processes owned by this uid are considered (default: our uid). */
+  uid?: number;
   kill?: (pid: number, signal: NodeJS.Signals) => void;
-  selfPid?: number;
 }
 
-function envValue(environ: string, name: string): string | null {
-  const key = `${name}=`;
-  let start = environ.startsWith(key) ? 0 : -1;
-  if (start < 0) {
-    const at = environ.indexOf(`\0${key}`);
-    if (at < 0) return null;
-    start = at + 1;
-  }
-  const end = environ.indexOf("\0", start);
-  return environ.slice(start + key.length, end < 0 ? undefined : end);
+interface ProcInfo {
+  pid: number;
+  ppid: number;
+  pgid: number;
+  cmdline: string;
 }
 
-function readPgid(procRoot: string, pid: number): number | null {
+function readCmdline(procRoot: string, pid: number): string | null {
   try {
-    const stat = fs.readFileSync(`${procRoot}/${pid}/stat`, "latin1");
-    // "<pid> (<comm>) <state> <ppid> <pgrp> ..."; comm may contain spaces.
-    const fields = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
-    const pgid = Number(fields[2]);
-    return Number.isInteger(pgid) && pgid > 0 ? pgid : null;
+    const raw = fs.readFileSync(`${procRoot}/${pid}/cmdline`, "latin1");
+    return raw.replace(/\0+$/, "").replace(/\0/g, " ");
   } catch {
     return null;
   }
 }
 
-/** Lists the processes that carry an agent marker. */
-export function listMarkedProcesses(procRoot = "/proc"): MarkedProcess[] {
-  let names: string[];
+function readProc(procRoot: string, pid: number, uid?: number): ProcInfo | null {
   try {
-    names = fs.readdirSync(procRoot);
+    if (uid !== undefined && fs.statSync(`${procRoot}/${pid}`).uid !== uid) {
+      return null;
+    }
+    const stat = fs.readFileSync(`${procRoot}/${pid}/stat`, "latin1");
+    // "<pid> (<comm>) <state> <ppid> <pgrp> ..."; comm may contain spaces.
+    const fields = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
+    const cmdline = readCmdline(procRoot, pid);
+    if (cmdline === null) return null;
+    return { pid, ppid: Number(fields[1]), pgid: Number(fields[2]), cmdline };
+  } catch {
+    return null;
+  }
+}
+
+function listPids(procRoot: string): number[] {
+  try {
+    return fs
+      .readdirSync(procRoot)
+      .filter((name) => /^\d+$/.test(name))
+      .map(Number);
   } catch {
     return [];
   }
-  const found: MarkedProcess[] = [];
-  for (const name of names) {
-    if (!/^\d+$/.test(name)) continue;
-    let environ: string;
-    try {
-      // Unreadable for other users' processes; those are never ours.
-      environ = fs.readFileSync(`${procRoot}/${name}/environ`, "latin1");
-    } catch {
+}
+
+function defaultUid(): number | undefined {
+  return typeof process.getuid === "function" ? process.getuid() : undefined;
+}
+
+function parentMatches(procRoot: string, ppid: number, pattern: RegExp): boolean {
+  if (ppid <= 1) return false;
+  const parent = readCmdline(procRoot, ppid);
+  return parent !== null && pattern.test(parent);
+}
+
+function isNode(cmdline: string): boolean {
+  return NODE_BINARY.test(cmdline.split(" ")[0]);
+}
+
+function hasAgentMarker(procRoot: string, pid: number): boolean {
+  try {
+    const env = fs.readFileSync(`${procRoot}/${pid}/environ`, "latin1");
+    const entry = `${AGENT_MARKER_ENV}=1\0`;
+    return env.startsWith(entry) || env.includes(`\0${entry}`);
+  } catch {
+    return false;
+  }
+}
+
+/** Chrome process group leaders started by an agent that is gone. */
+export function findOrphanedAgentChromes(options: ReaperOptions = {}): number[] {
+  const procRoot = options.procRoot ?? "/proc";
+  const uid = options.uid ?? defaultUid();
+  const found: number[] = [];
+  for (const pid of listPids(procRoot)) {
+    const p = readProc(procRoot, pid, uid);
+    if (!p || p.pgid !== p.pid) continue;
+    if (!p.cmdline.includes("--user-data-dir=") || !p.cmdline.includes(PUPPETEER_PROFILE)) {
       continue;
     }
-    const instance = envValue(environ, AGENT_INSTANCE_ENV);
-    if (!instance) continue;
-    const pid = Number(name);
-    const orchestratorPid = Number(envValue(environ, ORCHESTRATOR_PID_ENV));
-    found.push({
-      pid,
-      pgid: readPgid(procRoot, pid),
-      instance,
-      orchestratorPid:
-        Number.isInteger(orchestratorPid) && orchestratorPid > 0
-          ? orchestratorPid
-          : null,
-    });
+    if (p.ppid > 1) {
+      // Still started by a live node process (its agent, or another script).
+      const parent = readCmdline(procRoot, p.ppid);
+      if (parent === null || isNode(parent)) continue;
+    }
+    found.push(pid);
   }
   return found;
 }
 
-/**
- * SIGKILLs every marked process that `match` selects. A process group is
- * killed as a whole only when its leader is one of the selected processes
- * (Chrome's browser process leads its group), which also catches group
- * members whose environment could not be read. The caller's own process and
- * process group are never signalled.
- *
- * @returns the PIDs of the selected processes
- */
-export function reapMarkedProcesses(
-  match: (p: MarkedProcess) => boolean,
-  options: ReaperOptions = {},
-): number[] {
+/** Agent processes whose orchestrator is gone. */
+export function findOrphanedAgents(options: ReaperOptions = {}): number[] {
   const procRoot = options.procRoot ?? "/proc";
-  const kill =
-    options.kill ?? ((pid: number, signal: NodeJS.Signals) => process.kill(pid, signal));
-  const selfPid = options.selfPid ?? process.pid;
-  const selfPgid = readPgid(procRoot, selfPid);
-
-  const victims = listMarkedProcesses(procRoot).filter(
-    (p) => p.pid !== selfPid && match(p),
-  );
-  const victimPids = new Set(victims.map((p) => p.pid));
-  const groups = new Set<number>();
-  for (const p of victims) {
-    if (p.pgid !== null && p.pgid !== selfPgid && victimPids.has(p.pgid)) {
-      groups.add(p.pgid);
-    }
+  const uid = options.uid ?? defaultUid();
+  const found: number[] = [];
+  for (const pid of listPids(procRoot)) {
+    const p = readProc(procRoot, pid, uid);
+    if (!p || !isNode(p.cmdline) || !hasAgentMarker(procRoot, pid)) continue;
+    if (parentMatches(procRoot, p.ppid, ORCHESTRATOR_ENTRY)) continue;
+    found.push(pid);
   }
-  const signal = (pid: number) => {
-    try {
-      kill(pid, "SIGKILL");
-    } catch {
-      /* already gone */
-    }
-  };
-  for (const pgid of groups) signal(-pgid);
-  for (const p of victims) {
-    if (p.pgid === null || !groups.has(p.pgid)) signal(p.pid);
-  }
-  return victims.map((p) => p.pid);
+  return found;
 }
 
-/** True while a process with this PID exists (it may belong to another user). */
-export function isProcessAlive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code === "EPERM";
+function killGroups(pids: number[], options: ReaperOptions): void {
+  const kill =
+    options.kill ?? ((pid: number, signal: NodeJS.Signals) => process.kill(pid, signal));
+  for (const pid of pids) {
+    try {
+      kill(-pid, "SIGKILL");
+    } catch {
+      try {
+        kill(pid, "SIGKILL");
+      } catch {
+        /* already gone */
+      }
+    }
   }
+}
+
+/** SIGKILLs every orphaned agent Chrome (its whole process group). */
+export function reapOrphanedAgentChromes(options: ReaperOptions = {}): number[] {
+  const pids = findOrphanedAgentChromes(options);
+  killGroups(pids, options);
+  return pids;
+}
+
+/**
+ * SIGKILLs agents left by an orchestrator that is gone (each agent leads its
+ * own group). Their Chrome processes become orphans once the agents are
+ * dead; call reapOrphanedAgentChromes afterwards. Only call this before this
+ * orchestrator has spawned agents: at that point no agent is ours.
+ */
+export function reapOrphanedAgents(options: ReaperOptions = {}): number[] {
+  const pids = findOrphanedAgents(options);
+  killGroups(pids, options);
+  return pids;
 }

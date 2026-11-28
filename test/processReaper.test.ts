@@ -4,30 +4,34 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import {
-  AGENT_INSTANCE_ENV,
-  ORCHESTRATOR_PID_ENV,
-  listMarkedProcesses,
-  reapMarkedProcesses,
+  AGENT_MARKER_ENV,
+  findOrphanedAgentChromes,
+  findOrphanedAgents,
+  reapOrphanedAgentChromes,
+  reapOrphanedAgents,
 } from "../src/orchestrator/processReaper";
 
-/** Builds a fake /proc with one entry per process. */
+const PROFILE = "--user-data-dir=/tmp/puppeteer_dev_chrome_profile-HTJjoH";
+const CHROME = "/home/padmin/.cache/puppeteer/chrome-headless-shell/linux-127.0.6533.88/chrome-headless-shell-linux64/chrome-headless-shell";
+
+/**
+ * Builds a fake /proc. Processes without `env` get a zeroed environ, like
+ * Chrome on Linux (it wipes it for its process title); node keeps its own.
+ */
 function fakeProc(
   root: string,
-  procs: Array<{ pid: number; pgid: number; env?: Record<string, string>; comm?: string; unreadable?: boolean }>,
+  procs: Array<{ pid: number; ppid: number; pgid: number; cmd: string[]; env?: Record<string, string> }>,
 ): void {
   for (const p of procs) {
     const dir = path.join(root, String(p.pid));
     fs.mkdirSync(dir);
-    const env = { PATH: "/usr/bin", ...(p.env ?? {}) };
-    if (!p.unreadable) {
-      fs.writeFileSync(
-        path.join(dir, "environ"),
-        Object.entries(env).map(([k, v]) => `${k}=${v}\0`).join(""),
-      );
-    }
+    const env = p.env ? Object.entries({ PATH: "/usr/bin", ...p.env }).map(([k, v]) => `${k}=${v}\0`).join("") : Buffer.alloc(64);
+    fs.writeFileSync(path.join(dir, "environ"), env);
+    fs.writeFileSync(path.join(dir, "cmdline"), p.cmd.join("\0") + "\0");
+    const comm = path.basename(p.cmd[0]).slice(0, 15);
     fs.writeFileSync(
       path.join(dir, "stat"),
-      `${p.pid} (${p.comm ?? "chrome"}) S 1 ${p.pgid} ${p.pgid} 0 -1 4194560 0 0`,
+      `${p.pid} (${comm}) S ${p.ppid} ${p.pgid} ${p.pgid} 0 -1 4194560 0 0`,
     );
   }
   fs.mkdirSync(path.join(root, "self"), { recursive: true }); // non-numeric entries are skipped
@@ -35,90 +39,75 @@ function fakeProc(
 
 describe("processReaper", () => {
   let root: string;
-  const A = "room:hi#1#a";
-  const B = "room:en#2#b";
-  const marked = (instance: string, orchestratorPid = 50) => ({
-    [AGENT_INSTANCE_ENV]: instance,
-    [ORCHESTRATOR_PID_ENV]: String(orchestratorPid),
-  });
 
   beforeEach(() => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), "reaper-"));
     fakeProc(root, [
-      { pid: 50, pgid: 50, comm: "node" }, // the orchestrator itself
-      { pid: 100, pgid: 100, env: marked(A) }, // Chrome browser of agent A, group leader
-      { pid: 101, pgid: 100, env: marked(A), comm: "chrome (renderer)" },
-      { pid: 102, pgid: 100, unreadable: true }, // group member whose environ is unreadable
-      { pid: 200, pgid: 200, env: marked(B) }, // agent B's Chrome
-      { pid: 300, pgid: 300, comm: "bash" }, // unrelated
-      { pid: 400, pgid: 300, env: marked(A) }, // marked, but in an unrelated group
-      { pid: 500, pgid: 50, env: marked(A) }, // marked, in the orchestrator's group
+      { pid: 1, ppid: 0, pgid: 1, cmd: ["/sbin/init"] },
+      { pid: 50, ppid: 1, pgid: 50, cmd: ["node", "/home/padmin/translator-agent/dist/orchestrator-main.js"] },
+      // live agent 60 and its Chrome group 61 (renderer 62 shares the group)
+      { pid: 60, ppid: 50, pgid: 60, cmd: ["/usr/bin/node", "/home/padmin/translator-agent/dist/index.js"], env: { [AGENT_MARKER_ENV]: "1" } },
+      { pid: 61, ppid: 60, pgid: 61, cmd: [CHROME, "--headless", PROFILE, "--remote-debugging-port=0"] },
+      { pid: 62, ppid: 61, pgid: 61, cmd: [CHROME, "--type=renderer", PROFILE] },
+      // Chrome of a SIGKILLed agent: re-parented to init, still leads its group
+      { pid: 71, ppid: 1, pgid: 71, cmd: [CHROME, "--headless", PROFILE] },
+      { pid: 72, ppid: 71, pgid: 71, cmd: [CHROME, "--type=zygote", PROFILE] },
+      // re-parented to a user systemd (subreaper) instead
+      { pid: 80, ppid: 1, pgid: 80, cmd: ["/lib/systemd/systemd", "--user"] },
+      { pid: 81, ppid: 80, pgid: 81, cmd: [CHROME, "--headless", PROFILE] },
+      // Chrome without a Puppeteer profile (Jibri's, say): never ours
+      { pid: 90, ppid: 1, pgid: 90, cmd: ["/usr/bin/google-chrome", "--user-data-dir=/home/jibri/.config/chrome"] },
+      // agent whose orchestrator died, and a dev agent run by hand (no marker)
+      { pid: 100, ppid: 1, pgid: 100, cmd: ["node", "/home/padmin/translator-agent/dist/index.js"], env: { [AGENT_MARKER_ENV]: "1" } },
+      { pid: 110, ppid: 1, pgid: 110, cmd: ["bash"] },
+      { pid: 111, ppid: 110, pgid: 111, cmd: ["node", "-r", "ts-node/register", "src/index.ts"] },
+      { pid: 112, ppid: 111, pgid: 112, cmd: [CHROME, "--headless", PROFILE] },
+      // another live Puppeteer script and its Chrome
+      { pid: 120, ppid: 110, pgid: 120, cmd: ["/home/padmin/.local/bin/node22", "driver.js"] },
+      { pid: 121, ppid: 120, pgid: 121, cmd: [CHROME, "--headless", PROFILE] },
     ]);
   });
 
   afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
 
-  it("lists marked processes with their group and orchestrator", () => {
-    const list = listMarkedProcesses(root).sort((x, y) => x.pid - y.pid);
-    assert.deepEqual(
-      list.map((p) => [p.pid, p.pgid, p.instance, p.orchestratorPid]),
-      [
-        [100, 100, A, 50],
-        [101, 100, A, 50],
-        [200, 200, B, 50],
-        [400, 300, A, 50],
-        [500, 50, A, 50],
-      ],
-    );
+  it("finds Chrome groups whose agent is gone, not those of live agents", () => {
+    assert.deepEqual(findOrphanedAgentChromes({ procRoot: root }).sort((a, b) => a - b), [71, 81]);
   });
 
-  it("kills the agent's Chrome group and lone marked processes, nothing else", () => {
+  it("kills each orphaned Chrome's whole process group", () => {
     const signals: Array<[number, string]> = [];
-    const pids = reapMarkedProcesses((p) => p.instance === A, {
+    const pids = reapOrphanedAgentChromes({ procRoot: root, kill: (pid, s) => signals.push([pid, s]) });
+    assert.deepEqual(pids.sort((a, b) => a - b), [71, 81]);
+    assert.deepEqual(signals.sort((a, b) => a[0] - b[0]), [[-81, "SIGKILL"], [-71, "SIGKILL"]].sort((a, b) => (a[0] as number) - (b[0] as number)));
+  });
+
+  it("only considers processes of the given user", () => {
+    assert.deepEqual(findOrphanedAgentChromes({ procRoot: root, uid: 987654 }), []);
+    assert.deepEqual(findOrphanedAgents({ procRoot: root, uid: 987654 }), []);
+  });
+
+  it("finds orchestrated agents whose orchestrator is gone, never hand-run ones", () => {
+    assert.deepEqual(findOrphanedAgents({ procRoot: root }), [100]);
+    const signals: number[] = [];
+    reapOrphanedAgents({ procRoot: root, kill: (pid) => signals.push(pid) });
+    assert.deepEqual(signals, [-100]);
+  });
+
+  it("falls back to the process when its group cannot be signalled", () => {
+    const signals: number[] = [];
+    reapOrphanedAgentChromes({
       procRoot: root,
-      selfPid: 50,
-      kill: (pid, signal) => signals.push([pid, signal]),
+      kill: (pid) => {
+        signals.push(pid);
+        if (pid < 0) throw Object.assign(new Error("ESRCH"), { code: "ESRCH" });
+      },
     });
-    assert.deepEqual(pids.sort((x, y) => x - y), [100, 101, 400, 500]);
-    assert.deepEqual(
-      signals.sort((x, y) => x[0] - y[0]),
-      [
-        [-100, "SIGKILL"], // group 100 (covers unreadable 102)
-        [400, "SIGKILL"], // its group leader 300 is not marked: only the process
-        [500, "SIGKILL"], // never the orchestrator's own group
-      ],
-    );
+    assert.deepEqual(signals.sort((a, b) => a - b), [-81, -71, 71, 81]);
   });
 
-  it("finds nothing when no process matches or /proc is missing", () => {
-    const signals: number[] = [];
-    const kill = (pid: number) => signals.push(pid);
-    assert.deepEqual(reapMarkedProcesses((p) => p.instance === "none", { procRoot: root, selfPid: 50, kill }), []);
-    assert.deepEqual(reapMarkedProcesses(() => true, { procRoot: path.join(root, "missing"), selfPid: 50, kill }), []);
-    assert.deepEqual(signals, []);
-  });
-
-  it("selects orphans of a dead orchestrator only", () => {
-    fakeProc(root, [{ pid: 600, pgid: 600, env: marked("old:ar#3#c", 999999) }]);
-    const signals: number[] = [];
-    const alive = new Set([50]);
-    const pids = reapMarkedProcesses(
-      (p) => p.orchestratorPid !== 50 && (p.orchestratorPid === null || !alive.has(p.orchestratorPid)),
-      { procRoot: root, selfPid: 50, kill: (pid) => signals.push(pid) },
-    );
-    assert.deepEqual(pids, [600]);
-    assert.deepEqual(signals, [-600]);
-  });
-
-  it("ignores errors from processes that are already gone", () => {
-    assert.doesNotThrow(() =>
-      reapMarkedProcesses((p) => p.instance === B, {
-        procRoot: root,
-        selfPid: 50,
-        kill: () => {
-          throw Object.assign(new Error("ESRCH"), { code: "ESRCH" });
-        },
-      }),
-    );
+  it("finds nothing without /proc", () => {
+    const missing = path.join(root, "missing");
+    assert.deepEqual(findOrphanedAgentChromes({ procRoot: missing }), []);
+    assert.deepEqual(reapOrphanedAgents({ procRoot: missing, kill: () => assert.fail("no kill") }), []);
   });
 });

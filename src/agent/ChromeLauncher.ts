@@ -129,6 +129,12 @@ export async function launchChrome(
   page.on("console", (msg) => {
     const type = msg.type();
     const text = msg.text();
+    // While a "console" listener exists, Puppeteer keeps every object argument
+    // of a page console call alive in the page as a remote handle until it is
+    // disposed. Only the text is used here, so release them right away.
+    for (const arg of msg.args()) {
+      void arg.dispose().catch(() => undefined);
+    }
 
     // Only log non-trivial messages
     if (text && !text.includes("[object Object]")) {

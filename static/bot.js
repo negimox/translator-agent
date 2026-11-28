@@ -177,19 +177,23 @@ function initRoom() {
     });
   });
 
-  // Add listener for REMOTE_STATS_UPDATED to see if we're receiving any remote data
+  // Audio levels confirm that remote audio arrives. The event fires several
+  // times a second per speaker, and every console call goes over the DevTools
+  // protocol to Node, so log at most once per participant every 10 s.
+  const lastAudioLevelLogAt = new Map();
   room.on(
     JitsiMeetJS.events.conference.TRACK_AUDIO_LEVEL_CHANGED,
     (participantId, audioLevel) => {
-      // Only log occasionally to avoid spam
-      if (audioLevel > 0.01) {
-        console.log(
-          "[Bot] Audio level from participant:",
-          participantId,
-          "level:",
-          audioLevel.toFixed(3),
-        );
-      }
+      if (!(audioLevel > 0.01)) return;
+      const now = Date.now();
+      if (now - (lastAudioLevelLogAt.get(participantId) || 0) < 10000) return;
+      lastAudioLevelLogAt.set(participantId, now);
+      console.log(
+        "[Bot] Audio level from participant:",
+        participantId,
+        "level:",
+        audioLevel.toFixed(3),
+      );
     },
   );
 
